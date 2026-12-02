@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llega JavaScript · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="llega-javascript">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 16</span><h1>Llega JavaScript (1995)</h1><p class="lede">Hasta aquí, todo pasaba en el servidor: el navegador pedía, recibía una página y la mostraba. En 1995 el navegador aprende a ejecutar programas. Este capítulo cuenta lo que se hizo con ese poder (capas que se mueven, imágenes que cambian, menús que se despliegan), la guerra entre Netscape y Microsoft que partió la web en dos y cómo el W3C la cosió con el DOM. De esa época queda una lección que hoy usan todos los frameworks: no preguntes qué navegador es, pregunta qué sabe hacer.</p></header>
+<section><h2>La historia del lenguaje, de Netscape y Brendan Eich a las versiones anuales, está en JavaScript, cap. 1 «Historia: de Netscape a las versiones anuales»</h2><div class="prose"><p>En los tres primeros capítulos el navegador fue un lector obediente: pedía un documento, lo dibujaba y esperaba el siguiente clic. Todo lo que «pensaba» la aplicación ocurría en el servidor, en un programa de CGI, en PHP o en un servlet. Para marcar «Comprar pan» como hecha había que enviar un formulario, esperar y recibir la página entera de nuevo.</p><p>En 1995 Netscape decidió que su navegador también podía ejecutar programas pequeños, escritos dentro de la misma página. Así nació <b>JavaScript</b>, el lenguaje de programación que los navegadores ejecutan dentro de cada página. Cómo se creó, por qué se llama así, cómo se convirtió en el estándar ECMAScript y qué trajo cada versión hasta las entregas anuales de hoy está en el curso <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript, cap. 1 «Historia: de Netscape a las versiones anuales»</a>. Aquí no se repite: este capítulo cuenta otra historia, la de lo que JavaScript podía tocar dentro de la página y por qué cada navegador lo dejaba tocar de una manera distinta.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un teatro. Hasta 1995 la obra llegaba grabada: el servidor filmaba la escena completa y el navegador solo la proyectaba. JavaScript le dio al navegador un tramoyista propio, alguien que puede mover los decorados, apagar una luz o bajar un telón sin pedirle una película nueva al servidor. El problema es que cada teatro (cada navegador) tenía su propio manual de tramoya, con otros nombres para las mismas cuerdas.</p></div><div class="prose"><p>Las cuerdas que puede tirar ese tramoyista tienen nombre: el <b>DOM</b> (<i>Document Object Model</i>, modelo de objetos del documento), la representación de la página como objetos que un programa puede leer y cambiar. El DOM es un tema de este curso, y su evolución ocupa este capítulo y el siguiente.</p></div></section>
+<section><h2>DHTML: capas, imágenes que cambian y menús desplegables</h2><div class="prose"><p>Las primeras versiones de JavaScript podían tocar muy poco de la página: los formularios, los enlaces y, desde Netscape Navigator 3 (1996), las imágenes. Con eso apareció el primer efecto que todo el mundo copió: el <b>botón que se ilumina</b> al pasar el ratón (<i>rollover</i>). Se hacía cambiando el archivo de la imagen cuando el puntero entraba y salía:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;a href="tareas.html"</span>
+<span class="ln">   onmouseover="document.images['boton'].src = 'boton-encendido.gif'"</span>
+<span class="ln">   onmouseout="document.images['boton'].src = 'boton-apagado.gif'"&gt;</span>
+<span class="ln">  &lt;img name="boton" src="boton-apagado.gif" alt="Ver tareas"&gt;</span>
+<span class="ln">&lt;/a&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El texto, en cambio, no se podía tocar: una vez dibujada, la página quedaba fija. En 1997 llegaron Netscape Communicator 4 (junio) e Internet Explorer 4 (septiembre), y los dos prometieron lo mismo con el mismo nombre comercial: <b>DHTML</b> (<i>Dynamic HTML</i>, HTML dinámico). No era un estándar ni un lenguaje nuevo, sino la suma de tres cosas: HTML, hojas de estilo CSS con <b>posicionamiento</b> (colocar un bloque en una coordenada exacta, encima de otros) y JavaScript capaz de cambiar esos estilos después de cargada la página.</p><p>Con DHTML se hicieron los efectos que definieron la web de fines de los noventa:</p><ul><li><b>Capas</b> (<i>layers</i>): bloques de contenido flotando en coordenadas exactas, que se podían mover, apilar, mostrar y ocultar. Un aviso que aparece, un personaje que cruza la pantalla, un texto que se desplaza.</li><li><b>Menús desplegables</b>: una capa oculta con las opciones del menú, que se muestra cuando el ratón pasa por el título y se oculta cuando sale. Casi todos los sitios corporativos de 1999 tenían uno.</li><li><b>Contenido que se pliega</b>: una lista que se abre al hacer clic en su título, como los árboles de carpetas del explorador de archivos.</li></ul></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 380" style="min-width:700px" role="img" aria-label="Línea de tiempo de 1995 a 2004. Netscape: Navigator 2 trae JavaScript en 1995, Navigator 3 document.images en 1996, Netscape 4 document.layers en 1997, libera su código y nace Mozilla en 1998, Netscape 6 con el DOM nivel 1 en 2000 y Firefox 1.0 en 2004. W3C: DOM nivel 1 en 1998, nivel 2 en 2000 y nivel 3 en 2004. Microsoft: Internet Explorer 3 con JScript en 1996, IE 4 con document.all e innerHTML en 1997, IE 5 con getElementById y XMLHTTP en 1999 e IE 6, que domina la web, en 2001. Una franja marca la guerra de navegadores de 1995 a 2001.">
+<rect x="160" y="40" width="473" height="318" rx="10" class="d-inet" style="opacity:.35"/>
+<text x="396" y="56" class="t t-xs t-b t-m" text-anchor="middle">GUERRA DE NAVEGADORES (1995-2001)</text>
+<text x="16" y="95" class="t t-xs t-b k-fis">NETSCAPE</text>
+<text x="16" y="223" class="t t-xs t-b k-enl">W3C</text>
+<text x="16" y="315" class="t t-xs t-b k-red">MICROSOFT</text>
+<path d="M150 170H890" class="ln" style="stroke-width:2"/>
+<g class="t t-s t-m" text-anchor="middle">
+<text x="170" y="190">1995</text><text x="245.5" y="190">1996</text><text x="321" y="190">1997</text><text x="396.5" y="190">1998</text><text x="472" y="190">1999</text><text x="547.5" y="190">2000</text><text x="623" y="190">2001</text><text x="698.5" y="190">2002</text><text x="774" y="190">2003</text><text x="849.5" y="190">2004</text>
+</g>
+
+<path d="M170 90V166M321 90V166M547.5 90V166M245.5 135V166M396.5 135V166M849.5 135V166" class="ln s-fis"/>
+<g text-anchor="middle">
+<text x="170" y="72" class="t t-s t-b k-fis">Navigator 2</text><text x="170" y="86" class="t t-s">llega JavaScript</text>
+<text x="321" y="72" class="t t-s t-b k-fis">Netscape 4</text><text x="321" y="86" class="t t-s t-mono">document.layers</text>
+<text x="547.5" y="72" class="t t-s t-b k-fis">Netscape 6</text><text x="547.5" y="86" class="t t-s">con el DOM nivel 1</text>
+<text x="245.5" y="117" class="t t-s t-b k-fis">Navigator 3</text><text x="245.5" y="131" class="t t-s t-mono">document.images</text>
+<text x="396.5" y="117" class="t t-s t-b k-fis">Libera su código</text><text x="396.5" y="131" class="t t-s">nace Mozilla</text>
+<text x="849.5" y="117" class="t t-s t-b k-fis">Firefox 1.0</text><text x="849.5" y="131" class="t t-s">(de Mozilla)</text>
+</g>
+<g class="c-fis"><circle cx="170" cy="170" r="5"/><circle cx="245.5" cy="170" r="5"/><circle cx="321" cy="170" r="5"/><circle cx="396.5" cy="170" r="5"/><circle cx="547.5" cy="170" r="5"/><circle cx="849.5" cy="170" r="5"/></g>
+
+<path d="M396.5 196V204M547.5 196V204M849.5 196V204" class="ln s-enl"/>
+<rect x="351.5" y="204" width="90" height="30" rx="6" class="c-enl"/><text x="396.5" y="223" class="t t-s t-b k-enl" text-anchor="middle">DOM nivel 1</text>
+<rect x="502.5" y="204" width="90" height="30" rx="6" class="c-enl"/><text x="547.5" y="223" class="t t-s t-b k-enl" text-anchor="middle">DOM nivel 2</text>
+<rect x="804.5" y="204" width="90" height="30" rx="6" class="c-enl"/><text x="849.5" y="223" class="t t-s t-b k-enl" text-anchor="middle">DOM nivel 3</text>
+
+<path d="M245.5 196V277M472 196V277M321 196V322M623 196V322" class="ln s-red"/>
+<g text-anchor="middle">
+<text x="245.5" y="292" class="t t-s t-b k-red">Internet Explorer 3</text><text x="245.5" y="306" class="t t-s">con JScript</text>
+<text x="472" y="292" class="t t-s t-b k-red">Internet Explorer 5</text><text x="472" y="306" class="t t-s t-mono">getElementById, XMLHTTP</text>
+<text x="321" y="337" class="t t-s t-b k-red">Internet Explorer 4</text><text x="321" y="351" class="t t-s t-mono">document.all, innerHTML</text>
+<text x="623" y="337" class="t t-s t-b k-red">Internet Explorer 6</text><text x="623" y="351" class="t t-s">domina la web</text>
+</g>
+<g class="c-red"><circle cx="245.5" cy="170" r="3"/><circle cx="321" cy="170" r="3"/><circle cx="472" cy="170" r="4"/><circle cx="623" cy="170" r="4"/></g>
+</svg></div><figcaption><b>De la página quieta al DOM estándar, 1995-2004.</b> La línea de tiempo va de izquierda a derecha. Arriba, en ámbar, lo que lanzó Netscape; abajo, en azul, lo que lanzó Microsoft; en el centro, en verde, las recomendaciones del W3C. Mira cómo los dos navegadores de 1997 llegan con DHTML incompatible y el W3C publica el DOM nivel 1 un año después, y cómo Internet Explorer 5 y Netscape 6 son los primeros en implementarlo. La franja gris marca los años de la guerra de navegadores.</figcaption></figure><div class="prose"><p>Para la lista de tareas del curso, DHTML significó algo concreto: por primera vez, hacer clic en «Comprar pan» podía tacharla en pantalla <b>sin pedir nada al servidor</b>. El cambio no se guardaba en ningún lado (eso llega con Ajax, en el capítulo 6), pero la página ya respondía al instante. Es la versión de la lista que trae la carpeta <code>cap04-dhtml</code> del código de ejemplo.</p></div></section>
+<section><h2>La guerra de navegadores: <code>document.all</code> frente a <code>document.layers</code></h2><div class="prose"><p>DHTML prometía lo mismo en los dos navegadores, pero cada uno lo construyó a su manera. Esa rivalidad entre Netscape y Microsoft, entre 1995 y 2001 aproximadamente, se conoce como la <b>guerra de navegadores</b> (<i>browser wars</i>). Cada empresa agregaba funciones propias para ganar usuarios y desarrolladores, y cada función propia era una incompatibilidad más.</p><p><b>Netscape 4</b> apostó por las capas como un elemento nuevo de HTML, la etiqueta <code>&lt;layer&gt;</code>, que el W3C nunca adoptó. Desde JavaScript, las capas (y los bloques con posición absoluta de CSS) aparecían en la colección <code>document.layers</code>. Solo esas: un párrafo común o un elemento de la lista no se podía tocar. Además, las capas se anidaban como documentos dentro de documentos, así que una capa dentro de otra se buscaba como <code>document.layers['menu'].document.layers['opciones']</code>.</p><p><b>Internet Explorer 4</b> fue más lejos: convirtió <b>cada elemento</b> de la página en un objeto programable y los puso todos en la colección <code>document.all</code>. Cualquier etiqueta podía cambiar de estilo, y además se podía reemplazar su contenido con una propiedad nueva, <code>innerHTML</code>, que el capítulo siguiente estudia a fondo. Fue un modelo mucho más completo, y por eso buena parte del DOM estándar se parece más a Internet Explorer 4 que a Netscape 4.</p><p>El resultado: la misma acción se escribía de dos formas. Para ocultar la capa del menú:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// Netscape 4: solo capas, y con sus propios valores</span>
+<span class="ln">document.layers['menu'].visibility = 'hide';</span>
+<span class="ln"></span>
+<span class="ln">// Internet Explorer 4: cualquier elemento, con los valores de CSS</span>
+<span class="ln">document.all['menu'].style.visibility = 'hidden';</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y cada línea fallaba en el otro navegador: en Internet Explorer <code>document.layers</code> no existía, y en Netscape <code>document.all</code> tampoco. El programador escribía todo dos veces y lo envolvía en un <code>if</code>. Algunos se rendían y ponían en la portada «Esta página se ve mejor con Internet Explorer» (o con Netscape), una frase que se volvió el símbolo de la época.</p></div><figure class="fig fig-comparacion" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 350" style="min-width:700px" role="img" aria-label="Comparación en tres columnas de cómo se movía y ocultaba la capa del menú. Netscape 4: document.layers, m.left = 200 y m.visibility = 'hide'; solo capas y bloques con posición absoluta; funcionaba solo en Netscape 4; hoy no existe. Internet Explorer 4: document.all, m.style.pixelLeft = 200 y m.style.visibility = 'hidden'; cualquier elemento; funcionaba en Internet Explorer 4 y siguientes; hoy existe pero un if lo ve como falso. DOM del W3C: document.getElementById, m.style.left = '200px' y m.style.visibility = 'hidden'; cualquier elemento; funciona en Internet Explorer 5, Netscape 6 y todos los navegadores actuales.">
+
+<rect x="15" y="12" width="280" height="40" rx="8" class="c-fis"/>
+<text x="155" y="37" class="t t-b k-fis" text-anchor="middle">Netscape 4 (1997)</text>
+<rect x="310" y="12" width="280" height="40" rx="8" class="c-red"/>
+<text x="450" y="37" class="t t-b k-red" text-anchor="middle">Internet Explorer 4 (1997)</text>
+<rect x="605" y="12" width="280" height="40" rx="8" class="c-enl"/>
+<text x="745" y="37" class="t t-b k-enl" text-anchor="middle">DOM del W3C (1998)</text>
+
+<rect x="15" y="62" width="280" height="96" rx="8" class="caja"/>
+<rect x="310" y="62" width="280" height="96" rx="8" class="caja"/>
+<rect x="605" y="62" width="280" height="96" rx="8" class="caja"/>
+<g class="t t-s t-mono">
+<text x="27" y="88">var m = document.layers['menu'];</text>
+<text x="27" y="112">m.left = 200;</text>
+<text x="27" y="136">m.visibility = 'hide';</text>
+<text x="322" y="88">var m = document.all['menu'];</text>
+<text x="322" y="112">m.style.pixelLeft = 200;</text>
+<text x="322" y="136">m.style.visibility = 'hidden';</text>
+<text x="617" y="88">var m = document.getElementById('menu');</text>
+<text x="617" y="112">m.style.left = '200px';</text>
+<text x="617" y="136">m.style.visibility = 'hidden';</text>
+</g>
+
+<text x="15" y="184" class="t t-xs t-b t-m">QUÉ ELEMENTOS SE PUEDEN TOCAR</text>
+<text x="15" y="204" class="t t-s">solo capas y bloques con posición absoluta</text>
+<text x="310" y="204" class="t t-s">cualquier elemento de la página</text>
+<text x="605" y="204" class="t t-s">cualquier elemento de la página</text>
+<path d="M15 218H885" class="ln ln-d"/>
+<text x="15" y="240" class="t t-xs t-b t-m">EN QUÉ NAVEGADORES FUNCIONA</text>
+<text x="15" y="260" class="t t-s">solo en Netscape 4</text>
+<text x="310" y="260" class="t t-s">Internet Explorer 4 y siguientes</text>
+<text x="605" y="260" class="t t-s">IE 5, Netscape 6 y todos los actuales</text>
+<path d="M15 274H885" class="ln ln-d"/>
+<text x="15" y="296" class="t t-xs t-b t-m">HOY, EN TU NAVEGADOR</text>
+<text x="15" y="318" class="t t-s t-b" style="fill:var(--warm)">✗ document.layers no existe</text>
+<text x="310" y="318" class="t t-s t-b" style="fill:var(--warm)">✗ existe, pero un if lo ve como falso</text>
+<text x="605" y="318" class="t t-s t-b" style="fill:var(--good)">✓ funciona igual que en 1999</text>
+<text x="15" y="342" class="t t-s t-m">Las tres versiones mueven el menú a 200 píxeles del borde izquierdo y lo ocultan.</text>
+</svg></div><figcaption><b>Tres maneras de mover la misma capa.</b> Cada columna muestra cómo se movía el menú hasta 200 píxeles del borde izquierdo y se ocultaba, según el modelo de cada navegador: Netscape 4 (<code>document.layers</code>, solo capas, valores <code>hide</code> y <code>show</code>), Internet Explorer 4 (<code>document.all</code>, cualquier elemento, propiedades de CSS en <code>style</code>) y el DOM del W3C (<code>getElementById</code>, cualquier elemento, el <code>style</code> de CSS). Las filas de abajo dicen qué elementos se podían tocar y en qué navegadores funcionaba cada versión. La tercera es la única que todavía funciona hoy.</figcaption></figure><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La misma acción en Netscape 4 y en Internet Explorer 5 (simulados)</h3></div><p class="hint">Elige una acción sobre la lista de tareas y la forma de escribir el código. Los cuatro navegadores son simulados: cada uno tiene solo los objetos que tenía el real. Mira en cuáles funciona, en cuáles falla y por qué, y lee el código de cada estrategia.</p><style>
+[id="04-lab-1"] .w41-grupo{display:grid;gap:6px}
+[id="04-lab-1"] .w41-rot{font:600 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="04-lab-1"] .w41-codigo{margin:0;font:400 .8rem/1.5 var(--f-mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;color:var(--ink)}
+[id="04-lab-1"] .w41-codigo b{color:var(--accent);font-weight:600}
+[id="04-lab-1"] .w41-navs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+[id="04-lab-1"] .w41-nav{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;display:grid;min-width:0}
+[id="04-lab-1"] .w41-barra{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--line);font:600 .82rem var(--f-display)}
+[id="04-lab-1"] .w41-barra i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+[id="04-lab-1"] .w41-ua{font:400 .68rem/1.35 var(--f-mono);color:var(--muted);padding:6px 10px 0;word-break:break-all}
+[id="04-lab-1"] .w41-pag{position:relative;height:118px;margin:8px 10px;border:1px dashed var(--line);border-radius:6px;font:400 .8rem var(--f-display);overflow:hidden}
+[id="04-lab-1"] .w41-pag ul{margin:30px 0 0;padding:0 0 0 22px}
+[id="04-lab-1"] .w41-pag li{line-height:1.45}
+[id="04-lab-1"] .w41-pag li.w41-tachada{text-decoration:line-through;color:var(--muted)}
+[id="04-lab-1"] .w41-menu{position:absolute;right:6px;top:6px;padding:2px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.74rem}
+[id="04-lab-1"] .w41-aviso{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:4px;background:var(--warm-soft);color:var(--warm);font-weight:600;font-size:.74rem;transition:left .4s ease}
+@media (prefers-reduced-motion: reduce){[id="04-lab-1"] .w41-aviso{transition:none}}
+[id="04-lab-1"] .w41-oculto{visibility:hidden}
+[id="04-lab-1"] .w41-movido{left:96px}
+[id="04-lab-1"] .w41-estado{font:500 .8rem/1.4 var(--f-display);padding:6px 10px 10px}
+[id="04-lab-1"] .w41-ok{color:var(--good);font-weight:700}
+[id="04-lab-1"] .w41-mal{color:var(--warm);font-weight:700}
+[id="04-lab-1"] .w41-nada{color:var(--muted);font-weight:700}
+</style>
+<div class="w41-grupo">
+  <span class="w41-rot" id="w41-r1">1 · La acción</span>
+  <div class="btns" role="group" aria-labelledby="w41-r1" id="w41-acc">
+    <button type="button" data-v="tachar" aria-pressed="true">Tachar «Comprar pan»</button>
+    <button type="button" data-v="ocultar" aria-pressed="false">Ocultar el menú (una capa)</button>
+    <button type="button" data-v="mover" aria-pressed="false">Mover el aviso (una capa)</button>
+  </div>
+</div>
+<div class="w41-grupo">
+  <span class="w41-rot" id="w41-r2">2 · Cómo se escribe el código</span>
+  <div class="btns" role="group" aria-labelledby="w41-r2" id="w41-est">
+    <button type="button" data-v="ie" aria-pressed="false">Solo para IE (document.all)</button>
+    <button type="button" data-v="ns" aria-pressed="false">Solo para Netscape (document.layers)</button>
+    <button type="button" data-v="ua" aria-pressed="true">Detectar el navegador</button>
+    <button type="button" data-v="cap" aria-pressed="false">Detectar la capacidad</button>
+    <button type="button" data-v="w3c" aria-pressed="false">Solo el DOM del W3C</button>
+  </div>
+</div>
+<pre class="w41-codigo" id="w41-cod" aria-label="El código que se ejecuta en los cuatro navegadores"></pre>
+<div class="btns"><button type="button" id="w41-run">Ejecutar en los cuatro navegadores</button><button type="button" id="w41-reset">Recargar las páginas</button></div>
+<div class="w41-navs" id="w41-navs"></div>
+<div class="readout texto" id="w41-out" aria-live="polite"></div></div><div class="prose"><p>La guerra tuvo un ganador claro. Internet Explorer venía incluido con Windows, y entre 1998 y 1999 superó a Netscape en uso. A comienzos de la década de 2000 lo usaban más de nueve de cada diez personas. Netscape liberó su código en 1998, del que nació el proyecto Mozilla; AOL anunció su compra a fines de ese año, y la marca lanzó en 2000 Netscape 6, reescrito sobre el motor de Mozilla. La guerra se calmó por agotamiento, no por acuerdo, y Microsoft dejó de mejorar su navegador durante años. Mozilla Firefox (2004) y luego Safari y Chrome reabrieron la competencia, esta vez sobre estándares comunes.</p></div></section>
+<section><h2>El DOM nivel 0, 1 y 2 del W3C</h2><div class="prose"><p>Mientras las empresas peleaban, el <b>W3C</b> (<i>World Wide Web Consortium</i>, consorcio de la web), el organismo que Tim Berners-Lee fundó en 1994 para los estándares de la web, preparaba un modelo común. Lo publicó por <b>niveles</b>, cada uno sobre el anterior.</p><p><b>Nivel 0</b> (<i>DOM Level 0</i>) no es un documento: es el nombre que el propio W3C le dio a lo que ya hacían Netscape Navigator 3 e Internet Explorer 3 antes de cualquier estándar. Son las colecciones <code>document.forms</code>, <code>document.images</code> y <code>document.links</code>, los manejadores escritos como atributos (<code>onclick="..."</code>) y poco más. Todavía funciona en cualquier navegador, por compatibilidad.</p><p><b>Nivel 1</b> (<i>DOM Level 1</i>), recomendación del W3C del 1 de octubre de 1998. Define la idea central: el documento es un <b>árbol de nodos</b> (<i>node tree</i>). Cada etiqueta es un <b>nodo elemento</b> (<i>element node</i>), cada trozo de texto es un <b>nodo de texto</b> (<i>text node</i>), y todos cuelgan de un nodo raíz, el documento. Cada nodo sabe quién es su padre (<code>parentNode</code>), cuáles son sus hijos (<code>childNodes</code>, <code>firstChild</code>) y quiénes son sus hermanos (<code>nextSibling</code>). Y define las operaciones para recorrer y cambiar el árbol: <code>getElementById</code>, <code>getElementsByTagName</code>, <code>createElement</code>, <code>createTextNode</code>, <code>appendChild</code>, <code>removeChild</code>, <code>setAttribute</code>.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:720px" role="img" aria-label="A la izquierda, el HTML de la lista de tareas. A la derecha, su árbol de nodos: el documento es la raíz; de él cuelga html, que tiene head y body; body tiene h1, con el texto Mis tareas, y la lista ul; la ul tiene tres li, cada uno con su nodo de texto (Comprar pan, Pagar la luz, Llamar a la abuela), y entre ellos cuatro nodos de texto con saltos de línea.">
+
+<rect x="10" y="18" width="282" height="300" rx="10" class="caja"/>
+<text x="22" y="38" class="t t-xs t-b t-m">EL HTML</text>
+<g class="t t-s t-mono" style="white-space:pre">
+<text x="22" y="62">&lt;!DOCTYPE html&gt;</text>
+<text x="22" y="84">&lt;html&gt;</text>
+<text x="22" y="106">&lt;head&gt;…&lt;/head&gt;</text>
+<text x="22" y="128">&lt;body&gt;</text>
+<text x="22" y="150">  &lt;h1&gt;Mis tareas&lt;/h1&gt;</text>
+<text x="22" y="172">  &lt;ul id="lista"&gt;</text>
+<text x="22" y="194">    &lt;li&gt;Comprar pan&lt;/li&gt;</text>
+<text x="22" y="216">    &lt;li class="hecha"&gt;Pagar la luz&lt;/li&gt;</text>
+<text x="22" y="238">    &lt;li&gt;Llamar a la abuela&lt;/li&gt;</text>
+<text x="22" y="260">  &lt;/ul&gt;</text>
+<text x="22" y="282">&lt;/body&gt;</text>
+<text x="22" y="304">&lt;/html&gt;</text>
+</g>
+<text x="310" y="38" class="t t-xs t-b t-m">EL ÁRBOL DEL NAVEGADOR</text>
+
+<g class="ln">
+<path d="M555 44V73M555 97L470 128M555 97L640 128M640 152L340 183M640 152L645 183M340 207V238M645 207L430 249M645 207L495 248M645 207L565 249M645 207L635 248M645 207L710 249M645 207L785 248M645 207L860 249M495 272V303M635 272V303M785 272V303"/>
+</g>
+
+<rect x="505" y="20" width="100" height="24" rx="6" class="d-inet"/><text x="555" y="37" class="t t-s t-b k-inet" text-anchor="middle">document</text>
+<rect x="525" y="73" width="60" height="24" rx="6" class="c-tra"/><text x="555" y="90" class="t t-s t-b t-mono k-tra" text-anchor="middle">html</text>
+<rect x="440" y="128" width="60" height="24" rx="6" class="c-tra"/><text x="470" y="145" class="t t-s t-b t-mono k-tra" text-anchor="middle">head</text>
+<rect x="610" y="128" width="60" height="24" rx="6" class="c-tra"/><text x="640" y="145" class="t t-s t-b t-mono k-tra" text-anchor="middle">body</text>
+<rect x="315" y="183" width="50" height="24" rx="6" class="c-tra"/><text x="340" y="200" class="t t-s t-b t-mono k-tra" text-anchor="middle">h1</text>
+<rect x="620" y="183" width="50" height="24" rx="6" class="c-tra"/><text x="645" y="200" class="t t-s t-b t-mono k-tra" text-anchor="middle">ul</text>
+<rect x="293" y="238" width="94" height="24" rx="6" class="c-fis"/><text x="340" y="255" class="t t-s k-fis" text-anchor="middle">«Mis tareas»</text>
+<g class="t t-s t-mono k-tra" text-anchor="middle">
+<rect x="470" y="248" width="50" height="24" rx="6" class="c-tra"/><text x="495" y="265" class="t-b">li</text>
+<rect x="610" y="248" width="50" height="24" rx="6" class="c-tra"/><text x="635" y="265" class="t-b">li</text>
+<rect x="760" y="248" width="50" height="24" rx="6" class="c-tra"/><text x="785" y="265" class="t-b">li</text>
+</g>
+<g class="caja"><circle cx="430" cy="260" r="11"/><circle cx="565" cy="260" r="11"/><circle cx="710" cy="260" r="11"/><circle cx="860" cy="260" r="11"/></g>
+<g class="t t-s t-m" text-anchor="middle"><text x="430" y="264">⏎</text><text x="565" y="264">⏎</text><text x="710" y="264">⏎</text><text x="860" y="264">⏎</text></g>
+<rect x="448" y="303" width="94" height="24" rx="6" class="c-fis"/><text x="495" y="320" class="t t-s k-fis" text-anchor="middle">«Comprar pan»</text>
+<rect x="585" y="303" width="100" height="24" rx="6" class="c-fis"/><text x="635" y="320" class="t t-s k-fis" text-anchor="middle">«Pagar la luz»</text>
+<rect x="715" y="303" width="140" height="24" rx="6" class="c-fis"/><text x="785" y="320" class="t t-s k-fis" text-anchor="middle">«Llamar a la abuela»</text>
+<text x="642" y="292" class="t t-s t-m t-mono">class="hecha"</text>
+
+<g transform="translate(10 350)">
+<rect x="0" y="0" width="16" height="14" rx="3" class="c-tra"/><text x="22" y="12" class="t t-s">nodo elemento (una etiqueta)</text>
+<rect x="210" y="0" width="16" height="14" rx="3" class="c-fis"/><text x="232" y="12" class="t t-s">nodo de texto</text>
+<circle cx="350" cy="7" r="7" class="caja"/><text x="364" y="12" class="t t-s">texto en blanco (salto de línea)</text>
+<rect x="560" y="0" width="16" height="14" rx="3" class="d-inet"/><text x="582" y="12" class="t t-s">la raíz: el documento</text>
+</g>
+<text x="10" y="390" class="t t-s t-m">Para no saturar el dibujo, solo se muestran los saltos de línea dentro de la lista; body y html también tienen los suyos.</text>
+</svg></div><figcaption><b>La lista de tareas como árbol de nodos.</b> A la izquierda, el HTML de la lista; a la derecha, el árbol que construye el navegador. El documento es la raíz; debajo cuelgan <code>html</code>, <code>body</code>, el título <code>h1</code> y la lista <code>ul</code> con sus tres <code>li</code>. Los nodos elemento van en recuadros morados y los nodos de texto, en ámbar, con su contenido entre comillas. Fíjate en que el texto «Comprar pan» no es parte del <code>li</code>: es su hijo. Los saltos de línea entre etiquetas también son nodos de texto (los grises, marcados ⏎), aunque no se vean en la página.</figcaption></figure><div class="prose"><p><b>Nivel 2</b> (<i>DOM Level 2</i>), recomendación del 13 de noviembre de 2000, dividido en módulos. Los más importantes para esta historia:</p><ul><li><b>Eventos</b> (<i>DOM Level 2 Events</i>): un modelo común para reaccionar a clics y teclas, con <code>addEventListener</code>, que permite varios manejadores por evento y unifica los dos modelos rivales (el de captura de Netscape y el de burbujeo de Internet Explorer). El capítulo 5 lo recorre paso a paso.</li><li><b>Estilo</b> (<i>DOM Level 2 Style</i>): acceso estándar a las propiedades CSS de cada elemento (<code>elemento.style</code>) y al estilo calculado (<code>getComputedStyle</code>).</li><li><b>Recorrido y rangos</b> (<i>Traversal and Range</i>): herramientas para recorrer el árbol y seleccionar trozos de texto.</li></ul><p>Después vino el <b>nivel 3</b> (2004), con detalles como <code>textContent</code>, y luego el W3C dejó de numerar. Desde 2004 un grupo formado por Apple, Mozilla y Opera, el <b>WHATWG</b> (<i>Web Hypertext Application Technology Working Group</i>, grupo de trabajo de tecnologías de aplicaciones web de hipertexto), empezó a escribir los estándares como documentos vivos, que se actualizan de forma continua en lugar de salir en versiones. Hoy el DOM es el <b>DOM Living Standard</b> del WHATWG, y desde 2019 el W3C lo reconoce como la referencia.</p></div><figure class="fig fig-capas" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 350" style="min-width:700px" role="img" aria-label="Los niveles del DOM apilados del más viejo, abajo, al actual, arriba. Nivel 0, antes del estándar: forms, images, links y onclick en la etiqueta. Nivel 1, 1998: el árbol de nodos con getElementById, createElement y appendChild. Nivel 2, 2000: addEventListener con captura y burbujeo, style y getComputedStyle. Nivel 3, 2004: textContent y comparación de nodos. DOM Living Standard del WHATWG: querySelector, closest, append y replaceChildren. Cada nivel incluye al anterior, con una línea de ejemplo de cada uno.">
+<text x="24" y="16" class="t t-xs t-b t-m">NIVEL</text>
+<text x="230" y="16" class="t t-xs t-b t-m">LO PRINCIPAL QUE AGREGÓ</text>
+<text x="580" y="16" class="t t-xs t-b t-m">UNA LÍNEA QUE AÚN FUNCIONA</text>
+
+<rect x="10" y="24" width="880" height="56" rx="8" class="c-apl"/>
+<text x="24" y="47" class="t t-b k-apl">DOM Living Standard</text>
+<text x="24" y="66" class="t t-s">WHATWG, se actualiza siempre</text>
+<text x="230" y="47" class="t t-s">querySelector, closest, append,</text>
+<text x="230" y="66" class="t t-s">replaceChildren y lo que siga llegando</text>
+<text x="580" y="57" class="t t-s t-mono">lista.querySelector('li.hecha')</text>
+
+<rect x="10" y="86" width="880" height="56" rx="8" class="c-tra"/>
+<text x="24" y="109" class="t t-b k-tra">Nivel 3</text>
+<text x="24" y="128" class="t t-s">recomendación de 2004</text>
+<text x="230" y="109" class="t t-s">textContent, comparar nodos,</text>
+<text x="230" y="128" class="t t-s">cargar y guardar documentos XML</text>
+<text x="580" y="119" class="t t-s t-mono">li.textContent = 'Regar las plantas'</text>
+
+<rect x="10" y="148" width="880" height="56" rx="8" class="c-red"/>
+<text x="24" y="171" class="t t-b k-red">Nivel 2</text>
+<text x="24" y="190" class="t t-s">13 de noviembre de 2000</text>
+<text x="230" y="171" class="t t-s">addEventListener con captura y burbujeo,</text>
+<text x="230" y="190" class="t t-s">style y getComputedStyle, rangos</text>
+<text x="580" y="181" class="t t-s t-mono">lista.addEventListener('click', f)</text>
+
+<rect x="10" y="210" width="880" height="56" rx="8" class="c-enl"/>
+<text x="24" y="233" class="t t-b k-enl">Nivel 1</text>
+<text x="24" y="252" class="t t-s">1 de octubre de 1998</text>
+<text x="230" y="233" class="t t-s">el árbol de nodos: getElementById,</text>
+<text x="230" y="252" class="t t-s">createElement, appendChild, childNodes</text>
+<text x="580" y="243" class="t t-s t-mono">document.getElementById('lista')</text>
+
+<rect x="10" y="272" width="880" height="56" rx="8" class="c-fis"/>
+<text x="24" y="295" class="t t-b k-fis">Nivel 0</text>
+<text x="24" y="314" class="t t-s">1996, antes del estándar</text>
+<text x="230" y="295" class="t t-s">forms, images y links;</text>
+<text x="230" y="314" class="t t-s">onclick escrito en la etiqueta</text>
+<text x="580" y="305" class="t t-s t-mono">document.images.length</text>
+<text x="10" y="345" class="t t-s t-m">Cada nivel incluye al de abajo: lo que funcionaba en 1996 sigue funcionando hoy.</text>
+</svg></div><figcaption><b>Los niveles del DOM, uno sobre otro.</b> Cada franja es un nivel, del más viejo (abajo) al actual (arriba), con su año y lo principal que agregó. Cada nivel incluye al anterior: lo que funcionaba con el nivel 0 en 1996 sigue funcionando hoy. A la derecha, una línea de ejemplo de cada nivel que todavía puedes escribir en la Consola de cualquier navegador.</figcaption></figure><div class="prose"><p>Ningún navegador de la época implementó el estándar completo de inmediato. Internet Explorer 5 (marzo de 1999) trajo buena parte del nivel 1, incluido <code>getElementById</code>, pero sus eventos siguieron siendo propios (<code>attachEvent</code> en lugar de <code>addEventListener</code>) hasta Internet Explorer 9, en 2011. Netscape 4 nunca lo implementó; Netscape 6, sí. Durante diez años, escribir para la web fue escribir para el estándar y, aparte, para cada excepción.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El árbol del DOM de una página, nodo por nodo</h3></div><p class="hint">Toca un nodo del árbol para ver su tipo, su nombre, su padre y sus hijos, y qué parte del HTML le corresponde. Activa o desactiva los nodos de texto en blanco, recorre el árbol paso a paso en el orden en que lo visita un programa, o edita el HTML y mira cómo cambia el árbol.</p><style>
+[id="04-lab-2"] .w42-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="04-lab-2"] textarea{width:100%;box-sizing:border-box;min-height:150px;font:400 .82rem/1.5 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+[id="04-lab-2"] .w42-rot{font:600 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="04-lab-2"] .w42-arbol{list-style:none;margin:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-height:330px;overflow:auto}
+[id="04-lab-2"] .w42-arbol li{margin:0;padding:0}
+[id="04-lab-2"] .w42-nodo{display:inline-flex;align-items:center;gap:6px;margin:2px 0;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 .8rem var(--f-mono);cursor:pointer;max-width:100%;text-align:left}
+[id="04-lab-2"] .w42-nodo.w42-el{border-color:var(--c-tra);background:var(--c-tra-s);color:var(--c-tra);font-weight:700}
+[id="04-lab-2"] .w42-nodo.w42-tx{border-color:var(--c-fis);background:var(--c-fis-s);color:var(--c-fis)}
+[id="04-lab-2"] .w42-nodo.w42-bl{border-style:dashed;color:var(--muted);background:transparent}
+[id="04-lab-2"] .w42-nodo.w42-doc{border-color:var(--d-inet);background:var(--d-inet-s);color:var(--d-inet);font-weight:700}
+[id="04-lab-2"] .w42-nodo[aria-current="true"]{outline:3px solid var(--accent);outline-offset:1px}
+[id="04-lab-2"] .w42-nodo.w42-visto{box-shadow:inset 0 -3px 0 var(--good)}
+[id="04-lab-2"] .w42-nodo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[id="04-lab-2"] .w42-tag{font:600 .66rem var(--f-display);text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+[id="04-lab-2"] .w42-chk{display:flex;align-items:center;gap:6px;font:500 .86rem var(--f-display)}
+</style>
+<div class="w42-cols">
+  <div>
+    <label class="w42-rot" for="w42-html">El HTML (puedes editarlo)</label>
+    <textarea id="w42-html" spellcheck="false"></textarea>
+    <div class="btns" style="margin-top:6px">
+      <button type="button" id="w42-orig">Volver a la lista original</button>
+      <button type="button" id="w42-sin">Quitar los saltos de línea</button>
+    </div>
+    <label class="w42-chk" style="margin-top:8px"><input type="checkbox" id="w42-blancos" checked> Mostrar los nodos de texto en blanco</label>
+    <div class="btns" style="margin-top:8px">
+      <button type="button" id="w42-paso">Recorrer: siguiente nodo</button>
+      <button type="button" id="w42-auto" aria-pressed="false">Recorrer en automático</button>
+      <button type="button" id="w42-rein">Reiniciar el recorrido</button>
+    </div>
+  </div>
+  <div>
+    <span class="w42-rot" id="w42-rarb">El árbol (toca un nodo)</span>
+    <ul class="w42-arbol" id="w42-arbol" aria-labelledby="w42-rarb"></ul>
+  </div>
+</div>
+<div class="readout" id="w42-info" aria-live="polite"></div>
+<div class="readout texto" id="w42-res" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira el DOM de una página con las herramientas del desarrollador</h3></div><p>Vas a abrir el árbol de una página real y a recorrerlo desde la Consola, con las mismas propiedades del nivel 1. Sirve cualquier navegador actual (Chrome, Edge, Firefox o Safari) y cualquier página; si tienes el código de ejemplo, usa la lista de tareas del capítulo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap04-dhtml</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap04-dhtml</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code> (o, sin servidor, el archivo <code>index.html</code> con doble clic). El código de ejemplo se descarga de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">tareas-ejemplo.zip</a>, como en el capítulo 1.</span></li><li><span>Abre las herramientas del desarrollador (F12, o Cmd+Opción+I en macOS) y ve a la pestaña <b>Elementos</b> (<i>Elements</i>; en Firefox, <i>Inspector</i>). Despliega <code>body</code> hasta llegar a la <code>ul</code> de las tareas.</span></li><li><span>Haz clic derecho en el primer <code>li</code> y elige «Almacenar como variable global» (<i>Store as global variable</i>). En la Consola aparece una variable, <code>temp1</code>.</span></li><li><span>En la Consola, escribe una por una: <code>temp1.nodeName</code>, <code>temp1.firstChild</code>, <code>temp1.parentNode.nodeName</code>, <code>temp1.nextSibling</code> y <code>temp1.parentNode.childNodes.length</code>.</span></li></ol><p><b>Qué observar:</b> <code>nodeName</code> dice <code>LI</code> en mayúsculas, como lo definió el nivel 1. <code>firstChild</code> no es otra etiqueta sino un nodo de texto con «Comprar pan». Y <code>nextSibling</code> casi nunca es el segundo <code>li</code>: es el nodo de texto con el salto de línea que hay entre los dos, por eso <code>childNodes.length</code> da más que tres (si el HTML no tiene espacios entre etiquetas, da tres justos). Ese detalle obligó a muchos programas de la época a saltarse los nodos de texto vacíos; más tarde se estandarizaron <code>nextElementSibling</code> (2008) y <code>children</code> (que venía de Internet Explorer), que ya los saltan.</p></div></section>
+<section><h2>Detectar el navegador frente a detectar la capacidad</h2><div class="prose"><p>Con dos modelos incompatibles, había que decidir qué código ejecutar. La primera respuesta fue preguntar <b>qué navegador es</b>. Se llama <b>detección del navegador</b> (<i>browser sniffing</i>, literalmente «olfatear el navegador») y se hacía leyendo la cadena que cada navegador envía para identificarse, el <b>agente de usuario</b> (<i>user agent</i>), disponible en JavaScript como <code>navigator.userAgent</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var ua = navigator.userAgent;</span>
+<span class="ln">if (ua.indexOf('MSIE') != -1) {</span>
+<span class="ln">  document.all['menu'].style.visibility = 'hidden';</span>
+<span class="ln">} else if (ua.indexOf('Mozilla/4') != -1) {</span>
+<span class="ln">  document.layers['menu'].visibility = 'hide';</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Parece razonable y fue un desastre por tres razones:</p><ol class="steps"><li><span><b>Los navegadores mienten.</b> Internet Explorer se identificaba como <code>Mozilla/4.0 (compatible; MSIE 5.0; Windows 98)</code>: decía ser Mozilla, el nombre interno de Netscape, para recibir las páginas que los sitios reservaban para Netscape. Desde entonces casi todos los navegadores empiezan su agente de usuario con «Mozilla», incluido Chrome hoy.</span></li><li><span><b>El código se rompe con el navegador siguiente.</b> Netscape 6 se identificaba como <code>Mozilla/5.0</code>, así que el <code>if</code> de arriba no hacía nada en él, aunque Netscape 6 soportaba perfectamente el DOM estándar. Miles de sitios le decían a sus usuarios que actualizaran un navegador que era más moderno que el código del sitio.</span></li><li><span><b>La pregunta está mal hecha.</b> Al código no le importa la marca del navegador, sino si existe <code>document.all</code>. Preguntar por la marca es una forma indirecta, y frágil, de averiguarlo.</span></li></ol><p>La alternativa es preguntar directamente lo que se necesita. Se llama <b>detección de capacidades</b> (<i>feature detection</i>): antes de usar algo, comprobar que existe.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var menu;</span>
+<span class="ln">if (document.getElementById) {          // el DOM del W3C</span>
+<span class="ln">  menu = document.getElementById('menu');</span>
+<span class="ln">  menu.style.visibility = 'hidden';</span>
+<span class="ln">} else if (document.all) {              // Internet Explorer 4</span>
+<span class="ln">  document.all['menu'].style.visibility = 'hidden';</span>
+<span class="ln">} else if (document.layers) {           // Netscape 4</span>
+<span class="ln">  document.layers['menu'].visibility = 'hide';</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En JavaScript, una propiedad que no existe vale <code>undefined</code>, que en un <code>if</code> cuenta como falso. Así que <code>if (document.getElementById)</code> no llama a la función: solo pregunta si está. El orden importa: primero el estándar, después las excepciones. Este código funciona en un navegador que salió diez años después de escrito, porque no depende de ninguna lista de marcas. El ejemplo más antiguo y conocido es el de los botones que se iluminan: los guiones de la época empezaban con <code>if (document.images)</code>, porque Internet Explorer 3 para Windows no tenía esa colección y el efecto simplemente no se activaba, sin errores.</p></div><figure class="fig fig-esquema" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 370" style="min-width:720px" role="img" aria-label="Dos diagramas de decisión. A la izquierda, la detección del navegador: lee navigator.userAgent, pregunta si contiene MSIE y luego si contiene Mozilla/4; un navegador que no está en la lista, como Netscape 6 o Chrome, no entra en ninguna rama, y si se invierte el orden Internet Explorer cae en la rama de Netscape. A la derecha, la detección de capacidades: pregunta si existe document.getElementById, luego document.all y luego document.layers, y si no encuentra ninguno la página sigue funcionando sin el efecto.">
+<defs>
+<marker id="aw04d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="aw04d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">DETECTAR EL NAVEGADOR (BROWSER SNIFFING)</text>
+<text x="470" y="22" class="t t-xs t-b t-m">DETECTAR LA CAPACIDAD (FEATURE DETECTION)</text>
+<path d="M450 10V360" class="ln ln-d"/>
+
+<rect x="20" y="36" width="230" height="34" rx="8" class="caja"/>
+<text x="135" y="58" class="t t-s t-b" text-anchor="middle">lee navigator.userAgent</text>
+<rect x="20" y="100" width="230" height="34" rx="17" class="caja" style="stroke-dasharray:4 3"/>
+<text x="135" y="122" class="t t-s" text-anchor="middle">¿contiene «MSIE»?</text>
+<rect x="20" y="164" width="230" height="34" rx="17" class="caja" style="stroke-dasharray:4 3"/>
+<text x="135" y="186" class="t t-s" text-anchor="middle">¿contiene «Mozilla/4»?</text>
+<rect x="290" y="100" width="140" height="34" rx="8" class="c-red"/>
+<text x="360" y="122" class="t t-s t-b t-mono k-red" text-anchor="middle">document.all</text>
+<rect x="290" y="164" width="140" height="34" rx="8" class="c-fis"/>
+<text x="360" y="186" class="t t-s t-b t-mono k-fis" text-anchor="middle">document.layers</text>
+<path d="M135 70V98" class="ln" marker-end="url(#aw04d5-m)"/><path d="M135 134V162" class="ln" marker-end="url(#aw04d5-m)"/>
+<path d="M250 117H288" class="ln" marker-end="url(#aw04d5-m)"/><path d="M250 181H288" class="ln" marker-end="url(#aw04d5-m)"/>
+<text x="268" y="111" class="t t-s t-m" text-anchor="middle">sí</text><text x="268" y="175" class="t t-s t-m" text-anchor="middle">sí</text>
+<text x="143" y="152" class="t t-s t-m">no</text>
+<path d="M135 198V236" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#aw04d5-w)"/>
+<text x="143" y="222" class="t t-s t-m">no</text>
+<rect x="20" y="238" width="410" height="58" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="34" y="261" class="t t-s t-b" style="fill:var(--warm)">✗ ninguna rama: el código no hace nada</text>
+<text x="34" y="281" class="t t-s">Netscape 6 dice «Mozilla/5.0»; Chrome (2008), también</text>
+<text x="20" y="322" class="t t-s" style="fill:var(--warm)">✗ Y si se invierten las preguntas, Internet Explorer</text>
+<text x="20" y="340" class="t t-s" style="fill:var(--warm)">(«Mozilla/4.0 (compatible; MSIE 5.0…)») cae en la rama de Netscape.</text>
+
+<rect x="470" y="36" width="250" height="34" rx="17" class="caja" style="stroke-dasharray:4 3"/>
+<text x="595" y="58" class="t t-s" text-anchor="middle">¿existe document.getElementById?</text>
+<rect x="470" y="100" width="250" height="34" rx="17" class="caja" style="stroke-dasharray:4 3"/>
+<text x="595" y="122" class="t t-s" text-anchor="middle">¿existe document.all?</text>
+<rect x="470" y="164" width="250" height="34" rx="17" class="caja" style="stroke-dasharray:4 3"/>
+<text x="595" y="186" class="t t-s" text-anchor="middle">¿existe document.layers?</text>
+<rect x="750" y="36" width="135" height="34" rx="8" class="c-enl"/>
+<text x="817" y="58" class="t t-s t-b k-enl" text-anchor="middle">DOM estándar</text>
+<rect x="750" y="100" width="135" height="34" rx="8" class="c-red"/>
+<text x="817" y="122" class="t t-s t-b t-mono k-red" text-anchor="middle">document.all</text>
+<rect x="750" y="164" width="135" height="34" rx="8" class="c-fis"/>
+<text x="817" y="186" class="t t-s t-b t-mono k-fis" text-anchor="middle">document.layers</text>
+<path d="M595 70V98" class="ln" marker-end="url(#aw04d5-m)"/><path d="M595 134V162" class="ln" marker-end="url(#aw04d5-m)"/><path d="M595 198V236" class="ln" marker-end="url(#aw04d5-m)"/>
+<path d="M720 53H748" class="ln" marker-end="url(#aw04d5-m)"/><path d="M720 117H748" class="ln" marker-end="url(#aw04d5-m)"/><path d="M720 181H748" class="ln" marker-end="url(#aw04d5-m)"/>
+<g class="t t-s t-m" text-anchor="middle"><text x="734" y="47">sí</text><text x="734" y="111">sí</text><text x="734" y="175">sí</text></g>
+<g class="t t-s t-m"><text x="603" y="88">no</text><text x="603" y="152">no</text><text x="603" y="222">no</text></g>
+<rect x="470" y="238" width="415" height="58" rx="8" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="484" y="261" class="t t-s t-b" style="fill:var(--good)">✓ ninguna: la página sigue funcionando, sin el efecto</text>
+<text x="484" y="281" class="t t-s">un navegador nuevo entra por la primera pregunta</text>
+<text x="470" y="322" class="t t-s t-m">El orden importa: primero el estándar, después las excepciones.</text>
+<text x="470" y="340" class="t t-s t-m">No hace falta ninguna lista de marcas ni de versiones.</text>
+</svg></div><figcaption><b>Dos maneras de decidir qué código ejecutar.</b> A la izquierda, la detección del navegador: lee el agente de usuario, lo compara con una lista de marcas y versiones, y cuando llega uno que no está en la lista (Netscape 6 en 2000, Chrome en 2008) cae en la rama equivocada o en ninguna. A la derecha, la detección de capacidades: pregunta por cada objeto que necesita, en orden (el estándar primero), y si no encuentra ninguno, la página sigue funcionando sin el efecto. En rojo, los dos lugares donde se rompe la detección del navegador; en verde, la salida segura de la detección de capacidades.</figcaption></figure><div class="prose"><p>La misma idea, llevada un paso más allá, da lugar a los <b>polyfills</b>: si el navegador no tiene una capacidad, se la agrega un programa escrito en JavaScript con el mismo nombre y el mismo comportamiento que la versión estándar. El término lo acuñó el desarrollador británico Remy Sharp en 2009, por una marca de masilla para rellenar grietas en las paredes. Un polyfill siempre empieza con una detección de capacidades:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">if (!Array.prototype.includes) {</span>
+<span class="ln">  Array.prototype.includes = function (buscado) {</span>
+<span class="ln">    return this.indexOf(buscado) !== -1;   // versión simplificada, solo para ilustrar</span>
+<span class="ln">  };</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En un navegador moderno el <code>if</code> es falso y no se toca nada; en uno viejo se rellena el hueco y el resto del programa se escribe como si todos los navegadores fueran modernos. Hoy esa tarea la automatizan herramientas que transforman y completan el código según la lista de navegadores que el proyecto quiere soportar; cómo se configuran está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>La guerra de navegadores, vista desde tu navegador de hoy</h3></div><p>Vas a comprobar qué quedó de <code>document.all</code> y <code>document.layers</code> en un navegador actual, y a correr la lista de tareas del capítulo con dos navegadores simulados. Usa la lista del código de ejemplo, como en la práctica anterior.</p><ol class="steps"><li><span>Con <code>http://localhost:8000</code> abierto, ve a la <b>Consola</b> de las herramientas del desarrollador y escribe, una línea a la vez: <code>navigator.userAgent</code>, <code>document.layers</code>, <code>document.all.length</code>, <code>typeof document.all</code> y <code>Boolean(document.all)</code>.</span></li><li><span>En el selector de arriba de la página, elige el <b>Internet Explorer 4 simulado</b> y haz clic en «Comprar pan». Lee el recuadro que dice qué rama tomó cada versión del código (la de <code>antiguo.js</code>, que detecta el navegador, y la de <code>capacidades.js</code>, que detecta la capacidad).</span></li><li><span>Repite con el <b>Netscape 4 simulado</b> y con tu navegador real.</span></li><li><span>Abre <code>antiguo.js</code> y <code>capacidades.js</code> en un editor de texto y busca los <code>if</code> que toman cada decisión.</span></li></ol><p><b>Qué observar:</b> tu agente de usuario empieza con <code>Mozilla/5.0</code> aunque uses Chrome, Edge o Safari: es la herencia de la guerra. <code>document.layers</code> no existe (<code>undefined</code>), pero <code>document.all</code> sí: tiene tantos elementos como la página. Y sin embargo <code>typeof document.all</code> dice <code>"undefined"</code> y <code>Boolean(document.all)</code> da <code>false</code>. Los navegadores lo esconden a propósito para que los guiones viejos que preguntan <code>if (document.all)</code> tomen la rama del estándar. Con los navegadores simulados, la detección de capacidades encuentra un camino en los tres; la detección por agente de usuario se equivoca de rama al menos en uno.</p></div><div class="prose"><p>La detección de capacidades sigue en todas partes, con objetos más nuevos. Una aplicación pregunta <code>if ('serviceWorker' in navigator)</code> antes de trabajar sin conexión, <code>if (window.IntersectionObserver)</code> antes de cargar imágenes al desplazarse, y CSS tiene su propia versión, la regla <code>@supports</code>. La filosofía de diseño que construye sobre ella se llama <b>mejora progresiva</b> (<i>progressive enhancement</i>): la página funciona con lo mínimo (HTML que se lee y formularios que se envían) y cada capacidad que el navegador demuestra tener agrega una capa más. Los sitios como Can I use reúnen, para cada función, qué navegadores la soportan y desde qué versión.</p></div><div class="caso"><b>Un caso real</b><p>En noviembre de 2000 salió Netscape 6, el primer navegador de la marca construido sobre el motor de Mozilla, con un soporte del DOM nivel 1 y de CSS mucho mejor que el de Netscape 4. Muchos usuarios que lo instalaron se encontraron con sitios que les pedían «actualizar» su navegador o que mostraban páginas rotas. La causa era casi siempre la misma: guiones de detección por agente de usuario escritos para <code>Mozilla/4</code> que no reconocían <code>Mozilla/5.0</code> y tomaban la rama de «navegador desconocido». Organizaciones como el Web Standards Project, fundado en 1998 por un grupo de diseñadores y desarrolladores, hicieron campaña durante esos años para que los sitios dejaran de olfatear marcas y escribieran para el estándar. La historia se repitió cada vez que llegó un navegador nuevo, y por eso Chrome, en 2008, también se presentó como «Mozilla/5.0 … like Gecko … Safari».</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Detección de capacidades</b> (<i>feature detection</i>), la base de los polyfills.</p><ul><li><b>Qué problema resolvía.</b> Dos navegadores con modelos incompatibles, y luego decenas de versiones, cada una con su propia lista de lo que sabía hacer. Escribir código según la marca del navegador obligaba a mantener una lista que siempre quedaba vieja.</li><li><b>Cómo se veía en el código de la época.</b> <code>if (document.getElementById) { … } else if (document.all) { … }</code>: preguntar por el objeto que se va a usar, el estándar primero, y degradar con elegancia si no está.</li><li><b>Dónde sigue vivo.</b> En cada polyfill, que rellena una capacidad que falta solo si falta. En la regla <code>@supports</code> de CSS y en <code>CSS.supports()</code>. En las comprobaciones como <code>'serviceWorker' in navigator</code> de las aplicaciones web progresivas. Y en la mejora progresiva que hoy vuelven a defender los frameworks que renderizan en el servidor, como verás en el capítulo 14: primero HTML que funciona, después JavaScript que lo mejora.</li></ul></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué era DHTML: un lenguaje, un estándar o un nombre comercial?</summary><p>Un nombre comercial de 1997 para la combinación de HTML, CSS con posicionamiento y JavaScript que cambia los estilos después de cargada la página. No era un estándar, y Netscape y Microsoft lo implementaron de formas incompatibles.</p></details><details><summary>¿Por qué <code>document.all</code> era más poderoso que <code>document.layers</code>?</summary><p>Porque Internet Explorer 4 ponía en <code>document.all</code> todos los elementos de la página y todos se podían cambiar; Netscape 4 solo exponía en <code>document.layers</code> las capas y los bloques con posición absoluta.</p></details><details><summary>¿Qué es el DOM nivel 0?</summary><p>El nombre que el W3C dio a lo que ya hacían los navegadores antes de cualquier estándar, en la época de Netscape Navigator 3 e Internet Explorer 3: las colecciones <code>forms</code>, <code>images</code> y <code>links</code> y los manejadores escritos como atributos.</p></details><details><summary>En el árbol de <code>&lt;li&gt;Comprar pan&lt;/li&gt;</code>, ¿qué es «Comprar pan»?</summary><p>Un nodo de texto, hijo del nodo elemento <code>li</code>. El texto no es una propiedad del elemento, sino un nodo más del árbol.</p></details><details><summary>¿Por qué falló la detección por agente de usuario cuando salió Netscape 6?</summary><p>Porque los guiones buscaban «Mozilla/4» y Netscape 6 se identificaba como «Mozilla/5.0»; no estaba en la lista, así que el código tomaba la rama equivocada aunque el navegador soportaba el DOM estándar.</p></details><details><summary>¿Qué hace <code>if (document.getElementById)</code> y por qué no llama a la función?</summary><p>Pregunta si la propiedad existe. Sin paréntesis no se ejecuta nada: si la función existe, el valor es la función (verdadero); si no, es <code>undefined</code> (falso).</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Por qué casi todos los navegadores actuales empiezan su agente de usuario con «Mozilla/5.0»? ¿Qué es «KHTML, like Gecko»?<small>Pista: busca «history of the browser user-agent string».</small></li><li>¿Qué es la reducción del agente de usuario (<i>User-Agent reduction</i>) y qué son las Client Hints que la reemplazan?<small>Pista: busca «User-Agent reduction Client Hints Chrome».</small></li><li>¿Por qué el estándar de HTML dice que <code>document.all</code> debe comportarse como <code>undefined</code> en un <code>typeof</code>, aunque exista?<small>Pista: busca «HTMLAllCollection willful violation».</small></li><li>¿Qué fue el caso Estados Unidos contra Microsoft (1998) y qué tuvo que ver Internet Explorer?<small>Pista: busca «United States v. Microsoft Internet Explorer bundling».</small></li><li>¿Qué es el «modo quirks» (<i>quirks mode</i>) de los navegadores y qué tiene que ver con el <code>&lt;!DOCTYPE html&gt;</code> del principio de cada página?<small>Pista: busca «quirks mode standards mode doctype».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://developer.mozilla.org/es/docs/Web/API/Document_Object_Model/Introduction" target="_blank" rel="noopener">Introducción al DOM <small>qué es el DOM y cómo se relaciona con HTML y JavaScript, en MDN, en español</small></a><a class="vid" href="https://www.w3.org/TR/REC-DOM-Level-1/" target="_blank" rel="noopener">DOM Level 1 (1998) <small>la recomendación original del W3C, con la mención del «nivel 0», en inglés</small></a><a class="vid" href="https://dom.spec.whatwg.org/" target="_blank" rel="noopener">DOM Living Standard <small>el estándar vivo del WHATWG, que hoy define el DOM, en inglés</small></a><a class="vid" href="https://webaim.org/blog/user-agent-string-history/" target="_blank" rel="noopener">History of the browser user-agent string <small>la historia, contada con humor, de por qué todos los navegadores dicen ser Mozilla, en inglés</small></a><a class="vid" href="https://remysharp.com/2010/10/08/what-is-a-polyfill" target="_blank" rel="noopener">What is a Polyfill? <small>Remy Sharp explica el término que acuñó, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* Navegadores simulados: cada uno tiene solo los objetos que tenía el real. */
+  const NAVS=[
+    {id:'ns4',nombre:'Netscape 4.7 (1999)',ua:'Mozilla/4.7 [es] (Win98; I)',all:false,layers:true,gebi:false},
+    {id:'ie5',nombre:'Internet Explorer 5 (1999)',ua:'Mozilla/4.0 (compatible; MSIE 5.0; Windows 98)',all:true,layers:false,gebi:true},
+    {id:'ns6',nombre:'Netscape 6.2 (2001)',ua:'Mozilla/5.0 (Windows; U; Win98; es-ES; rv:0.9.4) Gecko/20011019 Netscape6/6.2',all:false,layers:false,gebi:true},
+    {id:'hoy',nombre:'Un navegador actual',ua:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',all:'oculto',layers:false,gebi:true}
+  ];
+  const ACC={
+    tachar:{id:'tarea1',capa:false,
+      all:"document.all['tarea1'].style.textDecoration = 'line-through';",
+      ns:"document.layers['tarea1'].textDecoration = 'line-through';",
+      nsCap:"// Netscape 4 no puede cambiar el estilo de un li: no se hace nada",
+      dom:"document.getElementById('tarea1').style.textDecoration = 'line-through';"},
+    ocultar:{id:'menu',capa:true,
+      all:"document.all['menu'].style.visibility = 'hidden';",
+      ns:"document.layers['menu'].visibility = 'hide';",
+      dom:"document.getElementById('menu').style.visibility = 'hidden';"},
+    mover:{id:'aviso',capa:true,
+      all:"document.all['aviso'].style.pixelLeft += 100;",
+      ns:"document.layers['aviso'].left += 100;",
+      dom:"var a = document.getElementById('aviso');\n  a.style.left = (a.offsetLeft + 100) + 'px';"}
+  };
+  let acc='tachar',est='ua';
+  const ind=(t,n)=>t.split('\n').map(l=>' '.repeat(n)+l.replace(/^\s+/,'')).join('\n');
+  function codigo(){
+    const a=ACC[acc];
+    if(est==='ie')return '<b>// Solo para Internet Explorer 4 y 5</b>\n'+a.all;
+    if(est==='ns')return '<b>// Solo para Netscape 4</b>\n'+a.ns;
+    if(est==='w3c')return '<b>// Solo el DOM del W3C (1998)</b>\n'+a.dom.replace(/\n\s+/,'\n');
+    if(est==='ua')return '<b>// Detectar el navegador por su agente de usuario</b>\nvar ua = navigator.userAgent;\nif (ua.indexOf(\'MSIE\') != -1) {\n'+ind(a.all,2)+'\n} else if (ua.indexOf(\'Mozilla/4\') != -1) {\n'+ind(a.ns,2)+'\n}';
+    return '<b>// Detectar la capacidad: el estándar primero</b>\nif (document.getElementById) {\n'+ind(a.dom,2)+'\n} else if (document.all) {\n'+ind(a.all,2)+'\n} else if (document.layers) {\n'+ind(a.capa?a.ns:a.nsCap,2)+'\n}';
+  }
+  /* Qué pasa en un navegador: devuelve {r:'ok'|'mal'|'nada', rama, msg}. */
+  function usar(nav,modo){
+    const a=ACC[acc];
+    if(modo==='all'){
+      if(!nav.all)return {r:'mal',msg:"Error: document.all no está definido"};
+      return {r:'ok',rama:nav.all==='oculto'?'document.all (existe por compatibilidad)':'document.all'};
+    }
+    if(modo==='layers'){
+      if(!nav.layers)return {r:'mal',msg:"Error: document.layers no está definido"};
+      if(!a.capa)return {r:'mal',msg:"Error: document.layers['tarea1'] no tiene propiedades (un li no es una capa)"};
+      return {r:'ok',rama:'document.layers'};
+    }
+    if(modo==='dom'){
+      if(!nav.gebi)return {r:'mal',msg:"Error: document.getElementById no es una función"};
+      return {r:'ok',rama:'getElementById'};
+    }
+    return {r:'nada',msg:'Ninguna rama se ejecutó: la página no hace nada'};
+  }
+  function simular(nav){
+    if(est==='ie')return usar(nav,'all');
+    if(est==='ns')return usar(nav,'layers');
+    if(est==='w3c')return usar(nav,'dom');
+    if(est==='ua'){
+      if(nav.ua.indexOf('MSIE')!==-1)return Object.assign(usar(nav,'all'),{via:'el agente de usuario dice «MSIE»'});
+      if(nav.ua.indexOf('Mozilla/4')!==-1)return Object.assign(usar(nav,'layers'),{via:'el agente de usuario dice «Mozilla/4»'});
+      return Object.assign(usar(nav,'ninguna'),{msg:'Ninguna rama: «'+nav.ua.split(' ')[0]+'» no está en la lista del código'});
+    }
+    if(nav.gebi)return usar(nav,'dom');
+    if(nav.all===true)return usar(nav,'all');
+    if(nav.layers){
+      if(ACC[acc].capa)return usar(nav,'layers');
+      return {r:'nada',msg:'Sin efecto y sin error: Netscape 4 no puede cambiar un li, y el código lo sabe'};
+    }
+    return usar(nav,'ninguna');
+  }
+  const cont=$('#w41-navs');
+  NAVS.forEach(n=>{
+    const d=document.createElement('div');d.className='w41-nav';d.dataset.n=n.id;
+    d.innerHTML='<div class="w41-barra"><i></i><i></i><i></i><span></span></div><div class="w41-ua"></div>'+
+      '<div class="w41-pag"><span class="w41-aviso">aviso</span><span class="w41-menu">Menú ▾</span><ul><li class="w41-t1">Comprar pan</li><li>Pagar la luz</li><li>Llamar a la abuela</li></ul></div>'+
+      '<div class="w41-estado">Todavía no se ejecutó nada.</div>';
+    d.querySelector('.w41-barra span').textContent=n.nombre;
+    d.querySelector('.w41-ua').textContent=n.ua;
+    cont.appendChild(d);
+  });
+  function limpiar(){
+    cont.querySelectorAll('.w41-nav').forEach(d=>{
+      d.querySelector('.w41-t1').classList.remove('w41-tachada');
+      d.querySelector('.w41-menu').classList.remove('w41-oculto');
+      d.querySelector('.w41-aviso').classList.remove('w41-movido');
+      d.querySelector('.w41-estado').textContent='Página recargada: todavía no se ejecutó nada.';
+    });
+    $('#w41-out').textContent='Elige la acción y la forma de escribir el código, y ejecútalo.';
+  }
+  function ejecutar(){
+    limpiar();
+    let ok=0;const malos=[];
+    NAVS.forEach(n=>{
+      const d=cont.querySelector('[data-n="'+n.id+'"]'),r=simular(n),e=d.querySelector('.w41-estado');
+      e.textContent='';
+      const s=document.createElement('span');
+      if(r.r==='ok'){
+        ok++;
+        s.className='w41-ok';s.textContent='✓ Funcionó';
+        e.appendChild(s);e.appendChild(document.createTextNode(' · rama: '+r.rama+(r.via?' ('+r.via+')':'')));
+        if(acc==='tachar')d.querySelector('.w41-t1').classList.add('w41-tachada');
+        if(acc==='ocultar')d.querySelector('.w41-menu').classList.add('w41-oculto');
+        if(acc==='mover')d.querySelector('.w41-aviso').classList.add('w41-movido');
+      }else{
+        s.className=r.r==='mal'?'w41-mal':'w41-nada';s.textContent=r.r==='mal'?'✗ Error':'— Nada';
+        e.appendChild(s);e.appendChild(document.createTextNode(' · '+r.msg+(r.via?' ('+r.via+')':'')));
+        if(r.r==='mal')malos.push(n.nombre);
+      }
+    });
+    const out=$('#w41-out');
+    let t='Funcionó en '+ok+' de 4 navegadores. ';
+    if(est==='ie')t+='Escribir solo para Internet Explorer rompe Netscape 4 y Netscape 6; en el navegador actual funciona solo porque document.all sigue existiendo por compatibilidad.';
+    else if(est==='ns')t+='Escribir solo para Netscape 4 deja fuera a todos los demás, y ni siquiera allí sirve para un elemento que no sea una capa.';
+    else if(est==='w3c')t+='El DOM estándar funciona en todos los navegadores desde Internet Explorer 5 y Netscape 6; solo falla en Netscape 4, que nunca lo implementó.';
+    else if(est==='ua')t+='La lista de marcas no conoce a Netscape 6 ni al navegador actual: los dos dicen «Mozilla/5.0» y el código no hace nada, aunque saben hacerlo.'+(malos.length?' Además falla en: '+malos.join(', ')+'.':'');
+    else t+='La detección de capacidades encuentra un camino en cada navegador, o se abstiene sin errores, y funcionaría también en un navegador que todavía no existe.';
+    out.textContent=t;
+  }
+  function pintarCodigo(){$('#w41-cod').innerHTML=codigo();}
+  function grupo(sel,set){
+    $(sel).addEventListener('click',ev=>{
+      const b=ev.target.closest('button');if(!b)return;
+      $(sel).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+      set(b.dataset.v);pintarCodigo();limpiar();
+    });
+  }
+  grupo('#w41-acc',v=>{acc=v;});
+  grupo('#w41-est',v=>{est=v;});
+  $('#w41-run').addEventListener('click',ejecutar);
+  $('#w41-reset').addEventListener('click',limpiar);
+  pintarCodigo();limpiar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const ORIG='<h1>Mis tareas</h1>\n<ul id="lista">\n  <li>Comprar pan</li>\n  <li class="hecha">Pagar la luz</li>\n  <li>Llamar a la abuela</li>\n</ul>';
+  const ta=$('#w42-html'),arbol=$('#w42-arbol'),info=$('#w42-info'),res=$('#w42-res');
+  ta.value=ORIG;
+  let doc=null,orden=[],paso=-1,sel=null,timer=null;
+  const botones=new Map();
+  const blanco=n=>n.nodeType===3&&!/\S/.test(n.nodeValue);
+  const visible=n=>$('#w42-blancos').checked||!blanco(n);
+  const corta=s=>s.length>28?s.slice(0,27)+'…':s;
+  const muestra=t=>corta(t.replace(/\n/g,'⏎').replace(/ /g,'·'));
+  function etiqueta(n){
+    if(n.nodeType===1){let t=n.nodeName.toLowerCase();if(n.id)t+='#'+n.id;if(n.className)t+='.'+String(n.className).trim().split(/\s+/).join('.');return t;}
+    if(n.nodeType===3)return blanco(n)?muestra(n.nodeValue):'«'+corta(n.nodeValue.replace(/\s+/g,' '))+'»';
+    if(n.nodeType===8)return '#comment';
+    return n.nodeName;
+  }
+  function ruta(n){
+    const partes=[];let m=n;
+    while(m&&m.parentNode&&m!==doc.body){const i=Array.prototype.indexOf.call(m.parentNode.childNodes,m);partes.unshift('.childNodes['+i+']');m=m.parentNode;}
+    return 'document.body'+partes.join('');
+  }
+  function dibujar(){
+    arbol.textContent='';botones.clear();orden=[];
+    function agregar(n,ul){
+      if(!visible(n))return;
+      const li=document.createElement('li');
+      const b=document.createElement('button');b.type='button';
+      b.className='w42-nodo '+(n===doc.body?'w42-doc':n.nodeType===1?'w42-el':blanco(n)?'w42-tx w42-bl':'w42-tx');
+      const tg=document.createElement('i');tg.className='w42-tag';tg.textContent=n===doc.body?'raíz':n.nodeType===1?'elemento':'texto';
+      const sp=document.createElement('span');sp.textContent=n===doc.body?'body':etiqueta(n);
+      b.append(tg,sp);
+      b.addEventListener('click',()=>{detener();elegir(n);});
+      botones.set(n,b);orden.push(n);
+      li.appendChild(b);
+      const hijos=Array.prototype.filter.call(n.childNodes,visible);
+      if(hijos.length){const sub=document.createElement('ul');sub.style.cssText='list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line)';hijos.forEach(h=>agregar(h,sub));li.appendChild(sub);}
+      ul.appendChild(li);
+    }
+    agregar(doc.body,arbol);
+    if(orden.length>400){res.textContent='El HTML es muy grande para dibujarlo: prueba con menos de 400 nodos.';}
+  }
+  function resumen(){
+    let el=0,tx=0,bl=0;
+    (function cuenta(n){n.childNodes.forEach(h=>{if(h.nodeType===1)el++;else if(h.nodeType===3){tx++;if(blanco(h))bl++;}cuenta(h);});})(doc.body);
+    const ul=doc.querySelector('ul');
+    let t='Dentro de body hay '+(el+tx)+' nodos: '+el+' elementos y '+tx+' de texto, de los cuales '+bl+' son solo espacios y saltos de línea.';
+    if(ul)t+=' La primera ul tiene '+ul.childNodes.length+' hijos en childNodes pero '+ul.children.length+' en children, que cuenta solo los elementos.';
+    if(!$('#w42-blancos').checked&&bl)t+=' Los nodos en blanco están ocultos en el dibujo, pero siguen en el árbol.';
+    res.textContent=t;
+  }
+  function elegir(n){
+    if(sel&&botones.get(sel))botones.get(sel).removeAttribute('aria-current');
+    sel=n;const b=botones.get(n);if(b){b.setAttribute('aria-current','true');b.scrollIntoView({block:'nearest'});}
+    const tipo=n.nodeType===1?'1 (elemento)':n.nodeType===3?'3 (texto)':n.nodeType+'';
+    const fila=(k,v)=>{const d=document.createElement('div');d.style.whiteSpace='pre-wrap';d.textContent=k.padEnd(19,' ')+v;return d;};
+    info.textContent='';
+    const big=document.createElement('div');big.className='big';big.textContent=ruta(n);info.appendChild(big);
+    info.appendChild(fila('nodeType',tipo));
+    info.appendChild(fila('nodeName',n.nodeName));
+    info.appendChild(fila('parentNode',n.parentNode?n.parentNode.nodeName:'null'));
+    info.appendChild(fila('childNodes.length',String(n.childNodes.length)));
+    info.appendChild(fila('firstChild',n.firstChild?(n.firstChild.nodeType===3?'#text '+JSON.stringify(n.firstChild.nodeValue).slice(0,30):n.firstChild.nodeName):'null'));
+    info.appendChild(fila('nextSibling',n.nextSibling?(n.nextSibling.nodeType===3?'#text '+JSON.stringify(n.nextSibling.nodeValue).slice(0,30):n.nextSibling.nodeName):'null'));
+    if(n.nodeType===1)info.appendChild(fila('nextElementSibling',n.nextElementSibling?n.nextElementSibling.nodeName:'null'));
+    if(n.nodeType===3)info.appendChild(fila('nodeValue',JSON.stringify(n.nodeValue).slice(0,40)));
+  }
+  function construir(){
+    detener();
+    doc=new DOMParser().parseFromString(ta.value,'text/html');
+    paso=-1;sel=null;dibujar();resumen();
+    const li=doc.querySelector('li');
+    if(orden.length)elegir(li&&botones.has(li)?li:orden[0]);
+  }
+  function siguiente(){
+    if(!orden.length)return;
+    paso=(paso+1)%orden.length;
+    if(paso===0)botones.forEach(b=>b.classList.remove('w42-visto'));
+    const n=orden[paso];botones.get(n).classList.add('w42-visto');elegir(n);
+    res.textContent='Recorrido en profundidad, paso '+(paso+1)+' de '+orden.length+': primero el nodo, después cada hijo con todos sus descendientes, y recién entonces el hermano siguiente. Es el orden en que el navegador lee el HTML y el orden de querySelectorAll.';
+  }
+  function detener(){if(timer){clearInterval(timer);timer=null;$('#w42-auto').setAttribute('aria-pressed','false');}}
+  $('#w42-paso').addEventListener('click',()=>{detener();siguiente();});
+  $('#w42-auto').addEventListener('click',()=>{
+    if(timer){detener();return;}
+    $('#w42-auto').setAttribute('aria-pressed','true');
+    const lento=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?1400:700;
+    timer=setInterval(()=>{siguiente();if(paso===orden.length-1)detener();},lento);
+  });
+  $('#w42-rein').addEventListener('click',()=>{detener();paso=-1;botones.forEach(b=>b.classList.remove('w42-visto'));resumen();});
+  $('#w42-blancos').addEventListener('change',()=>{const s=sel;dibujar();resumen();if(s&&botones.has(s))elegir(s);else if(orden.length)elegir(orden[0]);});
+  $('#w42-orig').addEventListener('click',()=>{ta.value=ORIG;construir();});
+  $('#w42-sin').addEventListener('click',()=>{ta.value=ta.value.replace(/>\s+</g,'><');construir();});
+  let espera=null;
+  ta.addEventListener('input',()=>{clearTimeout(espera);espera=setTimeout(construir,350);});
+  construir();
+})();
+</script>
+</body>
+</html>

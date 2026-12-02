@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La web de documentos · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="la-web-de-documentos">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 16</span><h1>La web de documentos (1991)</h1><p class="lede">Antes de ser una plataforma de aplicaciones, la web fue una forma de compartir documentos entre laboratorios. Este capítulo presenta las tres piezas de Tim Berners-Lee (URL, HTTP y HTML), la conversación de petición y respuesta que no recuerda nada, los enlaces y formularios con GET y POST, y la lista de tareas que el curso reconstruye en cada época.</p></header>
+<section><h2>Qué problema resolvía la web: compartir documentos entre laboratorios</h2><div class="prose"><p>Este curso cuenta treinta años de la web como aplicación con un solo ejemplo: <b>una lista de tareas</b>. Empieza con tres tareas, siempre las mismas y en este orden: «Comprar pan» (pendiente), «Pagar la luz» (hecha) y «Llamar a la abuela» (pendiente). En los ejemplos, la tarea que tú agregas es «Regar las plantas». En cada capítulo la lista se reconstruye con la técnica de su época: como página estática, como programa CGI, en PHP, con Ajax, con jQuery, con Angular, con React y con islas. Al ponerlas una al lado de la otra se ve qué problema resolvió cada técnica y qué patrón dejó, porque cada framework que usas hoy está hecho de esas ideas viejas.</p><p>La historia tiene forma de <b>péndulo</b>. Al principio todo pasaba en el servidor: el navegador solo mostraba el HTML que le llegaba, y cada clic pedía una página completa. Desde 1995 JavaScript le dio vida al navegador, y entre Ajax, jQuery y las aplicaciones de una sola página la aplicación entera se mudó al cliente: el servidor quedó como una API que entrega datos. Después de 2016 el péndulo volvió: el HTML se vuelve a generar en el servidor, ahora con lo aprendido en el cliente (hidratación, islas, componentes de servidor). Ninguna época borró a la anterior; cada vuelta del péndulo conservó los patrones que funcionaban.</p></div><figure class="fig fig-esquema" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:680px" role="img" aria-label="El péndulo de la web: una curva en el tiempo, de 1991 a 2025, que empieza arriba, con el HTML armado en el servidor, baja entre 2005 y 2014 hacia el navegador con Ajax, jQuery, Angular y React, y vuelve a subir desde 2016 con el renderizado en el servidor. Debajo, las cuatro partes del curso con sus dieciséis capítulos.">
+<rect x="60" y="40" width="790" height="50" rx="8" class="d-sis" style="opacity:.55"/>
+<text x="72" y="58" class="t t-xs t-b k-sis">EL SERVIDOR ARMA EL HTML</text>
+<rect x="60" y="196" width="790" height="44" rx="8" class="d-casa" style="opacity:.55"/>
+<text x="72" y="232" class="t t-xs t-b k-casa">EL NAVEGADOR ARMA LA PANTALLA</text>
+<path d="M60 262H850" class="ln"/>
+<g class="t t-s t-m" text-anchor="middle">
+<text x="80" y="278">1991</text><text x="168" y="278">1995</text><text x="278" y="278">2000</text><text x="388" y="278">2005</text><text x="498" y="278">2010</text><text x="608" y="278">2015</text><text x="718" y="278">2020</text><text x="828" y="278">2025</text>
+</g>
+<path d="M80 258V266M168 258V266M278 258V266M388 258V266M498 258V266M608 258V266M718 258V266M828 258V266" class="ln"/>
+<polyline points="80,70 124,70 212,72 278,78 344,92 388,110 410,125 498,170 542,195 586,218 630,218 696,170 740,140 828,112" class="ln" style="stroke:var(--accent);stroke-width:3;stroke-linejoin:round"/>
+<g class="t t-s t-b" text-anchor="middle">
+<circle cx="80" cy="70" r="10" class="c-red"/><text x="80" y="74">1</text>
+<circle cx="124" cy="70" r="10" class="c-red"/><text x="124" y="74">2</text>
+<circle cx="212" cy="72" r="10" class="c-enl"/><text x="212" y="76">4</text>
+<circle cx="278" cy="78" r="10" class="c-red"/><text x="278" y="82">3</text>
+<circle cx="344" cy="92" r="10" class="c-enl"/><text x="344" y="96">5</text>
+<circle cx="388" cy="110" r="10" class="c-enl"/><text x="388" y="114">6</text>
+<circle cx="416" cy="132" r="10" class="c-enl"/><text x="416" y="136">7</text>
+<circle cx="490" cy="164" r="10" class="c-enl"/><text x="490" y="168">8</text>
+<circle cx="514" cy="184" r="10" class="c-enl"/><text x="514" y="188">9</text>
+<circle cx="548" cy="200" r="10" class="c-tra"/><text x="548" y="204">10</text>
+<circle cx="574" cy="217" r="10" class="c-tra"/><text x="574" y="221">11</text>
+<circle cx="604" cy="218" r="10" class="c-tra"/><text x="604" y="222">12</text>
+<circle cx="696" cy="170" r="10" class="c-tra"/><text x="696" y="174">13</text>
+<circle cx="740" cy="140" r="10" class="c-apl"/><text x="740" y="144">14</text>
+</g>
+<text x="440" y="108" class="t t-s t-m">Ajax, jQuery: el cliente</text>
+<text x="440" y="122" class="t t-s t-m">empieza a hacer más</text>
+<text x="616" y="254" class="t t-s t-m">SPA y React</text>
+<text x="770" y="158" class="t t-s t-m">SSR, islas y</text>
+<text x="770" y="172" class="t t-s t-m">componentes</text>
+<text x="770" y="186" class="t t-s t-m">de servidor</text>
+<text x="140" y="112" class="t t-s t-m">CGI, PHP, servlets:</text>
+<text x="140" y="126" class="t t-s t-m">cada clic, una página nueva</text>
+<rect x="40" y="300" width="200" height="96" rx="10" class="c-red"/>
+<text x="52" y="320" class="t t-xs t-b k-red">PARTE 1</text>
+<text x="52" y="338" class="t t-s t-b">La web del servidor</text>
+<text x="52" y="358" class="t t-s">1 Documentos · 2 CGI</text>
+<text x="52" y="374" class="t t-s">3 Soluciones del servidor</text>
+<rect x="250" y="300" width="210" height="96" rx="10" class="c-enl"/>
+<text x="262" y="320" class="t t-xs t-b k-enl">PARTE 2</text>
+<text x="262" y="338" class="t t-s t-b">El navegador cobra vida</text>
+<text x="262" y="358" class="t t-s">4 JavaScript · 5 DOM · 6 Ajax</text>
+<text x="262" y="374" class="t t-s">7 jQuery · 8 Funcional · 9 Módulos</text>
+<rect x="470" y="300" width="200" height="96" rx="10" class="c-tra"/>
+<text x="482" y="320" class="t t-xs t-b k-tra">PARTE 3</text>
+<text x="482" y="338" class="t t-s t-b">Las aplicaciones en el cliente</text>
+<text x="482" y="358" class="t t-s">10 MVC y Angular · 11 SPA</text>
+<text x="482" y="374" class="t t-s">12 React · 13 Señales</text>
+<rect x="680" y="300" width="190" height="96" rx="10" class="c-apl"/>
+<text x="692" y="320" class="t t-xs t-b k-apl">PARTE 4</text>
+<text x="692" y="338" class="t t-s t-b">De vuelta al servidor</text>
+<text x="692" y="358" class="t t-s">14 SSR e islas · 15 Patrones</text>
+<text x="692" y="374" class="t t-s">16 Proyecto integrador</text>
+<text x="40" y="414" class="t t-s t-m">Los números sobre la curva son los capítulos, ubicados en su época. La curva es cualitativa: no mide nada exacto.</text>
+</svg></div><figcaption><b>El péndulo de la web y el mapa del curso.</b> El eje horizontal es el tiempo, de 1991 a hoy, y la curva marca dónde se arma la pantalla: arriba, en el servidor; abajo, en el navegador. Debajo, las cuatro partes del curso con sus capítulos. La parte 1 (este capítulo y los dos siguientes) vive arriba, en el servidor; las partes 2 y 3 bajan hacia el cliente con JavaScript, Ajax, jQuery, Angular y React; la parte 4 sube otra vez con el renderizado en el servidor, las islas y los componentes de servidor. Los puntos sobre la curva son los capítulos.</figcaption></figure><div class="prose"><p>Para entender por qué la web empezó del lado del servidor hay que volver a su origen, que no tenía nada de aplicación. En marzo de 1989, Tim Berners-Lee, un ingeniero británico que trabajaba en el CERN, el laboratorio europeo de física de partículas cerca de Ginebra, le entregó a su jefe un documento titulado <i>Information Management: A Proposal</i> («Gestión de la información: una propuesta»). El problema que describía era muy concreto: en el CERN trabajaban miles de personas de decenas de países, con computadoras de marcas distintas que no se entendían entre sí, y la información se perdía. Quién hizo qué pieza de un experimento, qué manual explicaba un programa, qué decía la nota técnica de alguien que ya se había ido: todo eso estaba repartido en máquinas y formatos incompatibles.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una biblioteca enorme repartida en cien edificios, cada uno con su propio sistema de fichas: en uno las fichas van por autor, en otro por color de tapa, en otro están escritas en otro idioma. Encontrar un dato exige saber en qué edificio buscar y cómo funciona su fichero. La propuesta de Berners-Lee era darle a cada documento una dirección única, un formato común para escribirlo y una forma común de pedirlo, sin importar en qué edificio estuviera.</p></div><div class="prose"><p>La idea de fondo era el <b>hipertexto</b> (<i>hypertext</i>): texto con enlaces que llevan a otro texto. No era nueva (el término es de los años sesenta), pero Berners-Lee la combinó con las redes que ya conectaban a los laboratorios. Su jefe, Mike Sendall, escribió en la portada de la propuesta una nota que se volvió famosa: «vaga, pero emocionante». En 1990, con Robert Cailliau, presentó una versión revisada y le puso nombre al proyecto: <b>World Wide Web</b>, la telaraña mundial.</p><p>Fíjate en lo que no aparece en la propuesta: no hay compras, ni sesiones de usuario, ni formularios que guarden datos. Es un sistema para <b>publicar y leer documentos</b>. Todo lo que la web tiene de aplicación se le agregó después, encima de un diseño pensado para otra cosa. Esa tensión entre «sistema de documentos» y «plataforma de aplicaciones» recorre el curso entero.</p></div></section>
+<section><h2>URL, HTTP y HTML: las tres piezas de Tim Berners-Lee</h2><div class="prose"><p>Hacia fines de 1990, Berners-Lee tenía funcionando en una computadora NeXT del CERN las tres piezas que todavía sostienen la web, más un navegador y un servidor que las usaban. Cada pieza resuelve una parte del problema de la biblioteca.</p></div><div class="analogia"><b>Imagínalo así</b><p>Mandar una carta necesita tres acuerdos. La dirección del sobre, escrita siempre en el mismo orden (país, ciudad, calle, número), para que cualquier cartero sepa adónde va. Un procedimiento en la ventanilla del correo: qué se dice para enviar, qué se responde. Y que la carta esté escrita en un idioma que el destinatario lea. En la web, la dirección es la URL, el procedimiento es HTTP y el idioma es HTML.</p></div><div class="prose"><p>La <b>URL</b> (<i>Uniform Resource Locator</i>, localizador uniforme de recursos) es la dirección de un documento. En una sola línea dice con qué protocolo pedirlo, a qué máquina, por qué puerta y qué documento:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">http://localhost:8000/tareas.html?filtro=pendientes#lista</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 800 310" style="min-width:640px" role="img" aria-label="Las partes de la URL http://localhost:8000/tareas.html?filtro=pendientes#lista: el esquema http dice el protocolo, el host localhost la máquina, el puerto 8000 la puerta, la ruta /tareas.html el documento, la consulta ?filtro=pendientes los datos para el servidor y el fragmento #lista, que no viaja al servidor. Debajo, la petición que llega al servidor: GET /tareas.html?filtro=pendientes HTTP/1.1 con el encabezado Host: localhost:8000.">
+<g class="t t-xs t-b" text-anchor="middle">
+<text x="58" y="66" class="k-apl">ESQUEMA</text>
+<text x="302" y="66" class="k-tra">PUERTO</text>
+<text x="579" y="66" class="k-fis">CONSULTA</text>
+</g>
+<g class="t t-s" text-anchor="middle">
+<text x="58" y="82">qué protocolo</text>
+<text x="302" y="82">la puerta (80 si no</text>
+<text x="302" y="96">se escribe, con http)</text>
+<text x="579" y="82">datos para el servidor,</text>
+<text x="579" y="96">en pares nombre=valor</text>
+</g>
+<path d="M58 88V108M302 100V108M579 100V108" class="ln"/>
+<rect x="30" y="110" width="56" height="36" rx="6" class="c-apl"/>
+<rect x="136" y="110" width="110" height="36" rx="6" class="c-red"/>
+<rect x="274" y="110" width="56" height="36" rx="6" class="c-tra"/>
+<rect x="334" y="110" width="140" height="36" rx="6" class="c-enl"/>
+<rect x="478" y="110" width="203" height="36" rx="6" class="c-fis"/>
+<rect x="685" y="110" width="77" height="36" rx="6" class="d-inet" style="stroke-dasharray:4 3"/>
+<g class="t t-mono" style="font-size:16px" text-anchor="middle">
+<text x="58" y="134">http</text>
+<text x="111" y="134" class="t-m">://</text>
+<text x="191" y="134">localhost</text>
+<text x="260" y="134" class="t-m">:</text>
+<text x="302" y="134">8000</text>
+<text x="404" y="134">/tareas.html</text>
+<text x="579" y="134">?filtro=pendientes</text>
+<text x="723" y="134">#lista</text>
+</g>
+<path d="M191 148V166M404 148V166M723 148V166" class="ln"/>
+<g class="t t-xs t-b" text-anchor="middle">
+<text x="191" y="180" class="k-red">HOST</text>
+<text x="404" y="180" class="k-enl">RUTA</text>
+<text x="723" y="180" class="k-inet">FRAGMENTO</text>
+</g>
+<g class="t t-s" text-anchor="middle">
+<text x="191" y="196">la máquina</text>
+<text x="404" y="196">qué documento</text>
+<text x="723" y="196">solo para el navegador:</text>
+<text x="723" y="210">salta a id="lista"</text>
+</g>
+<rect x="30" y="232" width="560" height="62" rx="8" class="caja"/>
+<text x="44" y="250" class="t t-xs t-b t-m">LO QUE LLEGA AL SERVIDOR</text>
+<text x="44" y="270" class="t t-mono t-s"><tspan style="font-weight:700">GET</tspan> <tspan class="k-enl">/tareas.html</tspan><tspan class="k-fis">?filtro=pendientes</tspan> HTTP/1.1</text>
+<text x="44" y="286" class="t t-mono t-s">Host: <tspan class="k-red">localhost</tspan>:<tspan class="k-tra">8000</tspan></text>
+<text x="610" y="256" class="t t-s t-m">El fragmento #lista</text>
+<text x="610" y="272" class="t t-s t-m">no aparece en la petición:</text>
+<text x="610" y="288" class="t t-s t-m">se queda en el navegador.</text>
+</svg></div><figcaption><b>Las partes de una URL.</b> La misma dirección partida en seis piezas, cada una con su color. El <b>esquema</b> (<code>http</code>) dice qué protocolo usar. El <b>host</b> (<code>localhost</code>) es la máquina, y el <b>puerto</b> (<code>8000</code>) la puerta dentro de esa máquina; si no se escribe, vale 80 para <code>http</code> y 443 para <code>https</code>. La <b>ruta</b> (<code>/tareas.html</code>) dice qué documento. La <b>consulta</b> (<code>?filtro=pendientes</code>) lleva datos para el servidor, en pares nombre=valor. El <b>fragmento</b> (<code>#lista</code>) nunca viaja al servidor: el navegador lo usa para saltar a una parte de la página. Debajo, qué parte de la URL llega en la petición.</figcaption></figure><div class="prose"><p><b>HTTP</b> (<i>Hypertext Transfer Protocol</i>, protocolo de transferencia de hipertexto) es el procedimiento de la ventanilla: el navegador abre una conexión con el servidor, le pide un documento con un mensaje de texto y el servidor le responde con el documento. Por debajo, la conexión viaja por TCP, el protocolo que garantiza que los bytes lleguen completos y en orden; cómo funciona TCP está en el capítulo <a href="https://aaramirez.github.io/telco/07-transporte.html" target="_blank" rel="noopener">«Transporte»</a> de «Cómo funciona un telco».</p><p><b>HTML</b> (<i>HyperText Markup Language</i>, lenguaje de marcado de hipertexto) es el idioma del documento: texto con etiquetas que dicen qué es cada parte (<code>&lt;h1&gt;</code> un título, <code>&lt;p&gt;</code> un párrafo, <code>&lt;a href="..."&gt;</code> un enlace). El HTML de 1991 tenía una veintena de etiquetas y ninguna imagen; la etiqueta <code>&lt;img&gt;</code> la propuso Marc Andreessen en 1993 para el navegador Mosaic, del NCSA (<i>National Center for Supercomputing Applications</i>, centro nacional de aplicaciones de supercómputo) de la Universidad de Illinois. El HTML de hoy y su uso correcto se enseñan en <a href="https://aaramirez.github.io/paginas-web/temario.html" target="_blank" rel="noopener">Páginas web</a>.</p><p>El 6 de agosto de 1991, Berners-Lee publicó un resumen del proyecto en el grupo de noticias <code>alt.hypertext</code> e invitó a cualquiera a probarlo: es la fecha que suele darse como el nacimiento público de la web. El 30 de abril de 1993, el CERN puso el software de la web en el dominio público, sin regalías, y eso, junto con Mosaic, que salió ese mismo año, hizo que se extendiera fuera de los laboratorios.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Pide la primera página web y mira la conversación</h3></div><p>Vas a abrir la copia de la primera página web que el CERN mantiene en línea y a mirar con las herramientas de desarrollador del navegador (<i>DevTools</i>) la petición y la respuesta HTTP. Sirve Chrome, Edge o Firefox.</p><ol class="steps"><li><span>Abre una pestaña nueva y presiona F12 (en macOS, Cmd+Opción+I). Elige la pestaña <b>Red</b> (<i>Network</i>).</span></li><li><span>Con las herramientas abiertas, visita <a href="http://info.cern.ch/hypertext/WWW/TheProject.html" target="_blank" rel="noopener">info.cern.ch/hypertext/WWW/TheProject.html</a>.</span></li><li><span>Haz clic en la fila <code>TheProject.html</code> y mira <b>Encabezados</b> (<i>Headers</i>): el método, la URL, el código de estado y los encabezados de la respuesta.</span></li><li><span>Haz clic en un enlace de la página y mira la fila nueva que aparece en la lista.</span></li></ol><p><b>Qué observar:</b> la petición usa el método <code>GET</code> y la respuesta trae el estado <code>200 OK</code>, el tipo <code>text/html</code> y un <code>Last-Modified</code> de diciembre de 1992: es el archivo original. La página no tiene imágenes, estilos ni scripts, así que la pestaña Red muestra una sola fila (más quizá un <code>favicon.ico</code> que el navegador pide por su cuenta). Cada enlace que tocas es otra petición <code>GET</code> independiente, con su propia respuesta completa: eso es todo lo que hacía la web de 1991.</p></div></section>
+<section><h2>Una petición y una respuesta, sin estado</h2><div class="prose"><p>El primer HTTP, que hoy se llama <b>HTTP/0.9</b>, era casi ridículamente simple. El navegador abría una conexión y mandaba una sola línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">GET /hypertext/WWW/TheProject.html</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El servidor respondía con el HTML del documento y cerraba la conexión. No había códigos de error, ni tipos de archivo, ni encabezados: si el documento no existía, el servidor devolvía un HTML que lo decía. <b>HTTP/1.0</b> (<a href="https://www.rfc-editor.org/rfc/rfc1945" target="_blank" rel="noopener">RFC 1945</a>, mayo de 1996) documentó lo que los navegadores y servidores ya hacían a mediados de los noventa: una <b>línea de petición</b> con el método, la ruta y la versión; <b>encabezados</b> (<i>headers</i>) con datos extra; y, en la respuesta, una <b>línea de estado</b> con un código numérico. Una petición y su respuesta se ven así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">GET /tareas.html HTTP/1.0</span>
+<span class="ln">Host: localhost:8000</span>
+<span class="ln">User-Agent: Mozilla/5.0</span>
+<span class="ln">Accept: text/html</span>
+<span class="ln"></span>
+<span class="ln">HTTP/1.0 200 OK</span>
+<span class="ln">Content-Type: text/html; charset=utf-8</span>
+<span class="ln">Content-Length: 412</span>
+<span class="ln"></span>
+<span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang="es"&gt; ...</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Una línea vacía separa los encabezados del cuerpo. El código <code>200</code> dice que todo salió bien; <code>404</code> que el documento no existe; <code>301</code> y <code>302</code> que se mudó a otra URL (y el encabezado <code>Location</code> dice adónde); <code>500</code> que el servidor falló. <b>HTTP/1.1</b> (1997, revisado en 1999, en 2014 y otra vez en 2022 con los <a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110</a> a <a href="https://www.rfc-editor.org/rfc/rfc9112" target="_blank" rel="noopener">9112</a>) agregó conexiones que se reutilizan, el encabezado <code>Host</code> obligatorio para que una máquina sirva muchos sitios, y mucho más; HTTP/2 y HTTP/3 cambiaron cómo viajan los bytes, no la conversación. Todo HTTP a fondo, con métodos, cabeceras, caché y versiones, está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, cap. 2 «HTTP a fondo».</p></div><figure class="fig fig-flujo" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 840 430" style="min-width:640px" role="img" aria-label="Diagrama de secuencia de dos visitas a la misma URL. En la primera, el navegador abre una conexión TCP, pide GET /tareas.html, el servidor responde 200 OK con el HTML y cierra la conexión. Más tarde el mismo navegador repite la petición y recibe exactamente la misma respuesta. Entre una visita y otra, la memoria del servidor está vacía.">
+<defs>
+<marker id="w1d3-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="w1d3-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+</defs>
+<rect x="60" y="14" width="200" height="50" rx="12" class="d-casa"/>
+<text x="160" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<text x="160" y="54" class="t t-s" text-anchor="middle">pide documentos</text>
+<rect x="490" y="14" width="200" height="50" rx="12" class="d-sis"/>
+<text x="590" y="36" class="t t-xs t-b k-sis" text-anchor="middle">SERVIDOR</text>
+<text x="590" y="54" class="t t-s" text-anchor="middle">devuelve archivos</text>
+<path d="M160 64V400M590 64V400" class="vida"/>
+<path d="M162 100H586" class="ln" style="stroke:var(--c-tra);stroke-width:2" marker-end="url(#w1d3-tra)"/>
+<text x="375" y="94" class="t t-s t-b k-tra" text-anchor="middle">① abre una conexión TCP</text>
+<path d="M162 140H586" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w1d3-apl)"/>
+<text x="375" y="134" class="t t-s t-b k-apl" text-anchor="middle">② GET /tareas.html HTTP/1.0</text>
+<path d="M588 180H164" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w1d3-apl)"/>
+<text x="375" y="174" class="t t-s t-b k-apl" text-anchor="middle">③ 200 OK · text/html · 412 bytes</text>
+<path d="M588 216H164" class="ln ln-d" style="stroke:var(--c-tra);stroke-width:2" marker-end="url(#w1d3-tra)"/>
+<text x="375" y="210" class="t t-s t-b k-tra" text-anchor="middle">④ cierra la conexión</text>
+<rect x="602" y="228" width="140" height="40" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+<text x="672" y="245" class="t t-s t-b" text-anchor="middle">memoria del servidor</text>
+<text x="672" y="260" class="t t-s t-m" text-anchor="middle">(nada)</text>
+<text x="375" y="258" class="t t-s t-m" text-anchor="middle">⋮  más tarde, el mismo navegador</text>
+<path d="M162 296H586" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w1d3-apl)"/>
+<text x="375" y="290" class="t t-s t-b k-apl" text-anchor="middle">⑤ conexión nueva + GET /tareas.html</text>
+<path d="M588 336H164" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w1d3-apl)"/>
+<text x="375" y="330" class="t t-s t-b k-apl" text-anchor="middle">⑥ 200 OK: la misma respuesta, byte por byte</text>
+<rect x="602" y="352" width="140" height="40" rx="8" class="caja" style="stroke-dasharray:4 3"/>
+<text x="672" y="369" class="t t-s t-b" text-anchor="middle">memoria del servidor</text>
+<text x="672" y="384" class="t t-s t-m" text-anchor="middle">(nada)</text>
+<rect x="760" y="90" width="8" height="130" rx="3" class="c-apl"/>
+<text x="776" y="150" class="t t-s t-b">visita 1</text>
+<text x="776" y="164" class="t t-s t-m">2 idas</text>
+<text x="776" y="178" class="t t-s t-m">y vueltas</text>
+<rect x="760" y="286" width="8" height="54" rx="3" class="c-apl"/>
+<text x="776" y="312" class="t t-s t-b">visita 2</text>
+<text x="776" y="326" class="t t-s t-m">idéntica</text>
+<text x="40" y="420" class="t t-s t-m">El tiempo corre hacia abajo. Morado: la conexión (transporte). Rosa: los mensajes HTTP. El servidor no guarda nada entre visitas.</text>
+</svg></div><figcaption><b>Petición y respuesta, sin estado.</b> El navegador a la izquierda y el servidor a la derecha, con el tiempo hacia abajo. ① El navegador abre una conexión TCP. ② Pide <code>GET /tareas.html</code>. ③ El servidor responde <code>200 OK</code> con el HTML, y ④ en HTTP/1.0 cierra la conexión. Cuando, más tarde, ⑤ el mismo navegador vuelve a pedir la misma URL, el servidor responde ⑥ exactamente igual, sin saber que es la segunda vez. El recuadro del servidor muestra lo que guarda entre una petición y otra: nada.</figcaption></figure><div class="prose"><p>La propiedad más importante de HTTP no se ve en el mensaje, sino en lo que falta: el protocolo es <b>sin estado</b> (<i>stateless</i>). Cada petición llega sola, con todo lo que el servidor necesita para responderla, y el servidor no guarda nada de ella cuando termina. No hay «conversación» en el sentido humano: hay pares sueltos de pregunta y respuesta.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es una ventanilla de información en una estación de tren. Preguntas «¿a qué hora sale el tren a Valencia?» y te responden. Si vuelves cinco minutos después y preguntas «¿y el siguiente?», el empleado no sabe de qué tren hablas: no te recuerda, atiende a cientos de personas. Para que te entienda, tienes que volver a decir todo: «¿a qué hora sale el siguiente tren a Valencia después del de las 10:15?». Esa ventanilla puede atender a cualquiera en cualquier orden, y si el empleado cambia de turno no se pierde nada.</p></div><div class="prose"><p>Para un sistema de documentos, no tener estado es una virtud enorme. El servidor no gasta memoria en cada lector, cualquier petición se puede repetir sin riesgo, una respuesta se puede guardar en una <b>caché</b> (<i>cache</i>) intermedia y servirse a otro lector, y si una máquina se cae, otra puede atender la petición siguiente. Por eso la web pudo crecer hasta miles de millones de páginas con servidores modestos.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo URL pedido dos veces: el servidor no recuerda nada</h3></div><p class="hint">Dos navegadores (simulados) piden la lista al mismo servidor de archivos estáticos. Pide la página varias veces, desde uno y desde el otro, intenta marcar «Comprar pan» como hecha y mira el registro del servidor: qué sabe cuando llega cada petición y qué guarda cuando termina.</p><style>
+[id="01-lab-2"] .w1l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="01-lab-2"] .w1l2-tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:760px){[id="01-lab-2"] .w1l2-tres{grid-template-columns:minmax(0,1fr)}}
+[id="01-lab-2"] .w1l2-nav{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+[id="01-lab-2"] .w1l2-nav ul{margin:6px 0 8px;padding-left:1.2em;font-family:var(--f-body);font-size:.92rem}
+[id="01-lab-2"] .w1l2-nav .btns{flex-direction:column;align-items:stretch}
+[id="01-lab-2"] .w1l2-nav .btns button{text-align:left}
+[id="01-lab-2"] .w1l2-srv{border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:10px}
+[id="01-lab-2"] .w1l2-mem{border:1px dashed var(--muted);border-radius:8px;padding:8px;margin:6px 0 10px;font:500 .82rem var(--f-mono);color:var(--muted);text-align:center}
+[id="01-lab-2"] .w1l2-log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:300px;overflow-y:auto}
+[id="01-lab-2"] .w1l2-log li{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 8px;font:500 .78rem/1.45 var(--f-mono);overflow-wrap:anywhere}
+[id="01-lab-2"] .w1l2-log li b{font-family:var(--f-display)}
+[id="01-lab-2"] .w1l2-n1{border-left:5px solid var(--c-red)!important}
+[id="01-lab-2"] .w1l2-n2{border-left:5px solid var(--c-apl)!important}
+[id="01-lab-2"] .w1l2-tag1{color:var(--c-red)}
+[id="01-lab-2"] .w1l2-tag2{color:var(--c-apl)}
+[id="01-lab-2"] .w1l2-nueva{animation:w1l2-brillo 1s ease-out}
+@keyframes w1l2-brillo{from{background:var(--mark)}to{background:var(--card)}}
+@media (prefers-reduced-motion: reduce){[id="01-lab-2"] .w1l2-nueva{animation:none}}
+</style>
+<div class="w1l2-tres">
+  <div class="w1l2-nav">
+    <span class="w1l2-rot w1l2-tag1">Navegador 1</span>
+    <div id="w1l2-vista1" class="hint">Todavía no pidió nada.</div>
+    <div class="btns" role="group" aria-label="Acciones del navegador 1">
+      <button type="button" data-n="1" data-a="ver">GET /tareas.html</button>
+      <button type="button" data-n="1" data-a="marcar">Marcar «Comprar pan»</button>
+    </div>
+  </div>
+  <div class="w1l2-srv">
+    <span class="w1l2-rot">Servidor de archivos estáticos (simulado)</span>
+    <div class="w1l2-mem" id="w1l2-mem">Memoria entre peticiones: vacía</div>
+    <ol class="w1l2-log" id="w1l2-log" aria-live="polite"></ol>
+  </div>
+  <div class="w1l2-nav">
+    <span class="w1l2-rot w1l2-tag2">Navegador 2</span>
+    <div id="w1l2-vista2" class="hint">Todavía no pidió nada.</div>
+    <div class="btns" role="group" aria-label="Acciones del navegador 2">
+      <button type="button" data-n="2" data-a="ver">GET /tareas.html</button>
+      <button type="button" data-n="2" data-a="marcar">Marcar «Comprar pan»</button>
+    </div>
+  </div>
+</div>
+<div class="btns" style="margin-top:10px"><button type="button" id="w1l2-borrar">Empezar de nuevo</button></div>
+<div class="readout" id="w1l2-out" aria-live="polite"></div></div><div class="prose"><p>Si probaste el laboratorio, viste el problema que va a ocupar los próximos capítulos: el servidor responde siempre lo mismo, a todos, y no tiene dónde anotar que alguien marcó una tarea. Para un documento está bien; para una lista de tareas, no.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira la petición cruda con curl</h3></div><p>Vas a pedir la primera página web desde la terminal con <code>curl</code>, que viene con Windows 10 y 11, macOS y casi todas las distribuciones de Linux, y a ver los mensajes completos. En Windows usa <code>curl.exe</code> para no confundirlo con un alias de PowerShell.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -v http://info.cern.ch/hypertext/WWW/TheProject.html -o NUL</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -v http://info.cern.ch/hypertext/WWW/TheProject.html -o NUL</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -v http://info.cern.ch/hypertext/WWW/TheProject.html -o /dev/null</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -v http://info.cern.ch/hypertext/WWW/TheProject.html -o /dev/null</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En la salida, las líneas que empiezan con <code>&gt;</code> son la petición que mandó curl y las que empiezan con <code>&lt;</code> son la respuesta del servidor.</span></li><li><span>Corre el mismo comando dos veces y compara las dos respuestas línea por línea.</span></li></ol><p><b>Qué observar:</b> la petición es la línea <code>GET /hypertext/WWW/TheProject.html HTTP/1.1</code> más tres encabezados (<code>Host</code>, <code>User-Agent</code> y <code>Accept</code>) y una línea vacía. La respuesta empieza con <code>HTTP/1.1 200 OK</code> y trae <code>Content-Type: text/html</code>, el <code>Content-Length</code> del archivo y <code>Connection: close</code>: el servidor cierra la conexión al terminar, como en 1991. Las dos respuestas son iguales salvo el encabezado <code>Date</code>: el servidor no tiene forma de saber que es la misma persona pidiendo lo mismo dos veces.</p></div></section>
+<section><h2>Enlaces y formularios: GET y POST</h2><div class="prose"><p>Un <b>enlace</b> (<i>link</i>) es la forma más simple de interacción: <code>&lt;a href="/hypertext/WWW/People.html"&gt;</code> le dice al navegador «si tocan aquí, pide esta URL con <code>GET</code>». El método <b>GET</b> significa «dame este recurso». Es, según el estándar, un método <b>seguro</b> (<i>safe</i>): pedirlo no debe cambiar nada en el servidor. Y es <b>idempotente</b> (<i>idempotent</i>): pedirlo una vez o diez veces deja todo igual. Por eso los navegadores, los buscadores y las cachés pueden repetir un GET cuando quieren.</p><p>Los <b>formularios</b> (<i>forms</i>) llegaron en 1993, con la propuesta HTML+ de Dave Raggett y los navegadores de NCSA, y HTML 2.0 (<a href="https://www.rfc-editor.org/rfc/rfc1866" target="_blank" rel="noopener">RFC 1866</a>, noviembre de 1995) los volvió norma. Con ellos, el lector podía por primera vez mandar datos escritos por él. Un formulario para agregar una tarea es así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;form action="/agregar" method="post"&gt;</span>
+<span class="ln">  &lt;input name="titulo" value="Regar las plantas"&gt;</span>
+<span class="ln">  &lt;input type="submit" value="Agregar"&gt;</span>
+<span class="ln">&lt;/form&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al enviarlo, el navegador junta cada campo como un par <code>nombre=valor</code>, los une con <code>&amp;</code> y los codifica para que viajen en una URL: los espacios pasan a <code>+</code> y las letras con tilde, a bytes en hexadecimal (<code>é</code> es <code>%C3%A9</code> en UTF-8). Ese formato se llama <code>application/x-www-form-urlencoded</code>. Lo que cambia según el atributo <code>method</code> es dónde viajan esos datos:</p><ul><li>Con <b><code>method="get"</code></b>, los datos se pegan a la URL como consulta: <code>GET /agregar?titulo=Regar+las+plantas</code>. Quedan en el historial, en los marcadores y en los registros de los servidores, y se pueden compartir como enlace. Es lo correcto para una búsqueda o un filtro, que no cambian nada.</li><li>Con <b><code>method="post"</code></b>, los datos viajan en el <b>cuerpo</b> (<i>body</i>) de la petición, después de la línea vacía, y los encabezados dicen su tipo y su largo (<code>Content-Type</code> y <code>Content-Length</code>). <b>POST</b> significa «toma estos datos y haz algo con ellos»: no es seguro ni idempotente. Es lo correcto para agregar una tarea, pagar o enviar un mensaje.</li></ul></div><figure class="fig fig-comparacion" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 840 400" style="min-width:660px" role="img" aria-label="El mismo formulario con el campo titulo igual a Regar las plantas, enviado con GET y con POST. Con GET, los datos van dentro de la URL, en la línea de petición, y no hay cuerpo; la petición se puede guardar como marcador, repetir y poner en caché, y los datos quedan en el historial. Con POST, la URL queda limpia y los datos viajan en el cuerpo, anunciados por Content-Type y Content-Length de 24 bytes; el navegador pregunta antes de reenviarlo.">
+<defs><marker id="w1d4-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="250" y="12" width="340" height="50" rx="10" class="d-casa"/>
+<text x="266" y="42" class="t t-s t-b k-casa">FORMULARIO</text>
+<rect x="356" y="24" width="150" height="26" rx="5" class="caja"/>
+<text x="366" y="42" class="t t-s">Regar las plantas</text>
+<rect x="512" y="24" width="66" height="26" rx="5" class="c-red"/>
+<text x="545" y="42" class="t t-s t-b" text-anchor="middle">Agregar</text>
+<path d="M330 62L220 92M510 62L620 92" class="ln" marker-end="url(#w1d4-fl)"/>
+<rect x="20" y="96" width="390" height="150" rx="10" class="caja"/>
+<text x="34" y="116" class="t t-xs t-b k-red">METHOD="GET": LOS DATOS VAN EN LA URL</text>
+<g class="t t-mono t-s">
+<text x="34" y="142"><tspan style="font-weight:700">GET</tspan> /agregar<tspan class="k-fis" style="font-weight:700">?titulo=Regar+las+plantas</tspan> HTTP/1.1</text>
+<text x="34" y="160">Host: localhost:8000</text>
+<text x="34" y="178">Referer: http://localhost:8000/tareas.html</text>
+<text x="34" y="196" class="t-m">(línea vacía)</text>
+<text x="34" y="214" class="t-m">(sin cuerpo)</text>
+</g>
+<rect x="430" y="96" width="390" height="150" rx="10" class="caja"/>
+<text x="444" y="116" class="t t-xs t-b k-apl">METHOD="POST": LOS DATOS VAN EN EL CUERPO</text>
+<g class="t t-mono t-s">
+<text x="444" y="142"><tspan style="font-weight:700">POST</tspan> /agregar HTTP/1.1</text>
+<text x="444" y="160">Host: localhost:8000</text>
+<text x="444" y="178">Content-Type: application/x-www-form-urlencoded</text>
+<text x="444" y="196">Content-Length: 24</text>
+<text x="444" y="214" class="t-m">(línea vacía)</text>
+<text x="444" y="232" class="k-fis" style="font-weight:700">titulo=Regar+las+plantas</text>
+</g>
+<g class="t t-s">
+<text x="34" y="276" class="t-b">Qué implica</text>
+<text x="34" y="296">✓ se guarda como marcador y se comparte como enlace</text>
+<text x="34" y="314">✓ el navegador y las cachés lo repiten sin preguntar</text>
+<text x="34" y="332">✗ los datos quedan en el historial y en los registros</text>
+<text x="34" y="356" class="t-b k-red">Para buscar y filtrar: no cambia nada.</text>
+<text x="444" y="276" class="t-b">Qué implica</text>
+<text x="444" y="296">✓ la URL queda limpia: /agregar</text>
+<text x="444" y="314">✓ el navegador pregunta antes de reenviarlo</text>
+<text x="444" y="332">✗ no se guarda como marcador ni se pone en caché</text>
+<text x="444" y="356" class="t-b k-apl">Para crear, pagar o enviar: cambia algo.</text>
+</g>
+<text x="20" y="390" class="t t-s t-m">En los dos casos los datos viajan en texto plano: solo HTTPS los oculta. El resaltado marca los mismos 24 bytes de datos.</text>
+</svg></div><figcaption><b>El mismo formulario con GET y con POST.</b> Arriba, el formulario con el campo <code>titulo</code> y el valor «Regar las plantas». A la izquierda, la petición con GET: los datos van en la primera línea, dentro de la URL, y no hay cuerpo. A la derecha, la petición con POST: la URL queda limpia y los datos viajan en el cuerpo, anunciados por <code>Content-Type</code> y <code>Content-Length</code>. Abajo, qué implica cada uno: el GET se puede guardar como marcador, repetir y poner en caché; el POST el navegador no lo repite sin preguntar.</figcaption></figure><div class="prose"><p>Que los datos de un POST no se vean en la URL no los hace secretos: viajan en texto plano igual que los de un GET, y cualquiera que mire la conexión los lee. Lo que los protege es HTTPS, el cifrado de la conexión, que no existía en 1991.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Enviar un formulario y ver la petición HTTP cruda</h3></div><p class="hint">Escribe una tarea, elige el método y envía el formulario. Debajo aparece, byte por byte, la petición que el navegador mandaría y la respuesta que daría un servidor de archivos estáticos. Prueba con tildes, con el signo <code>&amp;</code> y con espacios, y compara GET con POST.</p><style>
+[id="01-lab-1"] .w1l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="01-lab-1"] .w1l1-nav{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+[id="01-lab-1"] .w1l1-barra{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--paper);border-bottom:1px solid var(--line);font:500 .82rem var(--f-mono);min-width:0}
+[id="01-lab-1"] .w1l1-barra span{overflow-wrap:anywhere;min-width:0}
+[id="01-lab-1"] .w1l1-pag{padding:10px 14px;font-family:var(--f-body)}
+[id="01-lab-1"] .w1l1-pag h4{margin:0 0 6px;font:700 1.05rem var(--f-display)}
+[id="01-lab-1"] .w1l1-pag ul{margin:0 0 10px;padding-left:1.2em}
+[id="01-lab-1"] .w1l1-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[id="01-lab-1"] .w1l1-form input[type=text]{flex:1 1 180px;min-width:0;font:500 .95rem var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="01-lab-1"] .w1l1-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:700px){[id="01-lab-1"] .w1l1-dos{grid-template-columns:minmax(0,1fr)}}
+[id="01-lab-1"] pre.w1l1-msg{font-variant-ligatures:none;margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font:500 .8rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:7em}
+[id="01-lab-1"] .w1l1-linea{color:var(--accent);font-weight:700}
+[id="01-lab-1"] .w1l1-dato{background:var(--mark);border-radius:3px}
+[id="01-lab-1"] .w1l1-vacia{color:var(--muted)}
+[id="01-lab-1"] .w1l1-err{color:var(--warm);font-weight:700}
+[id="01-lab-1"] .w1l1-hist{margin:0;padding-left:1.4em;font:500 .8rem var(--f-mono)}
+[id="01-lab-1"] .w1l1-hist li{overflow-wrap:anywhere}
+</style>
+<span class="w1l1-rot">Método del formulario</span>
+<div class="btns" id="w1l1-met" role="group" aria-label="Método del formulario"><button type="button" data-m="get" aria-pressed="false">method="get"</button><button type="button" data-m="post" aria-pressed="true">method="post"</button></div>
+<span class="w1l1-rot">El navegador (simulado)</span>
+<div class="w1l1-nav">
+  <div class="w1l1-barra" aria-label="Barra de direcciones"><b aria-hidden="true">⟳</b><span id="w1l1-url">http://localhost:8000/tareas.html</span></div>
+  <div class="w1l1-pag">
+    <h4>Mis tareas</h4>
+    <ul><li>Comprar pan</li><li><s>Pagar la luz</s> (hecha)</li><li>Llamar a la abuela</li></ul>
+    <form class="w1l1-form" id="w1l1-form" onsubmit="return false">
+      <label for="w1l1-texto" class="hint" style="margin:0">Título</label>
+      <input type="text" id="w1l1-texto" value="Regar las plantas" autocomplete="off">
+      <button type="submit" class="primary">Agregar</button>
+    </form>
+    <div class="btns" style="margin-top:8px" role="group" aria-label="Textos de ejemplo"><button type="button" data-t="Regar las plantas">Regar las plantas</button><button type="button" data-t="Café y té">Café y té</button><button type="button" data-t="Pan & leche">Pan &amp; leche</button><button type="button" data-t="50% = mitad?">50% = mitad?</button></div>
+  </div>
+</div>
+<div class="w1l1-dos">
+  <div><span class="w1l1-rot">Petición que manda el navegador</span><pre class="w1l1-msg" id="w1l1-pet" aria-live="polite"></pre></div>
+  <div><span class="w1l1-rot">Respuesta del servidor de archivos</span><pre class="w1l1-msg" id="w1l1-res"></pre></div>
+</div>
+<span class="w1l1-rot">Historial del navegador</span>
+<ol class="w1l1-hist" id="w1l1-hist"><li>http://localhost:8000/tareas.html</li></ol>
+<div class="readout texto" id="w1l1-out" aria-live="polite"></div></div></section>
+<section><h2>Por qué un documento no alcanza para una aplicación</h2><div class="prose"><p>Con lo que tenía la web de 1991 se podía publicar cualquier cosa, pero no se podía hacer casi nada. Un servidor de documentos sabe hacer una sola operación: recibir una ruta, buscar el archivo con ese nombre en su disco y devolver su contenido. De ahí salen tres límites.</p><p>El primero es que <b>el contenido es el mismo para todos</b>. El archivo <code>tareas.html</code> dice lo que dice, y lo ven igual tú, tu vecino y un buscador. No hay forma de mostrarle a cada persona su propia lista.</p><p>El segundo es que <b>el servidor no puede recibir datos</b>. Un formulario puede mandar <code>titulo=Regar+las+plantas</code>, pero del otro lado no hay nadie que lo lea: el servidor de archivos busca un archivo que se llame como la ruta y, si la petición es un POST, la rechaza con un error. Para que el formulario sirva, alguien tiene que escribir un <b>programa</b> que reciba los datos, los guarde en algún lado y arme una respuesta nueva.</p><p>El tercero es que <b>nada se recuerda</b>. Aunque un programa guardara la tarea nueva, HTTP no tiene forma de saber que la próxima petición viene de la misma persona. Cada visita llega como si fuera la primera.</p><p>Estos tres límites son el programa de la parte 1 del curso. El capítulo 2 resuelve el segundo con <b>CGI</b>, el primer acuerdo para que el servidor ejecute un programa en cada petición y devuelva lo que el programa imprime. El capítulo 3 resuelve el tercero con las <b>cookies</b> y las <b>sesiones</b>, y ordena el código que todo eso produjo con los primeros frameworks. El primer límite cae solo cuando hay un programa: si la página se arma en cada petición, puede ser distinta para cada persona.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un documento es un cartel pegado en una pared: lo lee quien pasa, dice lo mismo para todos y no puede contestar preguntas. Una aplicación es una persona sentada detrás de un mostrador: escucha lo que le dices, anota tu pedido en un cuaderno y te responde algo distinto según quién seas. La web de 1991 era una ciudad llena de carteles; los capítulos que siguen cuentan cómo se pusieron personas detrás de los mostradores.</p></div></section>
+<section><h2>La lista de tareas como página estática: el ejemplo que se reconstruye en todo el curso</h2><div class="prose"><p>La primera versión de la lista es la que se podía hacer en 1991: un archivo HTML escrito a mano y servido tal cual. El código de ejemplo del curso, que descargas en la práctica de abajo, la tiene en <code>cap01-documento/index.html</code>, sin estilos ni JavaScript, como un documento de la época. Su parte central es esta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;h1&gt;Mis tareas&lt;/h1&gt;</span>
+<span class="ln">&lt;ul&gt;</span>
+<span class="ln">&lt;li&gt;[ ] Comprar pan&lt;/li&gt;</span>
+<span class="ln">&lt;li&gt;[x] Pagar la luz&lt;/li&gt;</span>
+<span class="ln">&lt;li&gt;[ ] Llamar a la abuela&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;form action="/agregar" method="post"&gt;</span>
+<span class="ln">&lt;p&gt;&lt;label&gt;Título: &lt;input name="titulo" value="Regar las plantas"&gt;&lt;/label&gt;</span>
+<span class="ln">&lt;input type="submit" value="Enviar con POST"&gt;&lt;/p&gt;</span>
+<span class="ln">&lt;/form&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las tres tareas están escritas en el archivo, y la marcada con <code>[x]</code> es la que ya se hizo. El archivo trae además el mismo formulario con <code>method="get"</code> y un par de enlaces, para comparar. El formulario está bien formado y el navegador lo envía sin problema, pero del otro lado no hay ningún programa: es la pared con el cartel. Para cambiar la lista hay que abrir el archivo en un editor, escribir un <code>&lt;li&gt;</code> nuevo y guardarlo. Eso es lo que hacían, literalmente, los primeros sitios: una persona actualizaba los HTML a mano y los subía al servidor.</p></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 390" style="min-width:680px" role="img" aria-label="La lista de tareas como página estática. A la izquierda, la página en el navegador con Comprar pan, Pagar la luz marcada como hecha, Llamar a la abuela y un formulario con Regar las plantas. En el centro, el archivo index.html en el disco del servidor, con las mismas tres tareas escritas a mano, que se entrega tal cual con GET. A la derecha, al tocar Agregar el navegador manda un POST con titulo=Regar+las+plantas y el servidor de archivos responde 501 porque no hay ningún programa que lo reciba; la lista del disco no cambia. Abajo, una flecha punteada: la única forma de agregar la tarea es que una persona edite el archivo.">
+<defs>
+<marker id="w1d5-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="w1d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b k-casa">EN EL NAVEGADOR</text>
+<rect x="20" y="32" width="250" height="232" rx="10" class="caja"/>
+<rect x="20" y="32" width="250" height="26" rx="10" class="d-casa"/>
+<text x="32" y="50" class="t t-mono t-s">localhost:8000/</text>
+<text x="36" y="86" class="t t-b" style="font-size:16px">Mis tareas</text>
+<g class="t t-mono">
+<text x="40" y="114">[ ] Comprar pan</text>
+<text x="40" y="140">[x] Pagar la luz</text>
+<text x="40" y="166">[ ] Llamar a la abuela</text>
+</g>
+<rect x="36" y="190" width="140" height="28" rx="5" class="caja"/>
+<text x="44" y="209" class="t t-s">Regar las plantas</text>
+<rect x="184" y="190" width="72" height="28" rx="5" class="c-red"/>
+<text x="220" y="209" class="t t-s t-b" text-anchor="middle">Agregar</text>
+<text x="36" y="246" class="t t-s t-m">envía un POST a /agregar</text>
+<text x="320" y="22" class="t t-xs t-b k-sis">EN EL DISCO DEL SERVIDOR</text>
+<rect x="320" y="32" width="240" height="232" rx="10" class="d-sis"/>
+<text x="334" y="54" class="t t-s t-b">index.html</text>
+<g class="t t-mono t-s">
+<text x="334" y="80">&lt;h1&gt;Mis tareas&lt;/h1&gt;</text>
+<text x="334" y="98">&lt;ul&gt;</text>
+<text x="346" y="116">&lt;li&gt;[ ] Comprar pan</text>
+<text x="346" y="134">&lt;li&gt;[x] Pagar la luz</text>
+<text x="346" y="152">&lt;li&gt;[ ] Llamar a la abuela</text>
+<text x="334" y="170">&lt;/ul&gt;</text>
+<text x="334" y="188">&lt;form method="post"</text>
+<text x="346" y="206">action="/agregar"&gt;</text>
+</g>
+<text x="334" y="240" class="t t-s t-m">escrito a mano, igual para todos</text>
+<path d="M318 120H276" class="ln" style="stroke-width:2" marker-end="url(#w1d5-fl)"/>
+<text x="297" y="112" class="t t-s t-m" text-anchor="middle">GET</text>
+<text x="610" y="22" class="t t-xs t-b k-apl">AL TOCAR «AGREGAR»</text>
+<rect x="610" y="32" width="236" height="232" rx="10" class="caja"/>
+<text x="624" y="58" class="t t-s t-b k-apl">① el navegador manda</text>
+<text x="624" y="78" class="t t-mono t-s">POST /agregar</text>
+<text x="624" y="96" class="t t-mono t-s">titulo=Regar+las+plantas</text>
+<text x="624" y="130" class="t t-s t-b k-apl">② el servidor de archivos</text>
+<text x="624" y="148" class="t t-s">no tiene ningún programa</text>
+<text x="624" y="164" class="t t-s">que reciba los datos</text>
+<text x="624" y="198" class="t t-s t-b k-apl">③ responde</text>
+<text x="624" y="216" class="t t-mono t-s">501 Unsupported method</text>
+<text x="624" y="246" class="t t-s t-m">La lista del disco no cambia.</text>
+<path d="M220 218V374H728V270" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w1d5-apl)"/>
+<text x="600" y="368" class="t t-s t-b k-apl" text-anchor="middle">POST /agregar</text>
+<path d="M440 298V270" class="ln ln-d" style="stroke-width:2" marker-end="url(#w1d5-fl)"/>
+<rect x="300" y="300" width="280" height="44" rx="10" class="caja" style="stroke-dasharray:4 3"/>
+<text x="440" y="318" class="t t-s t-b" text-anchor="middle">La única forma de agregar la tarea:</text>
+<text x="440" y="334" class="t t-s" text-anchor="middle">una persona edita el archivo y lo guarda</text>
+</svg></div><figcaption><b>La lista de tareas como página estática.</b> A la izquierda, la página como la ve el lector: el título, las tres tareas (con «Pagar la luz» marcada como hecha) y el formulario con «Regar las plantas». En el centro, el archivo <code>index.html</code> en el disco del servidor, con las mismas tres tareas escritas a mano. A la derecha, lo que pasa al tocar «Agregar»: el navegador manda un POST con <code>titulo=Regar+las+plantas</code>, el servidor de archivos no tiene ningún programa que lo reciba y responde con un error; la lista del disco no cambia. La única forma de agregar la tarea es la flecha punteada de abajo: una persona edita el archivo.</figcaption></figure><div class="prose"><p>En el curso, cada capítulo deja su versión de la lista en una carpeta propia del código de ejemplo: <code>cap02-cgi</code> con un programa que se lanza en cada petición, <code>cap03-servidor</code> con plantillas y sesiones, y así hasta <code>cap16-final</code>, con frontend, API, base de datos y autenticación. Las tres tareas iniciales son siempre las mismas para que puedas comparar las versiones línea por línea.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Descarga el código de ejemplo y mira la petición cruda de tu formulario</h3></div><p>Vas a bajar el código de ejemplo del curso, levantar en tu computadora un servidor de eco que no guarda nada y solo muestra cada petición tal como llega, y enviar el formulario de la lista. Necesitas Python 3.11 o más reciente; el código usa solo la biblioteca estándar, así que no hay que instalar nada más.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -L -o tareas-ejemplo.zip https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive tareas-ejemplo.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd tareas-ejemplo\cap01-documento</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor_eco.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -L -o tareas-ejemplo.zip https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip tareas-ejemplo.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd tareas-ejemplo/cap01-documento</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor_eco.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code> en el navegador: es la lista estática, con dos formularios.</span></li><li><span>Toca «Enviar con GET». El servidor responde con una página que muestra la petición tal como llegó (cada <code>↵</code> es un fin de línea) y la imprime también en la terminal. Mira la barra de direcciones.</span></li><li><span>Vuelve atrás y toca «Enviar con POST». Compara las dos peticiones.</span></li><li><span>Cambia el título por «Café y té» y envía otra vez con POST. Después recarga la página de respuesta con F5.</span></li><li><span>Vuelve a <code>http://localhost:8000</code>. Para detener el servidor, presiona Ctrl+C en la terminal.</span></li></ol><p><b>Qué observar:</b> con GET, el título viaja en la URL (<code>/agregar?titulo=Regar+las+plantas</code>) y la petición no tiene cuerpo. Con POST, la URL queda en <code>/agregar</code> y el título llega después de la línea vacía, con <code>Content-Type: application/x-www-form-urlencoded</code> y un <code>Content-Length</code> que cuenta sus bytes. En «Café y té», la <code>é</code> viaja como <code>%C3%A9</code> (dos bytes de UTF-8) y los espacios como <code>+</code>. Al recargar la respuesta de un POST, el navegador pregunta si quieres reenviar el formulario: ya sabe que repetir un POST puede cambiar algo. Y la lista sigue con tres tareas: el servidor mostró la petición, pero no la guardó en ningún lado. Fíjate también en cuántos encabezados agrega tu navegador por su cuenta (<code>User-Agent</code>, <code>Accept-Language</code>, <code>Origin</code>, y otros): todo eso llega en cada petición, porque el servidor no recuerda nada de la anterior.</p></div><div class="caso"><b>Un caso real</b><p>La primera página web estuvo en una computadora NeXT del CERN, en la dirección <code>info.cern.ch</code>, desde diciembre de 1990. Con los años, el archivo original se perdió de vista: la copia más antigua que se conserva es de 1992. En 2013, el CERN puso en marcha un proyecto para restaurarla en su dirección original, y hoy cualquiera puede abrirla, como hiciste en la práctica, junto con una reconstrucción en el navegador del programa WorldWideWeb de Berners-Lee. Que esa página siga funcionando treinta años después, con navegadores que su autor no imaginó, es la mejor prueba del diseño: un formato de texto simple, una dirección estable y un protocolo sin estado.</p></div><div class="ml"><b>En la práctica</b><p><b>Cuándo una página estática sigue siendo la respuesta.</b> Mucha de la web actual vuelve a ser, a propósito, un conjunto de archivos HTML servidos tal cual: documentación técnica, blogs, sitios de eventos, la portada de una empresa. Se generan una vez (con herramientas como Jekyll, Hugo o Astro) y se sirven desde una red de distribución de contenido (<i>CDN</i>), sin ningún programa corriendo por cada visita. Son baratos, rápidos y difíciles de atacar, porque no hay nada que ejecutar. Este mismo curso es así: cada capítulo es un HTML generado una vez. Al elegir una arquitectura, la primera pregunta útil sigue siendo la de 1991: ¿esto es un documento o una aplicación? El capítulo 14 retoma esta idea con la generación estática (SSG).</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Petición y respuesta sin estado.</b> El problema era compartir documentos entre máquinas incompatibles sin que el servidor tuviera que llevar la cuenta de cada lector. La solución fue un intercambio de dos mensajes de texto: una petición que trae todo lo necesario (método, ruta, encabezados y, si hace falta, un cuerpo) y una respuesta completa con un código de estado. En el código de la época se ve en la línea <code>GET /tareas.html HTTP/1.0</code> y en el servidor que solo devuelve archivos. Sigue vivo en toda la web actual: cada API REST, cada <code>fetch</code> del navegador y cada función <i>serverless</i> atiende peticiones que llegan solas. Roy Fielding lo convirtió en 2000 en una de las restricciones de REST, y por eso las aplicaciones que necesitan recordar algo (una sesión, un carrito) tienen que mandarlo en cada petición o guardarlo aparte, como verás en el capítulo 3.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué problema concreto quería resolver la propuesta de Berners-Lee de 1989?</summary><p>Que la información del CERN, repartida entre miles de personas y computadoras incompatibles, se pudiera encontrar y enlazar: dar a cada documento una dirección, un formato común y una forma común de pedirlo.</p></details><details><summary>¿Qué parte de la URL <code>http://localhost:8000/tareas.html?filtro=pendientes#lista</code> nunca llega al servidor?</summary><p>El fragmento, <code>#lista</code>. El navegador lo usa para saltar a una parte de la página y no lo incluye en la petición.</p></details><details><summary>¿Qué significa que HTTP sea un protocolo sin estado?</summary><p>Que cada petición llega sola, con todo lo necesario para responderla, y el servidor no guarda nada de ella al terminar: no sabe si una petición viene de alguien que ya lo visitó.</p></details><details><summary>¿Por qué no hay que usar GET para agregar una tarea?</summary><p>Porque GET debe ser seguro e idempotente: los navegadores, buscadores y cachés pueden repetirlo o adelantarlo cuando quieran, y cada repetición agregaría la tarea otra vez. Además los datos quedarían en el historial y en los marcadores.</p></details><details><summary>Un formulario envía «Café y té» con POST. ¿Cómo se ve el cuerpo?</summary><p><code>titulo=Caf%C3%A9+y+t%C3%A9</code>: los espacios pasan a <code>+</code> y cada letra con tilde se convierte en sus bytes UTF-8 en hexadecimal.</p></details><details><summary>¿Por qué un servidor de archivos no puede agregar la tarea que le manda el formulario?</summary><p>Porque solo sabe buscar un archivo por su ruta y devolverlo; no tiene ningún programa que lea los datos de la petición, los guarde y arme una respuesta nueva. Eso es lo que agrega CGI.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué era el Memex que describió Vannevar Bush en 1945 y qué relación tiene con el hipertexto?<small>Pista: busca «As We May Think Vannevar Bush Memex».</small></li><li>¿Qué era Gopher, cómo se usaba y por qué perdió frente a la web a partir de 1993?<small>Pista: busca «Gopher protocol University of Minnesota licencia 1993».</small></li><li>¿Qué es un URN y en qué se diferencia de una URL dentro de la familia de los URI?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc3986" target="_blank" rel="noopener">RFC 3986</a> URI URL URN diferencia».</small></li><li>¿Por qué el encabezado se escribe <code>Referer</code> y no <code>Referrer</code>?<small>Pista: busca «HTTP Referer misspelling <a href="https://www.rfc-editor.org/rfc/rfc1945" target="_blank" rel="noopener">RFC 1945</a>».</small></li><li>¿Qué es la codificación por porcentaje y por qué los formularios usan <code>+</code> para el espacio mientras las URL usan <code>%20</code>?<small>Pista: busca «application/x-www-form-urlencoded plus sign space WHATWG URL».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.w3.org/History/1989/proposal.html" target="_blank" rel="noopener">Information Management: A Proposal <small>la propuesta original de Tim Berners-Lee (1989), en el sitio del W3C, en inglés</small></a><a class="vid" href="https://www.w3.org/Protocols/HTTP/AsImplemented.html" target="_blank" rel="noopener">The Original HTTP as defined in 1991 <small>la definición de HTTP/0.9: una página, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/es/docs/Web/HTTP/Guides/Overview" target="_blank" rel="noopener">Generalidades del protocolo HTTP <small>la explicación de MDN de peticiones, respuestas y la ausencia de estado, en español</small></a><a class="vid" href="https://developer.mozilla.org/es/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data" target="_blank" rel="noopener">Enviar y recuperar datos de formularios <small>GET y POST en un formulario, con ejemplos, de MDN, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const ARCHIVO={bytes:412,etag:'"19c-5f2a81"'};
+  const PUERTO={1:51022,2:51388};
+  let n=0,respuestas=new Set(),marcados=0,porNav={1:0,2:0};
+  const lista='<ul><li>Comprar pan</li><li><s>Pagar la luz</s> (hecha)</li><li>Llamar a la abuela</li></ul>';
+
+  function pedir(nav,accion){
+    n++;porNav[nav]++;
+    const ruta=accion==='marcar'?'/tareas.html?hecha=1':'/tareas.html';
+    if(accion==='marcar')marcados++;
+    PUERTO[nav]+=1+Math.floor(n*7%5);   // cada petición abre una conexión nueva, desde otro puerto
+    respuestas.add(ARCHIVO.etag);
+    const li=document.createElement('li');
+    li.className='w1l2-n'+nav+' w1l2-nueva';
+    li.innerHTML='<b>#'+n+'</b> desde 127.0.0.1:'+PUERTO[nav]+'<br>→ GET '+ruta+' HTTP/1.1<br>← 200 OK · '+ARCHIVO.bytes+' bytes · ETag '+ARCHIVO.etag
+      +(accion==='marcar'?'<br><span style="color:var(--warm)">la consulta <code>?hecha=1</code> se ignora: el servidor busca el archivo tareas.html</span>':'');
+    $('#w1l2-log').prepend(li);
+    $('#w1l2-vista'+nav).innerHTML='<span class="hint">Respuesta #'+n+':</span>'+lista;
+    $('#w1l2-mem').textContent='Memoria entre peticiones: vacía (atendió '+n+' petici'+(n===1?'ón':'ones')+')';
+    leer(nav,accion);
+  }
+
+  function leer(nav,accion){
+    let txt='<span class="big">'+n+' petici'+(n===1?'ón':'ones')+', 1 respuesta distinta</span>';
+    txt+='<span>Navegador 1: '+porNav[1]+' · Navegador 2: '+porNav[2]+' · intentos de marcar: '+marcados+'</span>';
+    if(accion==='marcar')txt+='<span class="warn">El navegador '+nav+' pidió marcar «Comprar pan», pero la lista volvió igual: un servidor de archivos no ejecuta nada, solo busca el archivo y lo devuelve.</span>';
+    else if(porNav[nav]>1)txt+='<span>El navegador '+nav+' ya había pedido la página, pero la petición #'+n+' llegó desde otro puerto y sin nada que la relacione con la anterior: para el servidor es un desconocido más.</span>';
+    else txt+='<span>Cada petición trae todo lo que el servidor necesita: método, ruta y encabezados. Al responder, el servidor la olvida.</span>';
+    if(porNav[1]&&porNav[2])txt+='<span class="ok">Los dos navegadores recibieron los mismos '+ARCHIVO.bytes+' bytes con el mismo ETag: el servidor no distingue quién pregunta.</span>';
+    $('#w1l2-out').innerHTML=txt;
+  }
+
+  raiz.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>pedir(Number(b.dataset.n),b.dataset.a)));
+  $('#w1l2-borrar').addEventListener('click',()=>{n=0;marcados=0;porNav={1:0,2:0};respuestas=new Set();$('#w1l2-log').innerHTML='';
+    $('#w1l2-vista1').textContent='Todavía no pidió nada.';$('#w1l2-vista2').textContent='Todavía no pidió nada.';
+    $('#w1l2-mem').textContent='Memoria entre peticiones: vacía';
+    $('#w1l2-out').innerHTML='<span>Pide la lista desde un navegador para empezar.</span>';});
+  $('#w1l2-out').innerHTML='<span>Pide la lista desde un navegador para empezar.</span>';
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="01-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let metodo='post';
+  const historial=['http://localhost:8000/tareas.html'];
+
+  /* application/x-www-form-urlencoded según el estándar URL de WHATWG:
+     se dejan sin codificar letras y dígitos ASCII y los signos * - . _; el espacio pasa a +; el resto, a %XX por byte UTF-8. */
+  function codificar(s){
+    const bytes=new TextEncoder().encode(s);let out='',n=0;
+    for(const b of bytes){
+      const c=String.fromCharCode(b);
+      if(/[A-Za-z0-9*\-._]/.test(c)&&b<128)out+=c;
+      else if(b===32){out+='+';n++;}
+      else{out+='%'+b.toString(16).toUpperCase().padStart(2,'0');n++;}
+    }
+    return {txt:out,cambiados:n,bytesUtf8:bytes.length};
+  }
+  const largo=s=>new TextEncoder().encode(s).length;
+
+  function enviar(){
+    const texto=$('#w1l1-texto').value;
+    const cod=codificar(texto);
+    const datos='titulo='+cod.txt;
+    const datoHtml='titulo=<span class="w1l1-dato">'+esc(cod.txt)+'</span>';
+    let pet,res,url;
+    const comunes='Host: localhost:8000\nUser-Agent: Mozilla/5.0 (navegador simulado)\nAccept: text/html\nReferer: http://localhost:8000/tareas.html\n';
+    if(metodo==='get'){
+      url='http://localhost:8000/agregar?'+datos;
+      pet='<span class="w1l1-linea">GET /agregar?'+datoHtml+' HTTP/1.1</span>\n'+esc(comunes)+'<span class="w1l1-vacia">(línea vacía: fin de los encabezados, sin cuerpo)</span>';
+      const cuerpo='<p>Error 404: File not found</p>';
+      res='<span class="w1l1-err">HTTP/1.0 404 File not found</span>\nServer: SimpleHTTP/0.6 Python/3.12\nContent-Type: text/html;charset=utf-8\nContent-Length: '+largo(cuerpo)+'\n\n'+esc(cuerpo);
+    }else{
+      url='http://localhost:8000/agregar';
+      pet='<span class="w1l1-linea">POST /agregar HTTP/1.1</span>\n'+esc(comunes)+'Origin: http://localhost:8000\nContent-Type: application/x-www-form-urlencoded\n<b>Content-Length: '+largo(datos)+'</b>\n<span class="w1l1-vacia">(línea vacía)</span>\n'+datoHtml;
+      const cuerpo="<p>Error 501: Unsupported method ('POST')</p>";
+      res='<span class="w1l1-err">HTTP/1.0 501 Unsupported method (\'POST\')</span>\nServer: SimpleHTTP/0.6 Python/3.12\nContent-Type: text/html;charset=utf-8\nContent-Length: '+largo(cuerpo)+'\n\n'+esc(cuerpo);
+    }
+    $('#w1l1-pet').innerHTML=pet;
+    $('#w1l1-res').innerHTML=res;
+    $('#w1l1-url').textContent=url;
+    historial.push(url);if(historial.length>6)historial.shift();
+    $('#w1l1-hist').innerHTML=historial.map(u=>'<li>'+esc(u)+'</li>').join('');
+    const total=largo(pet.replace(/<[^>]+>/g,'').replace(/\(línea vacía[^)]*\)/,''));
+    const donde=metodo==='get'
+      ?'Con <b>GET</b>, los datos viajan <b>en la URL</b>, dentro de la línea de petición, y la petición no tiene cuerpo. Mira el historial: la tarea quedó guardada en la dirección, y quedaría también en los marcadores y en los registros del servidor. El servidor de archivos busca un archivo llamado <code>agregar</code>, no lo encuentra y responde <b>404</b>.'
+      :'Con <b>POST</b>, la URL queda limpia (<code>/agregar</code>) y los datos viajan <b>en el cuerpo</b>, después de la línea vacía. <code>Content-Length</code> cuenta sus bytes: '+largo(datos)+'. El servidor de archivos no sabe qué hacer con un POST y responde <b>501</b>: no hay ningún programa que reciba la tarea.';
+    const enc=cod.cambiados?(' Al codificar, '+cod.cambiados+' carácter'+(cod.cambiados===1?'':'es')+' cambiaron: los espacios pasan a <code>+</code> y cada byte que no es letra o dígito ASCII pasa a <code>%XX</code>'+(cod.bytesUtf8>texto.length?' (una letra con tilde ocupa dos bytes en UTF-8, por eso aparece como dos <code>%XX</code>)':'')+'.'):' El texto no necesitó codificación.';
+    $('#w1l1-out').innerHTML='<span>'+donde+enc+' La petición completa mide unos '+total+' bytes.</span>';
+  }
+
+  raiz.querySelectorAll('#w1l1-met button').forEach(b=>b.addEventListener('click',()=>{
+    metodo=b.dataset.m;raiz.querySelectorAll('#w1l1-met button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));enviar();}));
+  raiz.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{$('#w1l1-texto').value=b.dataset.t;enviar();}));
+  $('#w1l1-form').addEventListener('submit',e=>{e.preventDefault();enviar();});
+  enviar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>React y el DOM virtual · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="react">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 16</span><h1>React y el DOM virtual (2013)</h1><p class="lede">Desde el capítulo 5 queda una pregunta abierta: cómo mantener la pantalla igual a los datos sin escribir a mano cada cambio. En 2013, un equipo de Facebook propuso algo que sonaba a desperdicio: volver a dibujar toda la interfaz en cada cambio y dejar que una biblioteca descubra qué cambió. Este capítulo arma esa idea pieza por pieza con la lista de tareas: la interfaz como función del estado, JSX, el DOM virtual, la reconciliación, las claves de las listas, el flujo en un solo sentido, Fiber y los hooks.</p></header>
+<section><h2>La idea: la interfaz como función del estado (<code>UI = f(estado)</code>)</h2><div class="prose"><p>Vuelve a la lista de tareas de los capítulos anteriores: «Comprar pan» (pendiente), «Pagar la luz» (hecha) y «Llamar a la abuela» (pendiente), con un contador que dice «2 pendientes». Marcas «Comprar pan» como hecha. ¿Qué tiene que cambiar en la pantalla? La casilla de esa fila, la clase que la tacha y el contador, que pasa a «1 pendiente». Tres cambios por un solo clic. Con jQuery (capítulo 7) los escribías tú, uno por uno. Si te olvidabas del contador, la pantalla mentía y nadie se enteraba hasta que un usuario lo reportaba.</p><p>El capítulo 10 contó dos respuestas a ese problema. Backbone avisaba con eventos y dejaba que cada vista se redibujara. AngularJS enlazaba cada dato con su lugar en la pantalla y revisaba todos los vínculos en cada ciclo (<i>dirty checking</i>). Las dos funcionaban, pero en aplicaciones grandes los eventos se cruzaban y los ciclos de revisión se volvían lentos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que llevas el tablero de un torneo de fútbol colgado en la pared. Una forma de mantenerlo es correr al tablero cada vez que hay un gol y cambiar los números que tocan: si te olvidas de la diferencia de goles, el tablero queda mal. Otra forma es esta: cada vez que pasa algo, escribes en una hoja el tablero completo a partir de tus cuentas, sin pensar en qué cambió. Después un ayudante pone la hoja junto al tablero, los compara renglón por renglón y cambia solo los números distintos. Tú nunca piensas en los cambios; piensas en cómo se ve el tablero entero. El ayudante es React.</p></div><div class="prose"><p><b>React</b> (<i>React</i>), la biblioteca que Jordan Walke creó en Facebook, nació de esa segunda forma. Walke empezó con un prototipo llamado FaxJS, inspirado en <b>XHP</b> (<i>XHP</i>), una extensión de PHP que Facebook usaba para escribir HTML dentro del código como componentes. React se usó primero en el muro de noticias de Facebook (2011) y en Instagram (2012), y se publicó como código abierto en mayo de 2013, en la conferencia JSConf US, en una charla de Tom Occhino y Jordan Walke. La recepción fue fría: a muchos les pareció un error mezclar marcas parecidas a HTML con JavaScript, cuando la regla de la época era separarlos.</p><p>La idea central cabe en una fórmula: <b>la interfaz es una función del estado</b>, <code>UI = f(estado)</code>. El <b>estado</b> (<i>state</i>) son los datos que pueden cambiar mientras la aplicación corre: las tareas, cuál está hecha, qué filtro eligió el usuario. La función recibe ese estado y devuelve una descripción de la pantalla completa. Cuando el estado cambia, se vuelve a llamar a la función y se obtiene la nueva descripción. Escribes una sola cosa, cómo se ve la lista para cualquier estado, y nunca escribes las transiciones de un estado a otro.</p><p>Compara las dos maneras de marcar una tarea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// Imperativo (jQuery, capítulo 7): tú dices QUÉ CAMBIAR</span>
+<span class="ln">$('#tarea-1 input').prop('checked', true);</span>
+<span class="ln">$('#tarea-1').addClass('hecha');</span>
+<span class="ln">$('#pendientes').text('1 pendiente');</span>
+<span class="ln"></span>
+<span class="ln">// Declarativo (React): tú dices CÓMO SE VE, y vuelves a llamar a la función</span>
+<span class="ln">function Lista({ tareas }) {</span>
+<span class="ln">  const pendientes = tareas.filter(t =&gt; !t.hecha).length;</span>
+<span class="ln">  return (</span>
+<span class="ln">    &lt;section&gt;</span>
+<span class="ln">      &lt;p&gt;{pendientes} pendientes&lt;/p&gt;</span>
+<span class="ln">      &lt;ul&gt;{tareas.map(t =&gt; &lt;Tarea key={t.id} tarea={t} /&gt;)}&lt;/ul&gt;</span>
+<span class="ln">    &lt;/section&gt;</span>
+<span class="ln">  );</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera forma es <b>imperativa</b> (<i>imperative</i>): una lista de órdenes que llevan la pantalla del estado viejo al nuevo. La segunda es <b>declarativa</b> (<i>declarative</i>): describe el resultado y deja el «cómo» a otro. Fíjate en el contador: no existe una línea que lo actualice. Se calcula del estado cada vez que se dibuja, así que no puede quedar desfasado. Calcular en lugar de sincronizar es la mitad del valor de React.</p></div><figure class="fig fig-esquema" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 350" style="min-width:620px" role="img" aria-label="La interfaz como función del estado: a la izquierda el estado con las tres tareas y Pagar la luz hecha; en el centro la función Lista, que solo devuelve un árbol de objetos, el DOM virtual; a la derecha el DOM real que ve el usuario. Abajo, el ciclo: un clic produce un estado nuevo, la función se vuelve a llamar, sale un árbol nuevo, la reconciliación lo compara con el anterior y solo los cambios llegan al DOM real.">
+<defs><marker id="c12d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c12d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m">UI = f(ESTADO): ESCRIBES CÓMO SE VE, NO CÓMO CAMBIA</text>
+<rect x="20" y="40" width="210" height="170" rx="10" class="c-red"/>
+<text x="34" y="64" class="t t-b k-red">Estado</text>
+<text x="34" y="84" class="t t-s t-m">los datos que cambian</text>
+<text x="34" y="112" class="t t-s t-mono">1 Comprar pan</text><text x="214" y="112" text-anchor="end" class="t t-s">☐</text>
+<text x="34" y="134" class="t t-s t-mono">2 Pagar la luz</text><text x="214" y="134" text-anchor="end" class="t t-s t-b k-enl">✔</text>
+<text x="34" y="156" class="t t-s t-mono">3 Llamar a la abuela</text><text x="214" y="156" text-anchor="end" class="t t-s">☐</text>
+<text x="34" y="196" class="t t-s t-m">filtro: todas</text>
+<rect x="275" y="40" width="210" height="170" rx="10" class="c-tra"/>
+<text x="289" y="64" class="t t-b k-tra t-mono">Lista(estado)</text>
+<text x="289" y="84" class="t t-s">función pura: no toca</text>
+<text x="289" y="99" class="t t-s">la pantalla, devuelve</text>
+<text x="289" y="114" class="t t-s">un árbol de objetos</text>
+<rect x="355" y="126" width="50" height="20" rx="4" class="caja"/><text x="380" y="140" text-anchor="middle" class="t t-s t-mono">ul</text>
+<rect x="295" y="176" width="44" height="20" rx="4" class="caja"/><text x="317" y="190" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="358" y="176" width="44" height="20" rx="4" class="caja"/><text x="380" y="190" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="421" y="176" width="44" height="20" rx="4" class="caja"/><text x="443" y="190" text-anchor="middle" class="t t-s t-mono">li</text>
+<path d="M380 146V176M370 146L317 176M390 146L443 176" class="ln"/>
+<text x="414" y="134" class="t t-xs t-m">DOM</text><text x="414" y="146" class="t t-xs t-m">VIRTUAL</text>
+<rect x="530" y="40" width="210" height="170" rx="10" class="caja"/>
+<text x="544" y="64" class="t t-b">DOM real</text>
+<text x="544" y="84" class="t t-s t-m">lo que ve el usuario</text>
+<rect x="546" y="100" width="12" height="12" rx="2" class="caja"/><text x="566" y="111" class="t t-s">Comprar pan</text>
+<rect x="546" y="124" width="12" height="12" rx="2" class="c-enl"/><text x="566" y="135" class="t t-s t-m">Pagar la luz</text><path d="M564 131H630" class="ln"/>
+<rect x="546" y="148" width="12" height="12" rx="2" class="caja"/><text x="566" y="159" class="t t-s">Llamar a la abuela</text>
+<text x="546" y="192" class="t t-s t-b">2 pendientes</text>
+<path d="M230 125H273" class="ln" style="stroke-width:1.8" marker-end="url(#c12d1-m)"/>
+<path d="M485 125H528" class="ln" style="stroke-width:1.8" marker-end="url(#c12d1-m)"/>
+<text x="20" y="246" class="t t-xs t-b t-m">EL CICLO DE CADA CAMBIO</text>
+<rect x="20" y="258" width="120" height="66" rx="8" class="c-apl"/><text x="80" y="284" text-anchor="middle" class="t t-s t-b k-apl">① clic</text><text x="80" y="302" text-anchor="middle" class="t t-s">marcar «Comprar</text><text x="80" y="316" text-anchor="middle" class="t t-s">pan»</text>
+<rect x="164" y="258" width="120" height="66" rx="8" class="c-red"/><text x="224" y="284" text-anchor="middle" class="t t-s t-b k-red">② estado nuevo</text><text x="224" y="302" text-anchor="middle" class="t t-s">tarea 1: hecha</text>
+<rect x="308" y="258" width="120" height="66" rx="8" class="c-tra"/><text x="368" y="284" text-anchor="middle" class="t t-s t-b k-tra">③ f(estado)</text><text x="368" y="302" text-anchor="middle" class="t t-s">árbol virtual</text><text x="368" y="316" text-anchor="middle" class="t t-s">nuevo, completo</text>
+<rect x="452" y="258" width="130" height="66" rx="8" class="caja"/><text x="517" y="284" text-anchor="middle" class="t t-s t-b">④ reconciliación</text><text x="517" y="302" text-anchor="middle" class="t t-s">compara con el</text><text x="517" y="316" text-anchor="middle" class="t t-s">árbol anterior</text>
+<rect x="606" y="258" width="134" height="66" rx="8" class="c-fis"/><text x="673" y="284" text-anchor="middle" class="t t-s t-b k-fis">⑤ solo los cambios</text><text x="673" y="302" text-anchor="middle" class="t t-s">casilla, clase y</text><text x="673" y="316" text-anchor="middle" class="t t-s">contador al DOM</text>
+<path d="M140 291H162" class="ln" style="stroke-width:1.6" marker-end="url(#c12d1-m)"/><path d="M284 291H306" class="ln" style="stroke-width:1.6" marker-end="url(#c12d1-m)"/><path d="M428 291H450" class="ln" style="stroke-width:1.6" marker-end="url(#c12d1-m)"/><path d="M582 291H604" class="ln" style="stroke-width:1.6" marker-end="url(#c12d1-m)"/>
+<path d="M673 258V214" class="ln" style="stroke:var(--c-fis);stroke-width:1.8" marker-end="url(#c12d1-a)"/>
+</svg></div><figcaption><b>La interfaz como función del estado.</b> A la izquierda, el estado: las tres tareas, con «Pagar la luz» hecha. En el centro, la función <code>Lista(estado)</code>, que no toca nada: solo devuelve un árbol de objetos que describe la pantalla (el DOM virtual). A la derecha, el DOM real que ve el usuario. Abajo corre el ciclo: un clic produce un estado nuevo, la función se vuelve a llamar, sale un árbol nuevo, la reconciliación lo compara con el anterior y solo los cambios (en ámbar) llegan al DOM real.</figcaption></figure><div class="prose"><p>Hay una pregunta obvia: si la función describe la pantalla entera en cada cambio, ¿React reconstruye todo el DOM cada vez? El capítulo 5 mostró que tocar el DOM es lo caro: cada cambio puede provocar reflujo y repintado. Reconstruir mil filas para cambiar una casilla sería mucho más lento que el código de jQuery. La respuesta de React es que la función no devuelve DOM real, sino una descripción barata de él. Esa descripción es el DOM virtual, y lo verás en la tercera sección.</p></div></section>
+<section><h2>JSX y componentes</h2><div class="prose"><p>Las etiquetas que aparecen dentro del JavaScript del ejemplo se llaman <b>JSX</b> (<i>JavaScript XML</i>), una extensión de la sintaxis de JavaScript que permite escribir árboles de elementos con forma de HTML. El navegador no entiende JSX: un compilador como Babel, esbuild o el que trae Vite lo traduce a llamadas a funciones comunes antes de que el código llegue al navegador.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// Lo que escribes</span>
+<span class="ln">&lt;li className="hecha"&gt;Pagar la luz&lt;/li&gt;</span>
+<span class="ln"></span>
+<span class="ln">// Lo que produce el compilador (forma clásica)</span>
+<span class="ln">React.createElement('li', { className: 'hecha' }, 'Pagar la luz')</span>
+<span class="ln"></span>
+<span class="ln">// Lo que produce desde React 17 (2020), con el nuevo transformador de JSX</span>
+<span class="ln">_jsx('li', { className: 'hecha', children: 'Pagar la luz' })</span>
+<span class="ln"></span>
+<span class="ln">// Lo que devuelve esa llamada: un objeto común, no un nodo del DOM</span>
+<span class="ln">{ type: 'li', props: { className: 'hecha', children: 'Pagar la luz' } }</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>JSX no es HTML. Por eso la clase se escribe <code>className</code> (porque <code>class</code> es una palabra reservada de JavaScript), los eventos se escriben <code>onClick</code> con una función y no con un texto, y entre llaves <code>{}</code> va cualquier expresión de JavaScript: <code>{pendientes}</code>, <code>{tareas.map(...)}</code>, <code>{t.hecha ? '✔' : ''}</code>. Tampoco es obligatorio: React funciona con <code>createElement</code> a mano, y el código de ejemplo del curso usa una función <code>h()</code> equivalente sin compilador. JSX es solo una forma cómoda de escribir el árbol.</p><p>El otro ingrediente es el <b>componente</b> (<i>component</i>): una función que recibe datos y devuelve un pedazo del árbol. Los datos que recibe se llaman <b>props</b> (<i>properties</i>, propiedades) y son de solo lectura: un componente nunca cambia sus props, igual que una función matemática no cambia sus argumentos. La lista de tareas completa se arma componiendo piezas pequeñas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function Tarea({ tarea, onCambiar }) {</span>
+<span class="ln">  return (</span>
+<span class="ln">    &lt;li className={tarea.hecha ? 'hecha' : ''}&gt;</span>
+<span class="ln">      &lt;input type="checkbox" checked={tarea.hecha}</span>
+<span class="ln">             onChange={() =&gt; onCambiar(tarea.id)} /&gt;</span>
+<span class="ln">      {tarea.titulo}</span>
+<span class="ln">    &lt;/li&gt;</span>
+<span class="ln">  );</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">function App({ tareas, onCambiar }) {</span>
+<span class="ln">  const pendientes = tareas.filter(t =&gt; !t.hecha).length;</span>
+<span class="ln">  return (</span>
+<span class="ln">    &lt;main&gt;</span>
+<span class="ln">      &lt;h1&gt;Mis tareas&lt;/h1&gt;</span>
+<span class="ln">      &lt;p&gt;{pendientes} pendientes&lt;/p&gt;</span>
+<span class="ln">      &lt;ul&gt;</span>
+<span class="ln">        {tareas.map(t =&gt; &lt;Tarea key={t.id} tarea={t} onCambiar={onCambiar} /&gt;)}</span>
+<span class="ln">      &lt;/ul&gt;</span>
+<span class="ln">    &lt;/main&gt;</span>
+<span class="ln">  );</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 22 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>A esta forma de construir se le llama <b>composición</b> (<i>composition</i>): una aplicación es un árbol de componentes, y cada componente es un árbol de elementos y de otros componentes. <code>App</code> no sabe cómo se dibuja una tarea por dentro; solo sabe que existe <code>Tarea</code> y qué props le pasa. Si mañana la fila lleva una fecha, cambia un solo componente.</p><p>La crítica de 2013 era que JSX rompía la <b>separación de responsabilidades</b> (<i>separation of concerns</i>): HTML en un archivo, JavaScript en otro. La respuesta de React fue que esa regla separaba <b>tecnologías</b>, no responsabilidades. La fila de una tarea, su marcado, su lógica y su evento son una sola responsabilidad, y tenerlos juntos facilita cambiarla. Hoy esa idea es dominante: los componentes de un solo archivo de Vue, los de Svelte y los de Angular también juntan plantilla y lógica, aunque cada uno con su propia sintaxis. Componentes, props y composición en detalle están en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 2 «Componentes: props, composición y ciclo de vida»</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El mismo <code>app.js</code> con el DOM virtual del curso y con React real</h3></div><p>Vas a correr la versión del capítulo 12 del código de ejemplo y a comprobar que la misma aplicación funciona con dos motores distintos, porque solo describe la pantalla. Necesitas Python 3.11 o más reciente y el proyecto <code>tareas-ejemplo</code> descargado de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap12-react</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap12-react</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code> y las herramientas de desarrollador (F12) en la pestaña Red (<i>Network</i>). Recarga y mira qué archivos de JavaScript se descargan y cuánto pesan.</span></li><li><span>Abre <code>app.js</code> en un editor. Busca dónde se usa <code>h(...)</code>: es lo que JSX produce con <code>createElement</code>. Comprueba que <code>app.js</code> no importa React ni <code>mini-react.js</code>: recibe <code>h</code> y <code>render</code> desde afuera, en <code>crearApp({ h, render })</code>.</span></li><li><span>Abre <code>http://localhost:8000/index-react.html</code> (necesita internet, porque descarga React 18.3.1 de unpkg) y repite el paso 1.</span></li><li><span>En las dos páginas, agrega «Regar las plantas» (el campo ya lo trae escrito) y busca en Red la petición <code>POST /api/v1/tareas</code> y su respuesta <code>201</code> con <code>data</code>. Los datos viven en la memoria del servidor: las dos páginas ven la misma lista.</span></li></ol><p><b>Qué observar:</b> las dos páginas se ven y se comportan igual, con el mismo <code>app.js</code>. La versión mínima del curso pesa unos pocos kilobytes; React y React DOM pesan bastante más, porque además traen Fiber, los hooks, el sistema de eventos y años de casos raros resueltos. Lo que los une es el contrato de esta sección: la aplicación solo devuelve una descripción de la pantalla para cada estado, y el motor decide cómo llevarla al DOM.</p></div></section>
+<section><h2>El DOM virtual y la reconciliación: comparar dos árboles y tocar solo lo que cambió</h2><div class="prose"><p>El <b>DOM virtual</b> (<i>virtual DOM</i>) es el árbol de objetos comunes que devuelven los componentes: <code>{ type: 'li', props: {...} }</code> y sus hijos. Crear diez mil de esos objetos cuesta muy poco, porque viven solo en la memoria de JavaScript: no tienen estilo calculado, no ocupan lugar en la página y no disparan reflujo. Un nodo del DOM real, en cambio, arrastra cientos de propiedades y está conectado al motor de dibujo del navegador.</p><p>Con eso, cada cambio de estado sigue tres pasos:</p><ol class="steps"><li><span><b>Render</b> (<i>render</i>, dibujar). React llama a los componentes con el estado nuevo y obtiene un árbol virtual nuevo. Es solo cálculo: no toca la pantalla.</span></li><li><span><b>Reconciliación</b> (<i>reconciliation</i>). Compara el árbol nuevo con el anterior, que guardó del cambio pasado, y anota la lista mínima de cambios: «a este <code>&lt;li&gt;</code> agrégale la clase <code>hecha</code>», «este texto ahora dice 1».</span></li><li><span><b>Confirmación</b> (<i>commit</i>). Aplica esa lista al DOM real, toda de una vez.</span></li></ol></div><figure class="fig fig-flujo" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 820 440" style="min-width:660px" role="img" aria-label="Diagrama de secuencia de un cambio de estado en React con cinco participantes: usuario, componente, reconciliador, árbol virtual anterior y DOM real. El usuario marca Comprar pan, el manejador pide un estado nuevo, React vuelve a llamar al componente, que devuelve un árbol virtual nuevo, el reconciliador lo compara con el anterior, sale una lista de tres cambios y en la confirmación se aplican al DOM. A la derecha, las fases: render y reconciliación se pueden repetir o descartar, la confirmación no.">
+<defs><marker id="c12d2-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c12d2-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c12d2-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c12d2-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker><marker id="c12d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">UN CAMBIO DE ESTADO, DE PUNTA A PUNTA</text>
+<rect x="20" y="36" width="100" height="40" rx="8" class="caja"/><text x="70" y="61" text-anchor="middle" class="t t-s t-b">Usuario</text>
+<rect x="155" y="36" width="110" height="40" rx="8" class="caja"/><text x="210" y="61" text-anchor="middle" class="t t-s t-b">Componente</text>
+<rect x="295" y="36" width="120" height="40" rx="8" class="caja"/><text x="355" y="56" text-anchor="middle" class="t t-s t-b">Reconciliador</text><text x="355" y="70" text-anchor="middle" class="t t-xs t-m">REACT</text>
+<rect x="445" y="36" width="120" height="40" rx="8" class="caja"/><text x="505" y="56" text-anchor="middle" class="t t-s t-b">Árbol virtual</text><text x="505" y="70" text-anchor="middle" class="t t-xs t-m">ANTERIOR</text>
+<rect x="595" y="36" width="100" height="40" rx="8" class="caja"/><text x="645" y="61" text-anchor="middle" class="t t-s t-b">DOM real</text>
+<path d="M70 76V420M210 76V420M355 76V420M505 76V420M645 76V420" class="vida"/>
+<text x="140" y="104" text-anchor="middle" class="t t-s">① marca «Comprar pan»</text>
+<path d="M72 112H206" class="s-apl" style="stroke-width:1.8;fill:none" marker-end="url(#c12d2-apl)"/>
+<text x="283" y="140" text-anchor="middle" class="t t-s">② setTareas(nuevo)</text>
+<path d="M212 148H351" class="s-red" style="stroke-width:1.8;fill:none" marker-end="url(#c12d2-red)"/>
+<text x="283" y="176" text-anchor="middle" class="t t-s">③ <tspan class="t-mono">App(estado)</tspan></text>
+<path d="M353 184H214" class="s-tra" style="stroke-width:1.8;fill:none" marker-end="url(#c12d2-tra)"/>
+<text x="283" y="208" text-anchor="middle" class="t t-s">árbol virtual nuevo</text>
+<path d="M212 216H351" class="s-tra ln-d" style="stroke-width:1.6;fill:none" marker-end="url(#c12d2-tra)"/>
+<text x="430" y="244" text-anchor="middle" class="t t-s">④ compara nodo a nodo</text>
+<path d="M357 252H501" class="s-tra" style="stroke-width:1.8;fill:none" marker-end="url(#c12d2-tra)"/>
+<path d="M503 270H359" class="s-tra ln-d" style="stroke-width:1.6;fill:none" marker-end="url(#c12d2-tra)"/>
+<rect x="232" y="284" width="246" height="46" rx="6" class="c-fis"/>
+<text x="244" y="303" class="t t-s t-b k-fis">⑤ lista de cambios</text>
+<text x="244" y="320" class="t t-s t-mono">checked · class · «1 pendiente»</text>
+<text x="575" y="356" text-anchor="middle" class="t t-s">⑥ aplica los 3 cambios</text>
+<path d="M357 364H641" class="s-fis" style="stroke-width:1.8;fill:none" marker-end="url(#c12d2-fis)"/>
+<text x="430" y="392" text-anchor="middle" class="t t-s t-m">pasa a ser el anterior</text>
+<path d="M357 400H501" class="ln ln-d" style="stroke-width:1.4" marker-end="url(#c12d2-m)"/>
+<rect x="716" y="130" width="94" height="200" rx="8" class="c-tra"/>
+<text x="763" y="152" text-anchor="middle" class="t t-s t-b k-tra">Render y</text>
+<text x="763" y="167" text-anchor="middle" class="t t-s t-b k-tra">reconciliación</text>
+<text x="763" y="200" text-anchor="middle" class="t t-s">solo cálculo;</text>
+<text x="763" y="215" text-anchor="middle" class="t t-s">se puede</text>
+<text x="763" y="230" text-anchor="middle" class="t t-s">repetir o</text>
+<text x="763" y="245" text-anchor="middle" class="t t-s">descartar</text>
+<rect x="716" y="340" width="94" height="72" rx="8" class="c-fis"/>
+<text x="763" y="362" text-anchor="middle" class="t t-s t-b k-fis">Confirmación</text>
+<text x="763" y="380" text-anchor="middle" class="t t-s">toca el DOM;</text>
+<text x="763" y="395" text-anchor="middle" class="t t-s">no se corta</text>
+</svg></div><figcaption><b>Un cambio de estado, de punta a punta.</b> Cinco participantes: el usuario, el componente, el reconciliador de React, el árbol virtual anterior y el DOM real. ① El usuario marca «Comprar pan». ② El manejador pide un estado nuevo. ③ React vuelve a llamar al componente, que devuelve un árbol virtual nuevo. ④ El reconciliador lo compara nodo por nodo con el anterior. ⑤ Sale la lista de cambios: un atributo, una clase y un texto. ⑥ En la confirmación se aplican al DOM, y el árbol nuevo pasa a ser «el anterior» del próximo cambio. A la derecha, las dos fases: el render y la reconciliación se pueden repetir o descartar; la confirmación no.</figcaption></figure><div class="prose"><p>Comparar dos árboles parece fácil, pero el problema general es caro. Los algoritmos que calculan el número mínimo de operaciones para transformar un árbol cualquiera en otro tienen una complejidad del orden de O(n³), donde n es la cantidad de nodos. La documentación de React lo hace concreto: con mil elementos serían del orden de mil millones de comparaciones en cada cambio. Imposible en una interfaz.</p><p>React no busca el mínimo exacto. Usa un algoritmo <b>heurístico</b> (<i>heuristic</i>), uno que no garantiza el mejor resultado pero acierta casi siempre, de orden O(n), basado en dos supuestos:</p><ol class="steps"><li><span><b>Dos elementos de tipo distinto producen árboles distintos.</b> Si donde había un <code>&lt;ul&gt;</code> ahora hay un <code>&lt;ol&gt;</code>, React no intenta comparar sus hijos: destruye el subárbol viejo entero y construye el nuevo. Lo mismo si un componente <code>&lt;Tarea&gt;</code> se reemplaza por <code>&lt;TareaEditable&gt;</code>.</span></li><li><span><b>El programador puede marcar qué hijos son estables con una clave (<code>key</code>).</b> Es el tema de la sección siguiente.</span></li></ol><p>Con esos supuestos, la comparación recorre los dos árboles a la vez, nivel por nivel, y en cada par de nodos decide así:</p><ul><li><b>Mismo tipo de elemento del DOM</b> (por ejemplo, <code>&lt;li&gt;</code> y <code>&lt;li&gt;</code>): conserva el nodo real y cambia solo los atributos distintos. Si la clase pasó de <code>''</code> a <code>'hecha'</code>, cambia la clase y nada más. Después sigue con los hijos.</li><li><b>Mismo tipo de componente</b>: conserva la instancia y su estado, le pasa las props nuevas y compara lo que devuelve.</li><li><b>Texto distinto</b>: cambia el contenido del nodo de texto.</li><li><b>Tipo distinto</b>: desmonta el subárbol viejo, con su estado y sus nodos reales, y monta uno nuevo desde cero.</li></ul></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 780 400" style="min-width:640px" role="img" aria-label="Dos árboles virtuales, antes y después de marcar Comprar pan. Cada nodo del árbol nuevo se compara con el que ocupa el mismo lugar en el anterior. Los pares iguales quedan en gris y no se tocan; cambian tres cosas, en ámbar: el atributo checked de la primera casilla, la clase del primer li y el texto del contador, que pasa de 2 pendientes a 1 pendiente. Abajo, las dos reglas de la heurística: un tipo distinto reemplaza el subárbol entero y la key dice qué hijo es cuál.">
+<text x="20" y="22" class="t t-xs t-b t-m">ANTES</text>
+<text x="420" y="22" class="t t-xs t-b t-m">DESPUÉS DE MARCAR «COMPRAR PAN»</text>
+<g>
+<path d="M180 62L70 98M180 62L250 98M70 122V158M250 122L175 158M250 122L250 158M250 122L325 158M175 182L135 218M175 182L215 218" class="ln"/>
+<rect x="145" y="38" width="70" height="24" rx="5" class="caja"/><text x="180" y="55" text-anchor="middle" class="t t-s t-mono">main</text>
+<rect x="35" y="98" width="70" height="24" rx="5" class="caja"/><text x="70" y="115" text-anchor="middle" class="t t-s t-mono">p</text>
+<rect x="215" y="98" width="70" height="24" rx="5" class="caja"/><text x="250" y="115" text-anchor="middle" class="t t-s t-mono">ul</text>
+<rect x="20" y="158" width="100" height="24" rx="5" class="caja"/><text x="70" y="175" text-anchor="middle" class="t t-s">«2 pendientes»</text>
+<rect x="145" y="158" width="60" height="24" rx="5" class="caja"/><text x="175" y="175" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="220" y="158" width="60" height="24" rx="5" class="caja"/><text x="250" y="175" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="295" y="158" width="60" height="24" rx="5" class="caja"/><text x="325" y="175" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="95" y="218" width="80" height="24" rx="5" class="caja"/><text x="135" y="235" text-anchor="middle" class="t t-s t-mono">input ☐</text>
+<rect x="182" y="218" width="96" height="24" rx="5" class="caja"/><text x="230" y="235" text-anchor="middle" class="t t-s">«Comprar pan»</text>
+</g>
+<path d="M392 40V260" class="ln ln-d"/>
+<g>
+<path d="M580 62L470 98M580 62L650 98M470 122V158M650 122L575 158M650 122L650 158M650 122L725 158M575 182L535 218M575 182L615 218" class="ln"/>
+<rect x="545" y="38" width="70" height="24" rx="5" class="caja"/><text x="580" y="55" text-anchor="middle" class="t t-s t-mono">main</text>
+<rect x="435" y="98" width="70" height="24" rx="5" class="caja"/><text x="470" y="115" text-anchor="middle" class="t t-s t-mono">p</text>
+<rect x="615" y="98" width="70" height="24" rx="5" class="caja"/><text x="650" y="115" text-anchor="middle" class="t t-s t-mono">ul</text>
+<rect x="420" y="158" width="100" height="24" rx="5" class="c-fis"/><text x="470" y="175" text-anchor="middle" class="t t-s t-b">«1 pendiente»</text>
+<rect x="535" y="158" width="80" height="24" rx="5" class="c-fis"/><text x="575" y="175" text-anchor="middle" class="t t-s t-mono t-b">li.hecha</text>
+<rect x="620" y="158" width="60" height="24" rx="5" class="caja"/><text x="650" y="175" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="695" y="158" width="60" height="24" rx="5" class="caja"/><text x="725" y="175" text-anchor="middle" class="t t-s t-mono">li</text>
+<rect x="495" y="218" width="80" height="24" rx="5" class="c-fis"/><text x="535" y="235" text-anchor="middle" class="t t-s t-mono t-b">input ✔</text>
+<rect x="582" y="218" width="96" height="24" rx="5" class="caja"/><text x="630" y="235" text-anchor="middle" class="t t-s">«Comprar pan»</text>
+</g>
+<text x="420" y="270" class="t t-s t-m">Cada nodo se compara con el de su mismo lugar.</text>
+<rect x="420" y="278" width="12" height="12" rx="2" class="caja"/><text x="438" y="289" class="t t-s">igual: no se toca</text>
+<rect x="560" y="278" width="12" height="12" rx="2" class="c-fis"/><text x="578" y="289" class="t t-s">cambió: 3 escrituras en el DOM</text>
+<rect x="20" y="304" width="360" height="82" rx="10" class="c-tra"/>
+<text x="34" y="326" class="t t-s t-b k-tra">Regla 1 · tipo distinto, árbol distinto</text>
+<text x="34" y="346" class="t t-s">Si <tspan class="t-mono">ul</tspan> pasa a ser <tspan class="t-mono">ol</tspan>, no se comparan sus hijos:</text>
+<text x="34" y="362" class="t t-s">se destruye el subárbol viejo y se crea el nuevo.</text>
+<rect x="400" y="304" width="360" height="82" rx="10" class="c-red"/>
+<text x="414" y="326" class="t t-s t-b k-red">Regla 2 · la key dice quién es quién</text>
+<text x="414" y="346" class="t t-s">En una lista, los hijos se emparejan por su</text>
+<text x="414" y="362" class="t t-s"><tspan class="t-mono">key</tspan> y no por su posición.</text>
+</svg></div><figcaption><b>Dos árboles, antes y después de marcar «Comprar pan».</b> A la izquierda, el árbol virtual anterior; a la derecha, el nuevo. Cada nodo de la derecha se compara con el que ocupa su mismo lugar a la izquierda, nivel por nivel. En gris, los pares iguales: no se tocan. En ámbar, los que cambiaron: el atributo <code>checked</code> de la primera casilla, la clase del primer <code>&lt;li&gt;</code> y el texto del contador. Abajo, las dos reglas de la heurística: un tipo distinto reemplaza el subárbol entero, y la <code>key</code> dice qué hijo es cuál.</figcaption></figure><div class="prose"><p>Una aclaración, porque es un mito muy repetido: <b>el DOM virtual no es más rápido que el DOM</b>. Escribir a mano exactamente los tres cambios necesarios siempre hace menos trabajo que crear un árbol virtual y compararlo para llegar a esos mismos tres cambios. El DOM virtual le gana a la otra opción fácil, redibujar todo con <code>innerHTML</code>, que recrea cada nodo, pierde el foco y provoca un reflujo enorme. React te deja escribir como si redibujaras todo, con un costo cercano al de escribir solo los cambios. Rich Harris, el autor de Svelte, lo resumió en 2018 en un artículo titulado «Virtual DOM is pure overhead» (el DOM virtual es puro gasto extra), y el capítulo 13 cuenta qué se hizo con esa crítica.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Qué nodos del DOM toca cada estrategia en un cambio: a mano, con jQuery, con <i>dirty checking</i> y con reconciliación</h3></div><p class="hint">Elige un cambio (marcar «Comprar pan», agregar «Regar las plantas», borrar «Pagar la luz») y una estrategia. La figura pinta cada nodo del DOM real: gris si no se tocó, ámbar si se modificó, rojo si se destruyó y se volvió a crear. Abajo, la cuenta de nodos tocados, comparaciones y vínculos revisados. Sube el tamaño de la lista a 1.000 tareas: ¿qué estrategia escala mal en nodos tocados y cuál en comparaciones? ¿Cuál exige que el programador sepa qué cambió?</p><style>
+[id="12-lab-1"] .c12l1-grupo{display:grid;gap:6px}
+[id="12-lab-1"] .c12l1-grupo>span{font:600 .82rem var(--f-display);color:var(--muted)}
+[id="12-lab-1"] .c12l1-vista{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+[id="12-lab-1"] .c12l1-vista svg{display:block;width:100%;min-width:460px;height:auto;font-family:var(--f-display)}
+[id="12-lab-1"] .c12l1-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="12-lab-1"] .c12l1-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+</style>
+<div class="opciones">
+  <div class="c12l1-grupo"><span>Cambio</span>
+    <div class="btns" role="group" aria-label="Cambio" id="c12l1-cambios">
+      <button type="button" data-v="marcar" aria-pressed="true">Marcar «Comprar pan»</button>
+      <button type="button" data-v="agregar" aria-pressed="false">Agregar «Regar las plantas»</button>
+      <button type="button" data-v="borrar" aria-pressed="false">Borrar «Pagar la luz»</button>
+    </div>
+  </div>
+  <div class="c12l1-grupo"><span>Estrategia</span>
+    <div class="btns" role="group" aria-label="Estrategia" id="c12l1-estrategias">
+      <button type="button" data-v="mano" aria-pressed="true">A mano</button>
+      <button type="button" data-v="jquery" aria-pressed="false">jQuery: redibujar</button>
+      <button type="button" data-v="dirty" aria-pressed="false"><i>Dirty checking</i></button>
+      <button type="button" data-v="vdom" aria-pressed="false">Reconciliación</button>
+    </div>
+  </div>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c12l1-n">Tareas en la lista</label><input type="range" id="c12l1-n" min="0" max="4" step="1" value="0"><output id="c12l1-nv">3</output></div>
+</div>
+<div class="c12l1-vista"><svg id="c12l1-svg" viewBox="0 0 640 300" role="img" aria-label="Los nodos del DOM real de la lista, pintados según lo que les hizo la estrategia elegida"></svg></div>
+<div class="c12l1-ley"><span><i style="background:var(--card)"></i>no se tocó</span><span><i style="background:var(--c-fis-s);border-color:var(--c-fis)"></i>modificado</span><span><i style="background:var(--good-soft);border-color:var(--good)"></i>creado</span><span><i style="background:var(--warm-soft);border-color:var(--warm)"></i>destruido y vuelto a crear</span><span><i style="background:var(--paper);border-color:var(--warm);border-style:dashed"></i>quitado</span></div>
+<div class="readout texto" id="c12l1-out" aria-live="polite"></div></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La reconciliación paso a paso entre dos árboles</h3></div><p class="hint">Elige un escenario y pulsa «Siguiente comparación». El laboratorio recorre los dos árboles a la vez, marca el par que está comparando y escribe la decisión: nada, cambiar un atributo, cambiar un texto, crear o reemplazar el subárbol. La lista de cambios crece abajo. Prueba «cambiar <code>&lt;ul&gt;</code> por <code>&lt;ol&gt;</code>»: ¿cuántos nodos se recrean aunque las tareas sean las mismas?</p><style>
+[id="12-lab-2"] .c12l2-arboles{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:500px}
+[id="12-lab-2"] .c12l2-marco{overflow-x:auto}
+[id="12-lab-2"] .c12l2-col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+[id="12-lab-2"] .c12l2-col h4{margin:0 0 6px;font:700 .72rem var(--f-display);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+[id="12-lab-2"] .c12l2-col ol{list-style:none;margin:0;padding:0;font:500 .8rem var(--f-mono);display:grid;gap:2px}
+[id="12-lab-2"] .c12l2-col li{padding:2px 6px;border-radius:5px;border:1.5px solid transparent;white-space:nowrap}
+[id="12-lab-2"] .c12l2-col li.foco{border-color:var(--accent);background:var(--accent-soft)}
+[id="12-lab-2"] .c12l2-col li.mod{background:var(--c-fis-s);border-color:var(--c-fis)}
+[id="12-lab-2"] .c12l2-col li.crea{background:var(--good-soft);border-color:var(--good)}
+[id="12-lab-2"] .c12l2-col li.borra{background:var(--warm-soft);border-color:var(--warm);text-decoration:line-through}
+[id="12-lab-2"] .c12l2-col li.ok{color:var(--muted)}
+[id="12-lab-2"] .c12l2-caja-parche{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:2.4em}
+[id="12-lab-2"] .c12l2-caja-parche h4{margin:0 0 4px;font:700 .72rem var(--f-display);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+[id="12-lab-2"] .c12l2-parche{font:500 .8rem var(--f-mono);margin:0;padding-left:1.4em;display:grid;gap:2px}
+</style>
+<div class="btns" role="group" aria-label="Escenario" id="c12l2-esc">
+  <button type="button" data-v="0" aria-pressed="true">Marcar «Comprar pan»</button>
+  <button type="button" data-v="1" aria-pressed="false">Agregar al final</button>
+  <button type="button" data-v="2" aria-pressed="false">Agregar al principio (sin key)</button>
+  <button type="button" data-v="3" aria-pressed="false">Cambiar &lt;ul&gt; por &lt;ol&gt;</button>
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="c12l2-sig">Siguiente comparación</button>
+  <button type="button" id="c12l2-todo">Todo de una vez</button>
+  <button type="button" id="c12l2-rei">Reiniciar</button>
+</div>
+<div class="c12l2-marco"><div class="c12l2-arboles">
+  <div class="c12l2-col"><h4>Árbol anterior</h4><ol id="c12l2-a"></ol></div>
+  <div class="c12l2-col"><h4>Árbol nuevo</h4><ol id="c12l2-b"></ol></div>
+</div></div>
+<div class="readout texto" id="c12l2-out" aria-live="polite"></div>
+<div class="c12l2-caja-parche"><h4>Lista de cambios para el DOM real</h4><ol class="c12l2-parche" id="c12l2-parche" aria-label="Lista de cambios para el DOM real"></ol></div></div></section>
+<section><h2>Listas y claves (<code>key</code>)</h2><div class="prose"><p>Las listas son el caso en que la heurística necesita ayuda. Cuando los hijos de un nodo son una lista, la forma más simple de compararlos es por posición: el primero viejo con el primero nuevo, el segundo con el segundo, y así. Funciona bien si la lista solo cambia al final. Pero mira qué pasa si agregas «Regar las plantas» <b>al principio</b>:</p><div class="tbl"><table><thead><tr><th>Posición</th><th>Antes</th><th>Después</th><th>Comparando por posición</th></tr></thead><tbody><tr><td>1</td><td>Comprar pan</td><td>Regar las plantas</td><td>cambia el texto</td></tr><tr><td>2</td><td>Pagar la luz</td><td>Comprar pan</td><td>cambia el texto y la casilla</td></tr><tr><td>3</td><td>Llamar a la abuela</td><td>Pagar la luz</td><td>cambia el texto y la casilla</td></tr><tr><td>4</td><td>—</td><td>Llamar a la abuela</td><td>crea un <code>&lt;li&gt;</code></td></tr></tbody></table></div><p>Una sola tarea nueva provocó cambios en las cuatro filas. Con mil tareas serían mil filas reescritas. Y hay algo peor que la lentitud: lo que vive dentro de cada nodo real se queda en su posición. Si en la fila de «Comprar pan» habías escrito una nota en un campo de texto, o tenías el foco, o una animación en curso, después del cambio esa nota aparece en la fila de «Regar las plantas», porque el nodo real que la contenía ahora muestra otra tarea.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el guardarropa de un teatro. Si el encargado recuerda los abrigos por el orden en que llegaron («el tercero de la fila»), basta con que alguien se vaya antes para que a todos les toque el abrigo del vecino. Si cada abrigo lleva una ficha con un número, da igual el orden: cada persona recupera el suyo. La <code>key</code> es esa ficha.</p></div><div class="prose"><p>La solución es la <b>clave</b> (<i>key</i>): una prop especial que identifica a cada hijo entre sus hermanos. Con <code>key={t.id}</code>, React ya no compara por posición sino por identidad. Ve que las claves 1, 2 y 3 siguen ahí, que solo apareció la 4, crea un <code>&lt;li&gt;</code> y lo inserta al principio. Las otras tres filas no se tocan, y cada nota se queda con su tarea.</p></div><figure class="fig fig-comparacion" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:620px" role="img" aria-label="Agregar Regar las plantas al principio de la lista, sin clave y con clave. Arriba, comparando por posición, cada fila vieja se une con la que ocupa su lugar: tres textos se reescriben y se crea un li al final, y la nota escrita en Comprar pan queda en la primera fila, que ahora muestra otra tarea. Abajo, con key igual al id, cada tarea se une con su misma clave: solo la tarea 4 es nueva, se inserta adelante, y la nota viaja con su tarea.">
+<defs><marker id="c12d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">SIN CLAVE (O CON key={índice}): SE COMPARA POR POSICIÓN</text>
+<text x="40" y="44" class="t t-xs t-m">ANTES</text><text x="400" y="44" class="t t-xs t-m">DESPUÉS</text>
+<rect x="40" y="52" width="230" height="26" rx="5" class="caja"/><text x="52" y="69" class="t t-s">Comprar pan</text><rect x="164" y="56" width="100" height="18" rx="4" class="c-apl"/><text x="214" y="69" text-anchor="middle" class="t t-xs k-apl">NOTA: INTEGRAL</text>
+<rect x="40" y="84" width="230" height="26" rx="5" class="caja"/><text x="52" y="101" class="t t-s">Pagar la luz</text>
+<rect x="40" y="116" width="230" height="26" rx="5" class="caja"/><text x="52" y="133" class="t t-s">Llamar a la abuela</text>
+<rect x="400" y="52" width="230" height="26" rx="5" class="c-fis"/><text x="412" y="69" class="t t-s">Regar las plantas</text><rect x="524" y="56" width="100" height="18" rx="4" class="c-apl"/><text x="574" y="69" text-anchor="middle" class="t t-xs k-apl">NOTA: INTEGRAL</text>
+<rect x="400" y="84" width="230" height="26" rx="5" class="c-fis"/><text x="412" y="101" class="t t-s">Comprar pan</text>
+<rect x="400" y="116" width="230" height="26" rx="5" class="c-fis"/><text x="412" y="133" class="t t-s">Pagar la luz</text>
+<rect x="400" y="148" width="230" height="26" rx="5" class="c-fis"/><text x="412" y="165" class="t t-s">Llamar a la abuela</text><text x="620" y="165" text-anchor="end" class="t t-xs k-fis">CREADO</text>
+<path d="M272 65H396" class="ln" marker-end="url(#c12d4-m)"/><path d="M272 97H396" class="ln" marker-end="url(#c12d4-m)"/><path d="M272 129H396" class="ln" marker-end="url(#c12d4-m)"/>
+<text x="645" y="88" class="t t-s t-b k-fis">3 textos</text><text x="645" y="104" class="t t-s t-b k-fis">reescritos</text><text x="645" y="120" class="t t-s t-b k-fis">+ 1 creado</text>
+<text x="645" y="146" class="t t-s k-apl">la nota quedó</text><text x="645" y="161" class="t t-s k-apl">en otra tarea</text>
+<path d="M20 196H740" class="ln ln-d"/>
+<text x="20" y="222" class="t t-xs t-b t-m">CON key={t.id}: SE EMPAREJA POR IDENTIDAD</text>
+<text x="40" y="244" class="t t-xs t-m">ANTES</text><text x="400" y="244" class="t t-xs t-m">DESPUÉS</text>
+<rect x="40" y="252" width="230" height="26" rx="5" class="caja"/><text x="52" y="269" class="t t-s">1 · Comprar pan</text><rect x="164" y="256" width="100" height="18" rx="4" class="c-apl"/><text x="214" y="269" text-anchor="middle" class="t t-xs k-apl">NOTA: INTEGRAL</text>
+<rect x="40" y="284" width="230" height="26" rx="5" class="caja"/><text x="52" y="301" class="t t-s">2 · Pagar la luz</text>
+<rect x="40" y="316" width="230" height="26" rx="5" class="caja"/><text x="52" y="333" class="t t-s">3 · Llamar a la abuela</text>
+<rect x="400" y="252" width="230" height="26" rx="5" class="c-enl"/><text x="412" y="269" class="t t-s t-b">4 · Regar las plantas</text><text x="620" y="269" text-anchor="end" class="t t-xs k-enl">NUEVO</text>
+<rect x="400" y="284" width="230" height="26" rx="5" class="caja"/><text x="412" y="301" class="t t-s">1 · Comprar pan</text><rect x="524" y="288" width="100" height="18" rx="4" class="c-apl"/><text x="574" y="301" text-anchor="middle" class="t t-xs k-apl">NOTA: INTEGRAL</text>
+<rect x="400" y="316" width="230" height="26" rx="5" class="caja"/><text x="412" y="333" class="t t-s">2 · Pagar la luz</text>
+<rect x="400" y="348" width="230" height="26" rx="5" class="caja"/><text x="412" y="365" class="t t-s">3 · Llamar a la abuela</text>
+<path d="M272 265L396 297" class="ln" marker-end="url(#c12d4-m)"/><path d="M272 297L396 329" class="ln" marker-end="url(#c12d4-m)"/><path d="M272 329L396 361" class="ln" marker-end="url(#c12d4-m)"/>
+<text x="645" y="288" class="t t-s t-b k-enl">1 creado</text><text x="645" y="304" class="t t-s t-b k-enl">y puesto</text><text x="645" y="320" class="t t-s t-b k-enl">adelante</text>
+<text x="645" y="346" class="t t-s">la nota viaja</text><text x="645" y="361" class="t t-s">con su tarea</text>
+<text x="40" y="402" class="t t-s t-m">El número antes de cada título es la key: el id que devuelve la API.</text>
+</svg></div><figcaption><b>Agregar «Regar las plantas» al principio, sin clave y con clave.</b> Arriba, comparando por posición: las flechas unen cada fila vieja con la que ocupa su lugar, y las cuatro quedan en ámbar (tres textos reescritos y un <code>&lt;li&gt;</code> creado al final); la nota escrita en «Comprar pan» se queda en la primera fila, que ahora es otra tarea. Abajo, con <code>key={t.id}</code>: las flechas unen cada tarea con su misma clave, solo la tarea 4 es nueva (verde) y se inserta adelante, y la nota viaja con su tarea.</figcaption></figure><div class="prose"><p>Tres reglas para elegir la clave:</p><ul><li><b>Estable</b>: la misma tarea debe tener la misma clave en cada render. El <code>id</code> que asigna la base de datos es ideal; en la lista del curso, el que devuelve la API (1, 2, 3 y 4 para «Regar las plantas»).</li><li><b>Única entre hermanos</b>: no hace falta que sea única en toda la página, solo dentro de la misma lista.</li><li><b>Nunca el índice si la lista se reordena, se filtra o recibe elementos al principio.</b> <code>key={indice}</code> es exactamente lo mismo que comparar por posición, con todos sus problemas. Tampoco sirve <code>key={Math.random()}</code>: una clave nueva en cada render le dice a React que todas las filas son nuevas, y las recrea siempre.</li></ul><p>La clave tiene un segundo uso, menos conocido: si cambias a propósito la clave de un componente, React lo trata como otro y lo monta de nuevo, con su estado en blanco. Es la forma estándar de «reiniciar» un formulario cuando cambia el registro que edita.</p></div><div class="lab" id="12-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una lista con y sin <code>key</code></h3></div><p class="hint">Escribe una nota en la fila de «Comprar pan». Después elige cómo identificar las filas (sin clave, con el índice o con el <code>id</code>) y pulsa «Agregar al principio», «Ordenar por título» o «Quitar la primera». Mira dos cosas: el contador de operaciones sobre el DOM real y a qué tarea quedó pegada tu nota. Los nodos se pintan en ámbar cuando cambian y en verde cuando se crean. El reconciliador es una versión mínima propia, no React.</p><style>
+[id="12-lab-3"] .c12l3-lista{list-style:none;margin:0;padding:8px;display:grid;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="12-lab-3"] .c12l3-lista li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,9rem);gap:8px;align-items:center;padding:5px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--paper);font:500 .9rem var(--f-display)}
+[id="12-lab-3"] .c12l3-lista li.hecha span{text-decoration:line-through;color:var(--muted)}
+[id="12-lab-3"] .c12l3-lista input[type=text]{width:100%;min-width:0;font:inherit;font-size:.82rem;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+[id="12-lab-3"] .c12l3-lista li.c12l3-mod{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="12-lab-3"] .c12l3-lista li.c12l3-crea{border-color:var(--good);background:var(--good-soft)}
+[id="12-lab-3"] .c12l3-lista li.c12l3-mov{border-color:var(--accent);background:var(--accent-soft)}
+[id="12-lab-3"] .c12l3-id{font:600 .75rem var(--f-mono);color:var(--muted)}
+</style>
+<div class="btns" role="group" aria-label="Cómo se identifica cada fila" id="c12l3-modo">
+  <button type="button" data-v="sin" aria-pressed="true">Sin key</button>
+  <button type="button" data-v="indice" aria-pressed="false">key = índice</button>
+  <button type="button" data-v="id" aria-pressed="false">key = id</button>
+</div>
+<div class="btns">
+  <button type="button" id="c12l3-prin">Agregar al principio</button>
+  <button type="button" id="c12l3-ord">Ordenar por título</button>
+  <button type="button" id="c12l3-quit">Quitar la primera</button>
+  <button type="button" id="c12l3-rei">Reiniciar</button>
+</div>
+<ul class="c12l3-lista" id="c12l3-ul" aria-label="Lista de tareas dibujada por el reconciliador mínimo"></ul>
+<p class="hint">El número gris es el id de la tarea. Las notas son estado del DOM: viven en el campo de texto, no en los datos. Los colores: ámbar, fila reescrita; verde, creada; azul, movida.</p>
+<div class="readout texto" id="c12l3-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Ordenar con y sin <code>key</code> en la lista del capítulo 12</h3></div><p>Vas a mirar en el DOM real lo que el laboratorio simula. Usa la carpeta <code>cap12-react</code> con el servidor corriendo, como en la práctica anterior (<code>python servidor.py</code> en Windows, <code>python3 servidor.py</code> en macOS y Linux), y abre <code>http://localhost:8000</code>.</p><ol class="steps"><li><span>Abre las herramientas de desarrollador en la pestaña Elementos (<i>Elements</i>) y despliega el <code>&lt;ul&gt;</code> de la lista. Chrome y Edge hacen parpadear en morado los nodos que cambian.</span></li><li><span>Pulsa «Por título» y mira el panel «Operaciones sobre el DOM real en el último render» y los <code>&lt;li&gt;</code> en Elementos. Vuelve a «Original».</span></li><li><span>Desmarca la casilla «usar key» y repite: «Por título» y «Original».</span></li><li><span>Marca «Pagar la luz» como pendiente y mira qué parpadea.</span></li></ol><p><b>Qué observar:</b> con <code>key</code>, el panel dice «movidos: 3» y «creados: 0», y en Elementos los <code>&lt;li&gt;</code> completos cambian de lugar. Sin <code>key</code>, los <code>&lt;li&gt;</code> se quedan quietos y lo que parpadea son sus textos y sus casillas: el reconciliador reescribió cada fila para que mostrara otra tarea. Al marcar una tarea solo cambian una casilla, una clase y el contador, aunque la función <code>App</code> haya vuelto a describir la lista entera.</p></div></section>
+<section><h2>Flujo unidireccional, Flux y Redux</h2><div class="prose"><p>En la lista de tareas, <code>App</code> tiene los datos y se los pasa a cada <code>Tarea</code> por sus props. Cuando el usuario marca una casilla, <code>Tarea</code> no cambia nada por su cuenta: llama a <code>onCambiar(id)</code>, una función que recibió de <code>App</code>, y <code>App</code> produce el estado nuevo. Los datos bajan por las props; los avisos suben por funciones. A eso se le llama <b>flujo de datos unidireccional</b> (<i>one-way data flow</i>), y es lo opuesto al enlace bidireccional de AngularJS del capítulo 10, donde la vista podía escribir directamente en el modelo.</p><p>La ventaja es que, para saber por qué la pantalla muestra algo, basta con seguir los datos hacia arriba hasta el dueño del estado. No hay ciclos: una vista no puede cambiar un dato que a su vez cambia otra vista que a su vez cambia la primera.</p><p>Facebook llevó esa idea a toda la aplicación con <b>Flux</b> (<i>Flux</i>), que presentó en su conferencia F8 de 2014, en la charla «Hacker Way: Rethinking Web App Development at Facebook». El ejemplo de la charla era un error famoso: el contador de mensajes sin leer del chat de Facebook volvía a aparecer después de leer los mensajes, porque varias partes de la página cambiaban los mismos datos por caminos distintos. Flux impone un solo camino:</p><ol class="steps"><li><span>Una <b>acción</b> (<i>action</i>): un objeto que describe lo que pasó, como <code>{ tipo: 'marcar', id: 1 }</code>.</span></li><li><span>El <b>despachador</b> (<i>dispatcher</i>): un único punto por donde pasan todas las acciones.</span></li><li><span>Las <b>tiendas</b> (<i>stores</i>): guardan el estado y deciden cómo cambia con cada acción.</span></li><li><span>Las <b>vistas</b>: leen las tiendas, se dibujan y, cuando el usuario hace algo, crean una acción nueva.</span></li></ol><p>Un año después, en junio de 2015, Dan Abramov y Andrew Clark publicaron <b>Redux</b> (<i>Redux</i>), que simplificó Flux con ideas de la <b>arquitectura Elm</b> (<i>The Elm Architecture</i>), del lenguaje funcional Elm. Abramov lo armó preparando una charla para la conferencia React Europe sobre recargar código sin perder el estado y «viajar en el tiempo» por las acciones. Redux tiene tres reglas: una sola tienda para toda la aplicación, el estado solo cambia despachando acciones, y los cambios los calcula un <b>reductor</b> (<i>reducer</i>), una función pura que recibe el estado actual y una acción y devuelve un estado nuevo, sin modificar el anterior:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function reductor(estado, accion) {</span>
+<span class="ln">  switch (accion.tipo) {</span>
+<span class="ln">    case 'agregar':</span>
+<span class="ln">      return { ...estado, tareas: [...estado.tareas,</span>
+<span class="ln">               { id: accion.id, titulo: accion.titulo, hecha: false }] };</span>
+<span class="ln">    case 'marcar':</span>
+<span class="ln">      return { ...estado, tareas: estado.tareas.map(t =&gt;</span>
+<span class="ln">               t.id === accion.id ? { ...t, hecha: !t.hecha } : t) };</span>
+<span class="ln">    default:</span>
+<span class="ln">      return estado;</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">tienda.despachar({ tipo: 'agregar', id: 4, titulo: 'Regar las plantas' });</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Aquí se juntan dos patrones del curso. El reductor es el <code>reduce</code> y la inmutabilidad del capítulo 8: como nunca se modifica un objeto, saber si algo cambió es comparar referencias con <code>===</code>, sin recorrer nada, y React puede saltarse ramas enteras del árbol cuyas props son las mismas referencias. Y como cada estado es un valor nuevo, guardar la secuencia permite deshacer, repetir una sesión o ver en las herramientas de Redux el estado después de cada acción.</p></div><figure class="fig fig-flujo" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 380" style="min-width:620px" role="img" aria-label="El flujo en un solo sentido. Arriba, Flux: la vista crea una acción, el despachador la reparte a las tiendas, las tiendas cambian su estado y avisan a la vista, que se vuelve a dibujar. Abajo, Redux con la lista de tareas: despachar la acción agregar Regar las plantas llega al reductor, que devuelve un estado nuevo con cuatro tareas sin tocar el anterior, y la vista se dibuja con ese estado. Las flechas solo van en un sentido.">
+<defs><marker id="c12d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c12d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">FLUX (FACEBOOK, 2014)</text>
+<rect x="20" y="38" width="150" height="60" rx="8" class="c-apl"/><text x="95" y="62" text-anchor="middle" class="t t-s t-b k-apl">① Acción</text><text x="95" y="82" text-anchor="middle" class="t t-s t-mono">{tipo: 'marcar'}</text>
+<rect x="210" y="38" width="150" height="60" rx="8" class="caja"/><text x="285" y="62" text-anchor="middle" class="t t-s t-b">② Despachador</text><text x="285" y="82" text-anchor="middle" class="t t-s">un solo punto</text>
+<rect x="400" y="38" width="150" height="60" rx="8" class="c-red"/><text x="475" y="62" text-anchor="middle" class="t t-s t-b k-red">③ Tiendas</text><text x="475" y="82" text-anchor="middle" class="t t-s">guardan el estado</text>
+<rect x="590" y="38" width="150" height="60" rx="8" class="c-tra"/><text x="665" y="62" text-anchor="middle" class="t t-s t-b k-tra">④ Vista</text><text x="665" y="82" text-anchor="middle" class="t t-s">se vuelve a dibujar</text>
+<path d="M170 68H208" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/><path d="M360 68H398" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/><path d="M550 68H588" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/>
+<path d="M665 98V126H95V100" class="s-apl" style="fill:none;stroke-width:1.6" marker-end="url(#c12d5-apl)"/>
+<text x="380" y="142" text-anchor="middle" class="t t-s t-m">el usuario hace algo: la vista crea una acción nueva (nunca cambia el estado directo)</text>
+<path d="M20 162H740" class="ln ln-d"/>
+<text x="20" y="188" class="t t-xs t-b t-m">REDUX (ABRAMOV Y CLARK, 2015) CON LA LISTA DE TAREAS</text>
+<rect x="20" y="204" width="200" height="78" rx="8" class="c-apl"/><text x="32" y="226" class="t t-s t-b k-apl">despachar(acción)</text><text x="32" y="246" class="t t-s t-mono">{ tipo: 'agregar',</text><text x="32" y="262" class="t t-s t-mono">  titulo: 'Regar las</text><text x="32" y="276" class="t t-s t-mono">  plantas' }</text>
+<rect x="260" y="204" width="200" height="78" rx="8" class="c-tra"/><text x="272" y="226" class="t t-s t-b k-tra">reductor (función pura)</text><text x="272" y="248" class="t t-s t-mono">(estado, acción)</text><text x="272" y="266" class="t t-s t-mono">  → estado nuevo</text>
+<rect x="500" y="204" width="240" height="78" rx="8" class="c-red"/><text x="512" y="226" class="t t-s t-b k-red">estado nuevo: 4 tareas</text><text x="512" y="246" class="t t-s">un objeto distinto; el anterior</text><text x="512" y="262" class="t t-s">queda intacto (=== dice si cambió)</text>
+<path d="M220 243H258" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/><path d="M460 243H498" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/>
+<rect x="500" y="306" width="240" height="56" rx="8" class="caja"/><text x="512" y="328" class="t t-s t-b">vista: App(estado)</text><text x="512" y="347" class="t t-s">dibuja la lista con 4 filas</text>
+<path d="M620 282V304" class="ln" style="stroke-width:1.6" marker-end="url(#c12d5-m)"/>
+<path d="M500 334H120V284" class="s-apl" style="fill:none;stroke-width:1.6" marker-end="url(#c12d5-apl)"/>
+<text x="140" y="326" class="t t-s t-m">el próximo clic, otra acción</text>
+</svg></div><figcaption><b>El flujo en un solo sentido, de Flux a Redux.</b> Arriba, Flux: la vista crea una acción, el despachador la reparte a las tiendas, las tiendas cambian su estado y avisan a la vista, que se vuelve a dibujar. Abajo, Redux con la lista de tareas: <code>despachar({ tipo: 'agregar', titulo: 'Regar las plantas' })</code> llega al reductor, que devuelve un estado nuevo con cuatro tareas sin tocar el anterior; la vista se dibuja con ese estado. Las flechas solo van en un sentido: no hay ningún camino de la vista directo al estado.</figcaption></figure><div class="prose"><p>Redux fue durante años casi obligatorio en las aplicaciones React grandes, y también generó mucho código repetido. Hoy React trae <code>useReducer</code>, que aplica la misma idea dentro de un componente, y el ecosistema ofrece Redux Toolkit, Zustand y bibliotecas para el estado que viene del servidor. Cuál usar y cuándo está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 4 «Estado: local, global y del servidor»</a>. La versión del capítulo 12 del código de ejemplo trae una tienda mínima al estilo Redux, <code>crearTienda(reductor, estadoInicial)</code>, para leer cómo encaja todo.</p></div></section>
+<section><h2>Fiber (2017): trabajo que se puede interrumpir</h2><div class="prose"><p>El reconciliador original de React, que después se llamó <b>reconciliador de pila</b> (<i>stack reconciler</i>), recorría el árbol con llamadas recursivas: comparar un componente, bajar a sus hijos, bajar a los hijos de esos hijos. Una vez que empezaba, no podía detenerse hasta terminar, porque el recorrido vivía en la pila de llamadas de JavaScript.</p><p>El problema es que JavaScript en el navegador corre en un solo hilo, el mismo que dibuja la página y atiende el teclado. Mientras el reconciliador trabaja, el navegador no puede hacer nada más (cómo se reparte ese hilo está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript, cap. 6 «El event loop»</a>). Una pantalla a 60 cuadros por segundo tiene unos 16,7 milisegundos por cuadro. Si un cambio en una lista grande tarda 200 milisegundos en reconciliarse, durante 200 milisegundos el campo de búsqueda no muestra las letras que escribes y las animaciones se congelan.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un cocinero recibe un pedido de un banquete de cien platos y se pone a cortar verduras sin levantar la vista hasta terminar. Mientras tanto, un cliente pide un vaso de agua y espera media hora. Un cocinero mejor corta en tandas: después de cada tanda mira si hay algo urgente, lo atiende y vuelve a su tabla, sabiendo exactamente dónde se quedó. Y no sirve ningún plato del banquete hasta tenerlos todos listos, para que nadie reciba medio menú.</p></div><div class="prose"><p>Facebook anunció en abril de 2017 una reescritura completa del reconciliador, llamada <b>Fiber</b> (<i>fiber</i>, fibra), y la publicó en React 16, el 26 de septiembre de 2017. La idea es reemplazar la recursión por una estructura de datos propia. Cada componente del árbol tiene una <b>fibra</b>: un objeto que representa una unidad de trabajo, con enlaces a su primer hijo, a su siguiente hermano y a su padre. Como el recorrido ya no depende de la pila de JavaScript, React puede:</p><ul><li><b>pausar</b> el trabajo después de cualquier fibra, devolverle el hilo al navegador para que dibuje o atienda una tecla, y <b>seguir</b> después donde quedó;</li><li>asignar <b>prioridades</b>: lo que el usuario escribe es urgente; redibujar una lista de resultados puede esperar;</li><li><b>descartar</b> un trabajo a medias si llegó un estado más nuevo que lo vuelve inútil.</li></ul><p>Para que el usuario nunca vea una pantalla a medio actualizar, Fiber separa el trabajo en las dos fases de la sección anterior. La <b>fase de render</b> (calcular el árbol nuevo y compararlo) se puede interrumpir, repetir o abandonar, y por eso los componentes deben ser funciones puras: pueden llamarse más de una vez sin que se note. La <b>fase de confirmación</b> (aplicar los cambios al DOM) es corta y no se interrumpe nunca.</p></div><figure class="fig fig-esquema" id="12-diagrama-6"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:620px" role="img" aria-label="El mismo trabajo de reconciliación de 200 milisegundos, en bloque y en tandas, sobre cuadros de 16,7 ms. Arriba, el reconciliador de pila: una sola barra de 200 ms ocupa doce cuadros seguidos y la tecla pulsada a los 40 ms espera hasta el final. Abajo, Fiber: el mismo trabajo cortado en tandas de unos 5 ms con huecos en cada cuadro, donde el navegador dibuja y atiende la tecla en el cuadro siguiente; al final, una confirmación corta aplica todos los cambios juntos.">
+<defs><marker id="c12d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">200 MS DE RECONCILIACIÓN SOBRE CUADROS DE 16,7 MS (60 POR SEGUNDO)</text>
+<path d="M110.0 52V104" class="vida"/>
+<path d="M141.3 52V104" class="vida"/>
+<path d="M172.5 52V104" class="vida"/>
+<path d="M203.8 52V104" class="vida"/>
+<path d="M235.0 52V104" class="vida"/>
+<path d="M266.3 52V104" class="vida"/>
+<path d="M297.5 52V104" class="vida"/>
+<path d="M328.8 52V104" class="vida"/>
+<path d="M360.0 52V104" class="vida"/>
+<path d="M391.3 52V104" class="vida"/>
+<path d="M422.5 52V104" class="vida"/>
+<path d="M453.8 52V104" class="vida"/>
+<path d="M485.0 52V104" class="vida"/>
+<path d="M516.3 52V104" class="vida"/>
+<path d="M547.5 52V104" class="vida"/>
+<path d="M578.8 52V104" class="vida"/>
+<path d="M610.0 52V104" class="vida"/>
+<path d="M641.3 52V104" class="vida"/>
+<path d="M672.5 52V104" class="vida"/>
+<path d="M703.8 52V104" class="vida"/>
+<path d="M110.0 182V234" class="vida"/>
+<path d="M141.3 182V234" class="vida"/>
+<path d="M172.5 182V234" class="vida"/>
+<path d="M203.8 182V234" class="vida"/>
+<path d="M235.0 182V234" class="vida"/>
+<path d="M266.3 182V234" class="vida"/>
+<path d="M297.5 182V234" class="vida"/>
+<path d="M328.8 182V234" class="vida"/>
+<path d="M360.0 182V234" class="vida"/>
+<path d="M391.3 182V234" class="vida"/>
+<path d="M422.5 182V234" class="vida"/>
+<path d="M453.8 182V234" class="vida"/>
+<path d="M485.0 182V234" class="vida"/>
+<path d="M516.3 182V234" class="vida"/>
+<path d="M547.5 182V234" class="vida"/>
+<path d="M578.8 182V234" class="vida"/>
+<path d="M610.0 182V234" class="vida"/>
+<path d="M641.3 182V234" class="vida"/>
+<path d="M672.5 182V234" class="vida"/>
+<path d="M703.8 182V234" class="vida"/>
+<text x="110.0" y="300" text-anchor="middle" class="t t-xs t-m">0 MS</text>
+<text x="297.5" y="300" text-anchor="middle" class="t t-xs t-m">100 MS</text>
+<text x="485.0" y="300" text-anchor="middle" class="t t-xs t-m">200 MS</text>
+<text x="672.5" y="300" text-anchor="middle" class="t t-xs t-m">300 MS</text>
+<path d="M110 284H710.0" class="ln"/>
+<text x="20" y="74" class="t t-s t-b">Pila</text><text x="20" y="90" class="t t-xs t-m">(REACT 15)</text>
+<rect x="110.0" y="60" width="375.0" height="28" rx="3" class="c-apl"/>
+<text x="297.5" y="79" text-anchor="middle" class="t t-s t-b k-apl">un solo bloque: el hilo no se suelta</text>
+<path d="M185.0 40V58" class="ln" style="stroke-width:1.6" marker-end="url(#c12d6-m)"/><text x="185.0" y="36" text-anchor="middle" class="t t-s">tecla (40 ms)</text>
+<rect x="485.0" y="60" width="11.2" height="28" rx="2" class="c-enl"/>
+<text x="498.1" y="79" class="t t-s k-enl t-b">la tecla aparece a los 200 ms</text>
+<path d="M185.0 104H485.0" class="ln ln-d" marker-end="url(#c12d6-m)"/><text x="335.0" y="120" text-anchor="middle" class="t t-s t-m">160 ms sin respuesta</text>
+<text x="20" y="204" class="t t-s t-b">Fiber</text><text x="20" y="220" class="t t-xs t-m">(REACT 16+)</text>
+<rect x="110.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="120.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="141.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="151.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="172.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="183.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="193.5" y="190" width="7.5" height="28" rx="2" class="c-enl"/>
+<rect x="203.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="214.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="235.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="245.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="266.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="276.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="297.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="308.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="328.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="339.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="360.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="370.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="391.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="401.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="422.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="433.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="453.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="464.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="485.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="495.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="516.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="526.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="547.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="558.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="578.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="589.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="610.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="620.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="641.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="651.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="672.5" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="683.0" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="703.8" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="714.3" y="190" width="9.4" height="28" rx="2" class="c-tra"/>
+<rect x="724.8" y="190" width="7.5" height="28" rx="2" class="c-fis"/>
+<path d="M185.0 170V188" class="ln" style="stroke-width:1.6" marker-end="url(#c12d6-m)"/><text x="185.0" y="166" text-anchor="middle" class="t t-s">tecla (40 ms)</text>
+<text x="203.5" y="240" class="t t-s k-enl t-b">la tecla aparece a los 45 ms</text>
+<text x="727.8" y="176" text-anchor="end" class="t t-s k-fis t-b">confirmación</text>
+<rect x="110.0" y="252" width="10" height="10" rx="2" class="c-tra"/><text x="126.0" y="261" class="t t-s">tanda de render (~5 ms)</text>
+<rect x="325.6" y="252" width="10" height="10" rx="2" class="c-enl"/><text x="341.6" y="261" class="t t-s">el navegador atiende al usuario</text>
+<rect x="578.8" y="252" width="10" height="10" rx="2" class="c-fis"/><text x="594.8" y="261" class="t t-s">cambios al DOM</text>
+</svg></div><figcaption><b>El mismo trabajo, en bloque y en tandas.</b> Dos líneas de tiempo con cuadros de 16,7 ms. Arriba, el reconciliador de pila: una sola barra rosa de 200 ms ocupa doce cuadros seguidos, y la tecla que el usuario pulsó a los 40 ms no aparece hasta los 200 ms. Abajo, Fiber: el mismo trabajo cortado en tandas de unos 5 ms (morado), con un hueco en cada cuadro donde el navegador dibuja; la tecla aparece en el cuadro siguiente, a los 45 ms (verde). El trabajo total termina más tarde, pero la página nunca deja de responder. Al final, una confirmación corta (ámbar) aplica todos los cambios juntos.</figcaption></figure><div class="prose"><p>Fiber no cambió cómo se escribe un componente; cambió lo que React puede hacer por dentro. Durante años sostuvo en silencio funciones nuevas, hasta que React 18 (marzo de 2022) las abrió con el <b>renderizado concurrente</b> (<i>concurrent rendering</i>): <code>startTransition</code> y <code>useTransition</code> marcan un cambio como no urgente, y <code>Suspense</code> muestra un aviso de carga mientras llega una parte de la pantalla. Cómo usarlos está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 3 «React a fondo: hooks, efectos y contexto»</a>.</p></div></section>
+<section><h2>Hooks (2019)</h2><div class="prose"><p>Hasta 2019, un componente con estado propio tenía que ser una <b>clase</b> (<i>class component</i>). El estado vivía en <code>this.state</code> y la lógica se repartía en <b>métodos del ciclo de vida</b> (<i>lifecycle methods</i>): <code>componentDidMount</code> al aparecer, <code>componentDidUpdate</code> después de cada cambio, <code>componentWillUnmount</code> al desaparecer. Pedir las tareas a la API y mantenerlas al día quedaba partido en tres métodos. Y para reutilizar esa lógica había que envolver un componente en otro (<b>componentes de orden superior</b>, <i>higher-order components</i>), capa sobre capa.</p><p>Sophie Alpert y Dan Abramov presentaron los <b>hooks</b> (<i>hooks</i>, ganchos) en la React Conf de octubre de 2018, y llegaron en React 16.8, el 6 de febrero de 2019. Un hook es una función que empieza con <code>use</code> y que deja a un componente de función «engancharse» a capacidades de React:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function App() {</span>
+<span class="ln">  const [tareas, setTareas] = useState([]);           // estado propio</span>
+<span class="ln"></span>
+<span class="ln">  useEffect(() =&gt; {                                    // sincronizar con el exterior</span>
+<span class="ln">    fetch('/api/v1/tareas')</span>
+<span class="ln">      .then(r =&gt; r.json())</span>
+<span class="ln">      .then(sobre =&gt; setTareas(sobre.data));           // la API responde { "data": [...] }</span>
+<span class="ln">  }, []);                                              // [] = solo al montarse</span>
+<span class="ln"></span>
+<span class="ln">  const marcar = id =&gt; setTareas(ts =&gt;</span>
+<span class="ln">    ts.map(t =&gt; t.id === id ? { ...t, hecha: !t.hecha } : t));</span>
+<span class="ln"></span>
+<span class="ln">  return &lt;Lista tareas={tareas} onCambiar={marcar} /&gt;;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>useState</code> devuelve el valor actual y una función para pedir uno nuevo; al llamarla, React agenda un render. <code>useEffect</code> ejecuta código después de la confirmación, para hablar con lo que está fuera de React: la red, un temporizador, el título de la pestaña. <code>useReducer</code> trae el reductor de Redux al componente. Y lo más valioso: un <b>hook propio</b> (<i>custom hook</i>), como <code>useTareas()</code>, es una función común que llama a otros hooks, así que la lógica de pedir y marcar tareas se reutiliza en cualquier componente sin envoltorios.</p><p>¿Cómo sabe React qué estado le corresponde a cada <code>useState</code>, si la función <code>App</code> se vuelve a ejecutar desde cero en cada render? Por el <b>orden de las llamadas</b>. Cada fibra guarda una lista de casilleros, uno por hook, en el orden en que se llamaron la primera vez. En el render siguiente, el primer <code>useState</code> recibe el primer casillero, el segundo, el segundo, y así. De ahí salen las dos <b>reglas de los hooks</b> (<i>rules of hooks</i>): llamarlos solo en el nivel superior del componente, nunca dentro de un <code>if</code> o de un bucle, y solo desde componentes o desde otros hooks. Si un <code>if</code> salteara una llamada, todos los hooks siguientes recibirían el casillero equivocado. Los hooks dependen además de los <b>closures</b> de JavaScript: cada render crea funciones nuevas que «recuerdan» los valores de ese render (el lenguaje a fondo está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript, cap. 3 «Funciones, alcance, closures y <code>this</code>»</a>).</p></div><div class="ml"><b>En la práctica</b><p><b>Migrar la lista de tareas de jQuery a React.</b> Un equipo mantiene la lista hecha con jQuery, como la del capítulo 7, con dos errores repetidos: el contador de pendientes a veces no coincide con las casillas, y al filtrar se pierde la nota que el usuario escribía. La migran por partes, empezando por un componente <code>Tarea</code> dentro de la página vieja. El primer error desaparece cuando el contador se calcula del estado. El segundo reaparece, porque alguien escribió <code>key={indice}</code>, y se corrige con <code>key={t.id}</code>. La lección: React elimina los errores en que la pantalla y los datos se separan, pero no la responsabilidad de decirle quién es quién en una lista.</p></div><div class="prose"><p>Después de los hooks, React siguió moviéndose hacia el servidor y hacia la automatización. React 19 (diciembre de 2024) trajo las acciones de formularios y estabilizó los <b>Server Components</b>, que se cuentan en el capítulo 14. Y el <b>compilador de React</b> (<i>React Compiler</i>), estable desde su versión 1.0 en octubre de 2025, analiza los componentes al compilar y agrega solo las memorizaciones que antes se escribían a mano con <code>useMemo</code> y <code>useCallback</code>, para saltarse renders innecesarios. Es la respuesta de React a la crítica del capítulo siguiente: en lugar de abandonar el DOM virtual, hacer que trabaje menos.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Interfaz como función del estado, DOM virtual, composición de componentes y flujo unidireccional.</b> El problema era el que dejó abierto el capítulo 5: mantener la pantalla igual a los datos sin escribir a mano cada transición, que es donde nacen los errores. React lo resolvió describiendo la pantalla completa para cada estado (<code>UI = f(estado)</code>), con componentes que se componen como funciones, y dejando que la reconciliación compare un árbol virtual con el anterior para tocar en el DOM solo lo que cambió, con la <code>key</code> como identidad en las listas. Los datos bajan por las props y los cambios suben como acciones hacia un único dueño, con reductores puros al estilo Redux. Fiber hizo ese trabajo interrumpible y los hooks permitieron reutilizar la lógica con estado sin clases. La idea salió del navegador: SwiftUI en iOS, Jetpack Compose en Android y Flutter describen hoy la interfaz como una función del estado, y Preact, Inferno y Vue usan un DOM virtual con reconciliación.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa <code>UI = f(estado)</code> y qué errores evita?</summary><p>Que la pantalla se describe completa a partir del estado, y cuando el estado cambia se vuelve a calcular la descripción. Evita los errores de sincronización, como un contador que nadie actualizó, porque lo derivado se calcula y no se mantiene a mano.</p></details><details><summary>¿Qué devuelve <code>&lt;li className="hecha"&gt;Pagar la luz&lt;/li&gt;</code> después de compilar?</summary><p>Una llamada a <code>React.createElement</code> (o a <code>_jsx</code> desde React 17) que devuelve un objeto común, por ejemplo <code>{ type: 'li', props: { className: 'hecha', children: 'Pagar la luz' } }</code>: un nodo del DOM virtual, no un nodo del DOM real.</p></details><details><summary>¿Cuáles son los dos supuestos que bajan la reconciliación de O(n³) a O(n)?</summary><p>Que dos elementos de tipo distinto producen árboles distintos (y entonces se reemplaza el subárbol sin comparar sus hijos) y que el programador marca con <code>key</code> qué hijos de una lista son estables entre renders.</p></details><details><summary>Agregas «Regar las plantas» al principio de una lista con <code>key={indice}</code>. ¿Qué pasa en el DOM?</summary><p>Lo mismo que sin clave: React compara por posición, reescribe el texto y la casilla de las filas existentes y crea un <code>&lt;li&gt;</code> al final. Además, el estado que vive en cada nodo real (una nota escrita, el foco) queda pegado a la posición y aparece en otra tarea.</p></details><details><summary>¿Por qué un reductor de Redux devuelve un objeto nuevo en lugar de modificar el estado?</summary><p>Porque así detectar un cambio es comparar referencias con <code>===</code>, React puede saltarse las ramas que reciben las mismas referencias, y cada estado queda guardado como un valor, lo que permite deshacer y depurar viajando por las acciones.</p></details><details><summary>¿Por qué un hook no puede llamarse dentro de un <code>if</code>?</summary><p>Porque React identifica cada hook por el orden en que se llama en cada render; si una llamada se saltea, los hooks siguientes reciben el casillero de estado de otro.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la distancia de edición entre árboles (<i>tree edit distance</i>) y qué hacen los algoritmos de Zhang y Shasha o de Demaine para calcularla?<small>Pista: busca «tree edit distance algorithm complexity».</small></li><li>¿Qué son los eventos sintéticos (<i>SyntheticEvent</i>) de React y dónde coloca React sus manejadores de eventos en el DOM real?<small>Pista: compáralo con la delegación de eventos del capítulo 5 y busca «React 17 event delegation root container».</small></li><li>¿Qué es <code>requestIdleCallback</code> y por qué el planificador de React (<i>scheduler</i>) terminó usando <code>MessageChannel</code> en su lugar?<small>Pista: busca «React scheduler MessageChannel requestIdleCallback».</small></li><li>¿Qué era XHP y cómo ayudaba a evitar la inyección de HTML en las páginas PHP de Facebook?</li><li>¿Cómo funciona React Native si en un teléfono no hay DOM?<small>Pista: busca «React Native renderer reconciler host components».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://legacy.reactjs.org/docs/reconciliation.html" target="_blank" rel="noopener">Reconciliation <small>la explicación oficial del algoritmo heurístico y de las claves, en inglés</small></a><a class="vid" href="https://github.com/acdlite/react-fiber-architecture" target="_blank" rel="noopener">React Fiber Architecture <small>el documento de Andrew Clark sobre las fibras, la prioridad y las dos fases, en inglés</small></a><a class="vid" href="https://react.dev/learn/rendering-lists" target="_blank" rel="noopener">Rendering Lists <small>la documentación actual sobre listas y <code>key</code>, con los errores comunes, en inglés</small></a><a class="vid" href="https://www.youtube.com/watch?v=GW0rj4sNH2w" target="_blank" rel="noopener">JS Apps at Facebook <small>la charla de JSConf US 2013 en la que Tom Occhino y Jordan Walke presentaron React, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  const TAM=[3,10,100,1000,10000];
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  let cambio='marcar',estr='mano',N=3;
+  function lista(n){
+    const b=[{id:1,t:'Comprar pan',h:false},{id:2,t:'Pagar la luz',h:true},{id:3,t:'Llamar a la abuela',h:false}];
+    for(let i=4;i<=n;i++)b.push({id:i,t:'Tarea '+i,h:i%3===0});
+    return b;
+  }
+  function despues(antes){
+    const a=antes.map(x=>Object.assign({},x));
+    if(cambio==='marcar')a[0].h=true;
+    if(cambio==='agregar')a.push({id:antes.length+1,t:'Regar las plantas',h:false});
+    if(cambio==='borrar')a.splice(1,1);
+    return a;
+  }
+  const pend=l=>l.filter(x=>!x.h).length;
+  /* Devuelve, por tarea, el estado de sus 3 nodos (li, casilla, texto) y las cuentas de la estrategia. */
+  function calcular(){
+    const antes=lista(N),desp=despues(antes);
+    const mapA=new Map(antes.map(x=>[x.id,x])),mapD=new Map(desp.map(x=>[x.id,x]));
+    const filas=[];/* {tarea, nodos:[st,st,st]} en el orden de la pantalla, con las quitadas en su lugar */
+    antes.forEach(x=>{
+      if(!mapD.has(x.id)){filas.push({x,quitada:true,nodos:['quitado','quitado','quitado']});return;}
+      const d=mapD.get(x.id);const ch=d.h!==x.h;const tx=d.t!==x.t;
+      filas.push({x:d,nodos:[ch?'mod':'igual',ch?'mod':'igual',tx?'mod':'igual']});
+    });
+    desp.forEach(d=>{if(!mapA.has(d.id))filas.push({x:d,nueva:true,nodos:['creado','creado','creado']});});
+    const contCambia=pend(antes)!==pend(desp);
+    let cont=contCambia?'mod':'igual';
+    let creados=0,mods=0,quitados=0,comp=0,vinc=0,vnodos=0;
+    if(estr==='jquery'){
+      filas.forEach(f=>{f.nodos=f.quitada?['quitado','quitado','quitado']:['recreado','recreado','recreado'];});
+      creados=desp.length*3;quitados=antes.length*3;cont='mod';mods=1;
+    }else{
+      filas.forEach(f=>f.nodos.forEach(s=>{if(s==='mod')mods++;if(s==='creado')creados++;if(s==='quitado')quitados++;}));
+      if(contCambia)mods++;
+      if(estr==='dirty'){vinc=2*(3*desp.length+1);}
+      if(estr==='vdom'){vnodos=3*desp.length+3;const comunes=desp.filter(d=>mapA.has(d.id)).length;comp=3+3*comunes;}
+    }
+    return {antes,desp,filas,cont,contCambia,creados,mods,quitados,comp,vinc,vnodos};
+  }
+  const svg=$('#c12l1-svg');
+  function el(n,a,txt){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+  const ESTILO={igual:['var(--card)','var(--line)'],mod:['var(--c-fis-s)','var(--c-fis)'],creado:['var(--good-soft)','var(--good)'],recreado:['var(--warm-soft)','var(--warm)'],quitado:['var(--paper)','var(--warm)']};
+  function caja(x,y,w,h,st,txt){
+    const [f,s]=ESTILO[st];const r=el('rect',{x,y,width:w,height:h,rx:4,fill:f,stroke:s,'stroke-width':st==='igual'?1:1.8});
+    if(st==='quitado')r.setAttribute('stroke-dasharray','4 3');
+    el('text',{x:x+8,y:y+h/2+4,'font-size':'11.5',fill:st==='quitado'?'var(--muted)':'var(--ink)','text-decoration':st==='quitado'?'line-through':'none'},txt);
+  }
+  function pintar(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    const R=calcular();
+    const MOSTRAR=6;
+    const vis=R.filas.slice(0,MOSTRAR);
+    /* fila nueva al final: mostrarla aunque haya muchas */
+    const nueva=R.filas.find(f=>f.nueva);
+    if(nueva&&!vis.includes(nueva))vis.push(nueva);
+    const resto=R.filas.filter(f=>!vis.includes(f));
+    el('text',{x:10,y:18,'font-size':'10','font-weight':'700',fill:'var(--muted)','letter-spacing':'.06em'},'NODOS DEL DOM REAL');
+    el('text',{x:10,y:44,'font-size':'11.5',fill:'var(--muted)'},'contador');
+    const np=pend(R.desp);caja(90,30,190,22,R.cont,np+(np===1?' pendiente':' pendientes'));
+    el('text',{x:90,y:76,'font-size':'10',fill:'var(--muted)','letter-spacing':'.06em'},'<li>');
+    el('text',{x:245,y:76,'font-size':'10',fill:'var(--muted)','letter-spacing':'.06em'},'CASILLA');
+    el('text',{x:330,y:76,'font-size':'10',fill:'var(--muted)','letter-spacing':'.06em'},'TEXTO');
+    let y=84;
+    vis.forEach((f,i)=>{
+      if(nueva===f&&resto.length&&i===vis.length-1){el('text',{x:90,y:y+14,'font-size':'11.5',fill:'var(--muted)'},'… '+fmt(resto.length)+' filas más (resumen abajo) …');y+=24;}
+      el('text',{x:10,y:y+15,'font-size':'11',fill:'var(--muted)'},'tarea '+f.x.id);
+      caja(90,y,145,22,f.nodos[0],'li'+(f.x.h&&!f.quitada?'.hecha':''));
+      caja(245,y,75,22,f.nodos[1],f.x.h?'☑':'☐');
+      caja(330,y,300,22,f.nodos[2],f.x.t);
+      y+=28;
+    });
+    if(resto.length&&!(nueva&&!R.filas.slice(0,MOSTRAR).includes(nueva))){el('text',{x:90,y:y+14,'font-size':'11.5',fill:'var(--muted)'},'… '+fmt(resto.length)+' filas más …');y+=24;}
+    /* resumen del resto */
+    let tocR=0;resto.forEach(f=>f.nodos.forEach(s=>{if(s!=='igual')tocR++;}));
+    const totR=resto.length*3;
+    if(totR){
+      y+=6;el('text',{x:10,y:y+12,'font-size':'11',fill:'var(--muted)'},'el resto');
+      el('rect',{x:90,y,width:540,height:16,rx:3,fill:'var(--card)',stroke:'var(--line)'});
+      const w=540*tocR/totR;if(w>0)el('rect',{x:90,y,width:Math.max(2,w),height:16,rx:3,fill:estr==='jquery'?'var(--warm-soft)':'var(--c-fis-s)',stroke:estr==='jquery'?'var(--warm)':'var(--c-fis)'});
+      el('text',{x:96,y:y+12,'font-size':'11',fill:'var(--ink)'},fmt(tocR)+' de '+fmt(totR)+' nodos tocados');
+      y+=24;
+    }
+    svg.setAttribute('viewBox','0 0 640 '+(y+6));
+    const tocados=R.creados+R.mods+R.quitados;
+    let h='<span>DOM real: <b class="big">'+fmt(tocados)+'</b> nodos tocados ('+fmt(R.creados)+' creados, '+fmt(R.mods)+' modificados, '+fmt(R.quitados)+' quitados).</span>';
+    if(estr==='mano')h+='<span>Trabajo en JavaScript: ninguno extra. Pero <b>tú</b> escribiste estas líneas para este cambio, y otras distintas para cada cambio posible.</span><span class="warn">Si olvidas una (el contador, por ejemplo), la pantalla miente.</span>';
+    if(estr==='jquery')h+='<span>Trabajo en JavaScript: armar el HTML de toda la lista. El código es simple (una plantilla), pero cada fila se destruye y se crea de nuevo: se pierden el foco y lo escrito, y el navegador recalcula la página entera.</span>';
+    if(estr==='dirty')h+='<span>Vínculos revisados: <b>'+fmt(R.vinc)+'</b> (el ciclo da al menos dos vueltas: la segunda confirma que nada más cambió).</span><span>Tocó solo lo necesario, pero revisó todos los vínculos de la página.</span>';
+    if(estr==='vdom')h+='<span>Nodos virtuales creados: <b>'+fmt(R.vnodos)+'</b> · comparaciones: <b>'+fmt(R.comp)+'</b>.</span><span class="ok">Tocó solo lo necesario y tú no escribiste la transición: solo cómo se ve la lista.</span>';
+    if(cambio==='borrar'&&estr!=='jquery')h+='<span>Fíjate en el contador: «Pagar la luz» estaba hecha, así que los pendientes no cambian y nadie lo toca.</span>';
+    $('#c12l1-out').innerHTML=h;
+    $('#c12l1-nv').textContent=fmt(N);
+  }
+  function grupo(id,set){raiz.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{set(b.dataset.v);raiz.querySelectorAll('#'+id+' button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));pintar();}));}
+  grupo('c12l1-cambios',v=>cambio=v);
+  grupo('c12l1-estrategias',v=>estr=v);
+  $('#c12l1-n').addEventListener('input',e=>{N=TAM[+e.target.value];pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* Árboles virtuales mínimos propios: {tipo, props, hijos} o {texto}. */
+  const E=(tipo,props,...hijos)=>({tipo,props:props||{},hijos});
+  const T=texto=>({texto});
+  function fila(titulo,hecha){return E('li',hecha?{class:'hecha'}:{},E('input',{checked:hecha}),T(titulo));}
+  function app(tareas,contenedor){
+    const p=tareas.filter(t=>!t[1]).length;
+    return E('main',{},E('p',{},T(p+(p===1?' pendiente':' pendientes'))),E(contenedor||'ul',{},...tareas.map(t=>fila(t[0],t[1]))));
+  }
+  const BASE=[['Comprar pan',false],['Pagar la luz',true],['Llamar a la abuela',false]];
+  const ESC=[
+    [app(BASE),app([['Comprar pan',true],BASE[1],BASE[2]])],
+    [app(BASE),app([...BASE,['Regar las plantas',false]])],
+    [app(BASE),app([['Regar las plantas',false],...BASE])],
+    [app(BASE),app(BASE,'ol')]
+  ];
+  function etiqueta(n){
+    if(n.texto!=null)return '«'+n.texto+'»';
+    if(n.tipo==='input')return 'input '+(n.props.checked?'☑':'☐');
+    return n.tipo+(n.props.class?'.'+n.props.class:'');
+  }
+  function aplanar(n,prof,salida){n._i=salida.length;salida.push({n,prof});(n.hijos||[]).forEach(h=>aplanar(h,prof+1,salida));return salida;}
+  const cuenta=n=>1+(n.hijos||[]).reduce((s,h)=>s+cuenta(h),0);
+  function marcarTodo(n,clase,lado,marcas){marcas[lado][n._i]=clase;(n.hijos||[]).forEach(h=>marcarTodo(h,clase,lado,marcas));}
+  /* La reconciliación por posición, paso a paso: cada paso es una comparación. */
+  function pasos(a,b){
+    const out=[];
+    (function diff(x,y){
+      if(x&&!y){out.push({a:x,b:null,dec:'quitar',n:cuenta(x),txt:'Sobra '+etiqueta(x)+': se quita del DOM con sus '+cuenta(x)+' nodos.',ops:['quitar '+etiqueta(x)]});return;}
+      if(!x&&y){out.push({a:null,b:y,dec:'crear',n:cuenta(y),txt:'Nuevo '+etiqueta(y)+': se crea con sus '+cuenta(y)+' nodos.',ops:['crear '+etiqueta(y)+' ('+cuenta(y)+' nodos)']});return;}
+      if((x.texto!=null)!==(y.texto!=null)||x.tipo!==y.tipo){out.push({a:x,b:y,dec:'reemplazar',n:cuenta(x)+cuenta(y),txt:'Tipo distinto ('+(x.tipo||'texto')+' → '+(y.tipo||'texto')+'): regla 1. No se comparan sus hijos; se destruyen '+cuenta(x)+' nodos y se crean '+cuenta(y)+'.',ops:['destruir '+etiqueta(x)+' ('+cuenta(x)+' nodos)','crear '+etiqueta(y)+' ('+cuenta(y)+' nodos)']});return;}
+      if(x.texto!=null){
+        if(x.texto===y.texto)out.push({a:x,b:y,dec:'igual',txt:'Mismo texto: nada que hacer.',ops:[]});
+        else out.push({a:x,b:y,dec:'mod',txt:'Texto distinto: se cambia el contenido del nodo de texto.',ops:['texto: «'+x.texto+'» → «'+y.texto+'»']});
+        return;
+      }
+      const cambios=[];new Set([...Object.keys(x.props),...Object.keys(y.props)]).forEach(k=>{if(x.props[k]!==y.props[k])cambios.push(k+': '+JSON.stringify(x.props[k]===undefined?'':x.props[k])+' → '+JSON.stringify(y.props[k]===undefined?'':y.props[k]));});
+      if(cambios.length)out.push({a:x,b:y,dec:'mod',txt:'Mismo tipo <'+x.tipo+'>: se conserva el nodo real y se cambia '+(cambios.length===1?'un atributo':cambios.length+' atributos')+'.',ops:cambios.map(c=>'<'+x.tipo+'> '+c)});
+      else out.push({a:x,b:y,dec:'igual',txt:'Mismo tipo <'+x.tipo+'> y mismos atributos: se conserva; se siguen comparando sus hijos.',ops:[]});
+      const m=Math.max(x.hijos.length,y.hijos.length);
+      for(let i=0;i<m;i++)diff(x.hijos[i],y.hijos[i]);
+    })(a,b);
+    return out;
+  }
+  let esc=0,k=0,P=[],FA=[],FB=[];
+  function preparar(){const [a,b]=ESC[esc];FA=aplanar(a,0,[]);FB=aplanar(b,0,[]);P=pasos(a,b);k=0;pintar();}
+  function pintar(){
+    const marcas={a:{},b:{}};let ops=[],nodos=0;
+    for(let i=0;i<k;i++){const s=P[i];ops=ops.concat(s.ops);nodos+=s.n!=null?s.n:s.ops.length;
+      const ca={igual:'ok',mod:'mod',reemplazar:'borra',quitar:'borra'}[s.dec],cb={igual:'ok',mod:'mod',reemplazar:'crea',crear:'crea'}[s.dec];
+      if(s.a){if(s.dec==='reemplazar'||s.dec==='quitar')marcarTodo(s.a,ca,'a',marcas);else marcas.a[s.a._i]=ca;}
+      if(s.b){if(s.dec==='reemplazar'||s.dec==='crear')marcarTodo(s.b,cb,'b',marcas);else marcas.b[s.b._i]=cb;}}
+    const actual=k>0?P[k-1]:null;
+    function lista(id,F,lado,nodo){const ol=$(id);ol.innerHTML='';F.forEach(({n,prof},i)=>{const li=document.createElement('li');li.style.paddingLeft=(6+prof*14)+'px';li.textContent=etiqueta(n);
+      if(marcas[lado][i])li.classList.add(marcas[lado][i]);if(nodo&&nodo===n)li.classList.add('foco');ol.appendChild(li);});}
+    lista('#c12l2-a',FA,'a',actual&&actual.a);lista('#c12l2-b',FB,'b',actual&&actual.b);
+    const totales=ops.length;
+    let h='';
+    if(!actual)h='<span>Pulsa «Siguiente comparación». Se compara cada nodo del árbol nuevo con el que ocupa su mismo lugar en el anterior.</span>';
+    else h='<span>Comparación '+k+' de '+P.length+': '+actual.txt.replace(/</g,'&lt;')+'</span>';
+    if(k===P.length&&P.length){
+      const esc3=esc===3,esc2=esc===2;
+      h+='<span class="'+(esc3||esc2?'warn':'ok')+'">Listo: '+P.length+' comparaciones, '+totales+(totales===1?' cambio':' cambios')+' en la lista y '+nodos+(nodos===1?' nodo tocado':' nodos tocados')+' en el DOM real.</span>';
+      if(esc===0)h+='<span>Las tareas que no cambiaron no se tocan: el árbol nuevo describe todo, pero solo llegan 3 cambios al DOM.</span>';
+      if(esc===1)h+='<span>Agregar al final es el caso fácil: las posiciones de las tareas viejas no cambian.</span>';
+      if(esc2)h+='<span>Sin key, las tres filas viejas se reescriben para mostrar otra tarea y la última se crea. El laboratorio siguiente lo arregla con key.</span>';
+      if(esc3)h+='<span>Las tareas son las mismas, pero el tipo cambió: la regla 1 recrea toda la lista sin mirar adentro.</span>';
+    }
+    $('#c12l2-out').innerHTML=h;
+    $('#c12l2-parche').innerHTML=ops.map(o=>'<li>'+o.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</li>').join('');
+    $('#c12l2-sig').disabled=k>=P.length;
+  }
+  raiz.querySelectorAll('#c12l2-esc button').forEach(b=>b.addEventListener('click',()=>{esc=+b.dataset.v;raiz.querySelectorAll('#c12l2-esc button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));preparar();}));
+  $('#c12l2-sig').addEventListener('click',()=>{if(k<P.length){k++;pintar();}});
+  $('#c12l2-todo').addEventListener('click',()=>{k=P.length;pintar();});
+  $('#c12l2-rei').addEventListener('click',()=>{k=0;pintar();});
+  preparar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-3"]');
+  const $=s=>raiz.querySelector(s);
+  const ul=$('#c12l3-ul');
+  const INICIO=[{id:1,t:'Comprar pan',h:false},{id:2,t:'Pagar la luz',h:true},{id:3,t:'Llamar a la abuela',h:false}];
+  let modo='sin',datos=[],sig=4,ordenAsc=true;
+  const duenio=new WeakMap();/* campo de nota -> id de la tarea donde se escribió */
+  let ops={crear:0,quitar:0,texto:0,attr:0,mover:0};
+  const NUEVAS=['Regar las plantas','Sacar la basura','Lavar el auto','Leer un libro'];
+  function crearFila(t){
+    const li=document.createElement('li');
+    li.innerHTML='<span class="c12l3-id"></span><span></span><input type="text" placeholder="nota" aria-label="Nota">';
+    const nota=li.querySelector('input');
+    nota.addEventListener('input',()=>{if(nota.value)duenio.set(nota,+li.dataset.id);else duenio.delete(nota);informar('Escribiste en la fila de «'+li.children[1].textContent+'».');});
+    ops.crear++;escribir(li,t,true);return li;
+  }
+  /* Escribe en la fila solo lo que cambió y cuenta cada operación. */
+  function escribir(li,t,nueva){
+    let cambio=false;
+    if(li.dataset.id!==String(t.id)){li.dataset.id=t.id;li.children[0].textContent=t.id;}
+    if(li.children[1].textContent!==t.t){li.children[1].textContent=t.t;if(!nueva){ops.texto++;cambio=true;}}
+    if(li.classList.contains('hecha')!==t.h){li.classList.toggle('hecha',t.h);if(!nueva){ops.attr++;cambio=true;}}
+    return cambio;
+  }
+  function destello(li,clase){li.classList.remove('c12l3-mod','c12l3-crea','c12l3-mov');void li.offsetWidth;li.classList.add(clase);setTimeout(()=>li.classList.remove(clase),1600);}
+  /* Reconciliador mínimo propio para una lista plana. */
+  function reconciliar(nuevos){
+    ops={crear:0,quitar:0,texto:0,attr:0,mover:0};
+    const viejos=[...ul.children];
+    if(modo!=='id'){/* por posición: sin key y key=índice hacen lo mismo */
+      nuevos.forEach((t,i)=>{
+        if(viejos[i]){if(escribir(viejos[i],t,false))destello(viejos[i],'c12l3-mod');}
+        else{const li=crearFila(t);ul.appendChild(li);destello(li,'c12l3-crea');}
+      });
+      for(let i=nuevos.length;i<viejos.length;i++){ul.removeChild(viejos[i]);ops.quitar++;}
+    }else{
+      const porId=new Map(viejos.map(li=>[li.dataset.id,li]));
+      const usados=new Set();
+      nuevos.forEach((t,i)=>{
+        let li=porId.get(String(t.id));let nueva=false;
+        if(li){usados.add(li);if(escribir(li,t,false))destello(li,'c12l3-mod');}
+        else{li=crearFila(t);nueva=true;}
+        const enSuLugar=ul.children[i]===li;
+        if(!enSuLugar){ul.insertBefore(li,ul.children[i]||null);if(!nueva){ops.mover++;destello(li,'c12l3-mov');}}
+        if(nueva)destello(li,'c12l3-crea');
+      });
+      viejos.forEach(li=>{if(!usados.has(li)){ul.removeChild(li);ops.quitar++;}});
+    }
+    datos=nuevos;informar();
+  }
+  function informar(extra){
+    const total=ops.crear+ops.quitar+ops.texto+ops.attr+ops.mover;
+    let h='<span>'+(modo==='id'?'Emparejando por id':'Emparejando por posición')+': <b class="big">'+total+'</b> operaciones en el último cambio · creadas: '+ops.crear+' · quitadas: '+ops.quitar+' · textos: '+ops.texto+' · clases: '+ops.attr+' · movidas: '+ops.mover+'.</span>';
+    const notas=[...ul.querySelectorAll('input[type=text]')].filter(n=>n.value);
+    if(!notas.length)h+='<span>Escribe una nota en alguna fila y luego cambia la lista.</span>';
+    notas.forEach(n=>{const li=n.closest('li');const ahora=+li.dataset.id;const antes=duenio.get(n);const tAntes=datos.find(t=>t.id===antes);
+      const nombre=li.children[1].textContent;
+      if(antes===ahora)h+='<span class="ok">La nota «'+n.value.replace(/</g,'&lt;')+'» sigue en «'+nombre+'».</span>';
+      else h+='<span class="warn">La nota «'+n.value.replace(/</g,'&lt;')+'» se escribió en «'+(tAntes?tAntes.t:'una tarea que ya no está')+'» y ahora aparece en «'+nombre+'».</span>';});
+    if(modo==='indice')h+='<span>key = índice se comporta igual que sin key: la clave cambia cuando la tarea cambia de lugar.</span>';
+    if(extra)h+='<span>'+extra+'</span>';
+    $('#c12l3-out').innerHTML=h;
+  }
+  function reiniciar(){
+    ul.innerHTML='';sig=4;ordenAsc=true;datos=[];
+    reconciliar(INICIO.map(t=>Object.assign({},t)));
+    const n=ul.children[0].querySelector('input');n.value='integral';duenio.set(n,1);
+    ops={crear:0,quitar:0,texto:0,attr:0,mover:0};informar('Ya hay una nota en «Comprar pan»: «integral». Puedes escribir otras.');
+  }
+  raiz.querySelectorAll('#c12l3-modo button').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.v;raiz.querySelectorAll('#c12l3-modo button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));informar('Modo cambiado. Ahora haz un cambio en la lista.');}));
+  $('#c12l3-prin').addEventListener('click',()=>{const t=NUEVAS[(sig-4)%NUEVAS.length];reconciliar([{id:sig++,t,h:false},...datos]);});
+  $('#c12l3-ord').addEventListener('click',()=>{const c=[...datos].sort((a,b)=>a.t.localeCompare(b.t,'es')*(ordenAsc?1:-1));ordenAsc=!ordenAsc;reconciliar(c);});
+  $('#c12l3-quit').addEventListener('click',()=>{if(datos.length)reconciliar(datos.slice(1));});
+  $('#c12l3-rei').addEventListener('click',reiniciar);
+  reiniciar();
+})();
+</script>
+</body>
+</html>

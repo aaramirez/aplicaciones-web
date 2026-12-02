@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Después de React · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="despues-de-react">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 16</span><h1>Después de React: señales y Web Components</h1><p class="lede">React enseñó a describir la pantalla como una función del estado, pero cobra un precio: en cada cambio vuelve a ejecutar componentes y a comparar árboles. Una década después, casi todos los frameworks volvieron a una idea de 2010, la de Knockout: datos que saben quién los está mirando y avisan solo a esos. Al mismo tiempo, el navegador aprendió a hacer componentes propios. Este capítulo reconstruye la lista de tareas con señales y como un Web Component, y termina con criterios para elegir hoy.</p></header>
+<section><h2>Las señales: la idea de Knockout vuelve (Solid, Preact, Angular, Vue)</h2><div class="prose"><p>En el capítulo 12, marcar «Comprar pan» como hecha hacía que React volviera a llamar a <code>App</code>, que describía la lista entera: el encabezado, el contador y las tres filas. La reconciliación descubría que solo cambiaron una casilla, una clase y un texto, y tocaba solo eso en el DOM. El DOM real recibía el mínimo de cambios, pero el trabajo para descubrir ese mínimo creció con el tamaño de la lista: con mil tareas, mil componentes <code>Tarea</code> vuelven a ejecutarse y unos tres mil pares de nodos se comparan, salvo que el programador marque a mano qué ramas saltar con <code>memo</code>, <code>useMemo</code> o <code>useCallback</code>.</p><p>La pregunta que se hicieron varios autores de frameworks fue: si al marcar una tarea sabemos exactamente qué dato cambió, ¿por qué no sabemos también exactamente qué partes de la pantalla dependen de ese dato? Así no habría nada que comparar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el tablón de anuncios de un edificio. Una forma de enterarse de los cambios es que cada vecino baje todas las mañanas, lea el tablón entero y compare con lo que recordaba. Otra es que cada aviso tenga una lista de suscriptores: quien leyó el aviso del corte de agua queda anotado, y cuando el aviso cambia, el portero toca solo esas puertas. Nadie revisa nada; los avisos saben a quién avisar. Una señal es un aviso con su lista de suscriptores.</p></div><div class="prose"><p>Esa idea ya estaba en el curso. Knockout, la biblioteca que Steve Sanderson publicó en julio de 2010, tenía <b>observables</b> (<i>observables</i>) y <b>observables calculados</b> (<i>computed observables</i>) con seguimiento automático de dependencias, como contó el <a href="10-mvc-en-el-cliente.html">capítulo 10</a>. En la época de React esa idea quedó en segundo plano, y volvió alrededor de 2020 con otro nombre: <b>señales</b> (<i>signals</i>).</p><p>Una señal es un contenedor de un valor que lleva la cuenta de quién lo lee. Los sistemas de señales tienen tres piezas:</p><ul><li>La <b>señal</b> (<i>signal</i>) guarda un valor. Se lee y se escribe con funciones (o con una propiedad <code>.value</code>), no como una variable común, porque leerla tiene un efecto escondido: anotar quién la leyó.</li><li>El <b>valor derivado</b> (<i>computed</i> o <i>memo</i>) se calcula a partir de otras señales y guarda el resultado. Solo se recalcula cuando cambia alguna señal que leyó.</li><li>El <b>efecto</b> (<i>effect</i>) es una función que se ejecuta y se vuelve a ejecutar cada vez que cambia alguna señal que leyó. Los efectos son los que tocan el mundo exterior, por ejemplo el DOM.</li></ul><p>El mecanismo cabe en unas veinte líneas. Esta es una versión mínima, parecida a la del código de ejemplo del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">let efectoActual = null;                  // el efecto que se está ejecutando ahora</span>
+<span class="ln"></span>
+<span class="ln">function signal(valor) {</span>
+<span class="ln">  const suscriptores = new Set();</span>
+<span class="ln">  const leer = () =&gt; {</span>
+<span class="ln">    if (efectoActual) suscriptores.add(efectoActual);   // anota quién me lee</span>
+<span class="ln">    return valor;</span>
+<span class="ln">  };</span>
+<span class="ln">  const escribir = nuevo =&gt; {</span>
+<span class="ln">    if (nuevo === valor) return;</span>
+<span class="ln">    valor = nuevo;</span>
+<span class="ln">    [...suscriptores].forEach(efecto =&gt; efecto());      // avisa solo a esos</span>
+<span class="ln">  };</span>
+<span class="ln">  return [leer, escribir];</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">function effect(fn) {</span>
+<span class="ln">  const ejecutar = () =&gt; { efectoActual = ejecutar; fn(); efectoActual = null; };</span>
+<span class="ln">  ejecutar();                                            // la primera vez anota sus dependencias</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con esas dos funciones, la lista de tareas se arma así. Cada tarea tiene su propia señal <code>hecha</code>, y cada texto de la pantalla es un efecto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const tareas = [</span>
+<span class="ln">  { id: 1, titulo: 'Comprar pan',        hecha: signal(false) },</span>
+<span class="ln">  { id: 2, titulo: 'Pagar la luz',       hecha: signal(true)  },</span>
+<span class="ln">  { id: 3, titulo: 'Llamar a la abuela', hecha: signal(false) },</span>
+<span class="ln">];</span>
+<span class="ln"></span>
+<span class="ln">for (const t of tareas) {</span>
+<span class="ln">  const [hecha] = t.hecha;</span>
+<span class="ln">  const li = document.createElement('li');</span>
+<span class="ln">  li.textContent = t.titulo;</span>
+<span class="ln">  effect(() =&gt; li.classList.toggle('hecha', hecha()));  // depende solo de SU tarea</span>
+<span class="ln">  lista.appendChild(li);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">effect(() =&gt; {                                          // depende de las tres</span>
+<span class="ln">  contador.textContent = tareas.filter(t =&gt; !t.hecha[0]()).length + ' pendientes';</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">tareas[0].hecha[1](true);   // marcar «Comprar pan»: corren 2 efectos, no la lista entera</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Marcar «Comprar pan» ejecuta dos efectos: el de la clase de esa fila y el del contador. Las otras dos filas no se enteran. No hay árbol virtual, no hay comparación y no hay componentes que se vuelvan a ejecutar: el código que construye la lista corre <b>una sola vez</b>, y después solo corren los efectos afectados. A esto se le llama <b>reactividad fina</b> (<i>fine-grained reactivity</i>): la unidad que se actualiza es un nodo o un atributo, no un componente.</p></div><figure class="fig fig-esquema" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 340" style="min-width:620px" role="img" aria-label="El grafo de dependencias de la lista con señales. A la izquierda, las señales hecha de cada tarea y la lista de títulos; en el centro, el valor derivado pendientes, que lee las tres señales hecha; a la derecha, los efectos, cada uno atado a un nodo del DOM. Al marcar Comprar pan se enciende solo el camino de su señal a su li y, pasando por pendientes, al contador; el resto queda gris y no se ejecuta.">
+<defs><marker id="c13d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c13d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">SEÑALES</text><text x="300" y="22" class="t t-xs t-b t-m">DERIVADOS</text><text x="520" y="22" class="t t-xs t-b t-m">EFECTOS → NODOS DEL DOM</text>
+<rect x="20" y="40" width="200" height="44" rx="8" class="c-fis"/><text x="32" y="59" class="t t-s t-b">hecha · Comprar pan</text><text x="32" y="75" class="t t-s t-mono k-fis t-b">false → true</text>
+<rect x="20" y="100" width="200" height="44" rx="8" class="c-red apagado"/><text x="32" y="119" class="t t-s t-b">hecha · Pagar la luz</text><text x="32" y="135" class="t t-s t-mono">true</text>
+<rect x="20" y="160" width="200" height="44" rx="8" class="c-red apagado"/><text x="32" y="179" class="t t-s t-b">hecha · Llamar a la abuela</text><text x="32" y="195" class="t t-s t-mono">false</text>
+<rect x="20" y="236" width="200" height="44" rx="8" class="c-red apagado"/><text x="32" y="255" class="t t-s t-b">tareas (la lista)</text><text x="32" y="271" class="t t-s t-mono">[1, 2, 3]</text>
+<rect x="290" y="130" width="160" height="56" rx="8" class="c-fis"/><text x="302" y="152" class="t t-s t-b t-mono">pendientes</text><text x="302" y="172" class="t t-s">se recalcula: 2 → 1</text>
+<rect x="520" y="40" width="220" height="44" rx="8" class="c-fis"/><text x="532" y="59" class="t t-s t-b">clase del li 1</text><text x="532" y="75" class="t t-s">corre: agrega «hecha»</text>
+<rect x="520" y="100" width="220" height="44" rx="8" class="caja apagado"/><text x="532" y="126" class="t t-s">clase del li 2</text>
+<rect x="520" y="160" width="220" height="44" rx="8" class="caja apagado"/><text x="532" y="186" class="t t-s">clase del li 3</text>
+<rect x="520" y="220" width="220" height="44" rx="8" class="c-fis"/><text x="532" y="239" class="t t-s t-b">texto del contador</text><text x="532" y="255" class="t t-s">corre: «1 pendiente»</text>
+<rect x="520" y="280" width="220" height="44" rx="8" class="caja apagado"/><text x="532" y="306" class="t t-s">filas de la lista (crear o quitar)</text>
+<path d="M220 62H516" class="s-fis" style="fill:none;stroke-width:2" marker-end="url(#c13d1-a)"/>
+<path d="M220 66L288 146" class="s-fis" style="fill:none;stroke-width:2" marker-end="url(#c13d1-a)"/>
+<path d="M450 160L518 236" class="s-fis" style="fill:none;stroke-width:2" marker-end="url(#c13d1-a)"/>
+<g class="apagado"><path d="M220 122H516" class="ln" marker-end="url(#c13d1-m)"/><path d="M220 182H516" class="ln" marker-end="url(#c13d1-m)"/><path d="M220 126L288 154" class="ln" marker-end="url(#c13d1-m)"/><path d="M220 178L288 166" class="ln" marker-end="url(#c13d1-m)"/><path d="M220 260L516 300" class="ln" marker-end="url(#c13d1-m)"/></g>
+<text x="290" y="226" class="t t-s t-m">Marcar «Comprar pan»:</text>
+<text x="290" y="242" class="t t-s t-b k-fis">2 efectos corren</text>
+<text x="290" y="258" class="t t-s t-m">y nada más se ejecuta</text>
+</svg></div><figcaption><b>El grafo de dependencias de la lista con señales.</b> A la izquierda, cuatro señales: la <code>hecha</code> de cada tarea y la lista de títulos. En el centro, un valor derivado, <code>pendientes</code>, que lee las tres señales <code>hecha</code>. A la derecha, los efectos, cada uno atado a un nodo del DOM: la clase de cada <code>&lt;li&gt;</code> y el texto del contador. Al marcar «Comprar pan», el camino que se enciende (ámbar) va de su señal a su <code>&lt;li&gt;</code> y, pasando por <code>pendientes</code>, al contador. El resto del grafo queda gris: no se ejecuta.</figcaption></figure><div class="prose"><p>Los sistemas reales agregan tres detalles que la versión mínima no tiene. Primero, <b>agrupar</b> (<i>batching</i>): si un clic cambia tres señales, los efectos esperan al final y corren una vez. Segundo, <b>sin estados intermedios</b> (<i>glitch-free</i>): un efecto nunca ve un valor derivado viejo mezclado con una señal nueva, porque los derivados se recalculan en orden antes de avisar a los efectos. Tercero, <b>limpiar dependencias</b>: cada vez que un efecto corre, se borran sus suscripciones y se vuelven a anotar, porque un <code>if</code> puede hacer que lea otras señales que la vez anterior.</p></div><figure class="fig fig-comparacion" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 780 330" style="min-width:640px" role="img" aria-label="Marcar una tarea en una lista de 1.000: el trabajo de cada modelo. DOM virtual sin optimizar: 1.001 componentes ejecutados, 4.004 nodos virtuales, 3.004 comparaciones y 3 escrituras en el DOM. DOM virtual con memo en cada fila: 2 componentes, 1.007 nodos virtuales y 1.007 comparaciones, sobre todo de props, y 3 escrituras. Señales: ningún componente, ningún nodo virtual, ninguna comparación, 2 efectos y las mismas 3 escrituras.">
+<text x="20" y="22" class="t t-xs t-b t-m">MARCAR UNA TAREA EN UNA LISTA DE 1.000: CUÁNTO TRABAJO HACE CADA MODELO</text>
+<rect x="200" y="36" width="180" height="44" rx="8" class="c-apl"/>
+<text x="290.0" y="55" text-anchor="middle" class="t t-s t-b k-apl">DOM virtual</text>
+<text x="290.0" y="72" text-anchor="middle" class="t t-s">sin optimizar</text>
+<rect x="390" y="36" width="180" height="44" rx="8" class="c-tra"/>
+<text x="480.0" y="55" text-anchor="middle" class="t t-s t-b k-tra">DOM virtual</text>
+<text x="480.0" y="72" text-anchor="middle" class="t t-s">con memo en cada fila</text>
+<rect x="580" y="36" width="180" height="44" rx="8" class="c-enl"/>
+<text x="670.0" y="63" text-anchor="middle" class="t t-s t-b k-enl">Señales</text>
+<text x="20" y="117" class="t t-s t-b">Componentes ejecutados</text>
+<path d="M20 130H760" class="ln" style="stroke-width:.6;opacity:.5"/>
+<rect x="200" y="105" width="28.8" height="16" rx="3" class="c-apl"/>
+<text x="234.8" y="117" class="t t-s t-b k-apl">1.001</text>
+<rect x="390" y="105" width="3.0" height="16" rx="3" class="c-tra"/>
+<text x="399.0" y="117" class="t t-s t-b k-tra">2</text>
+<text x="580" y="117" class="t t-s t-m">0</text>
+<text x="20" y="159" class="t t-s t-b">Nodos virtuales creados</text>
+<path d="M20 172H760" class="ln" style="stroke-width:.6;opacity:.5"/>
+<rect x="200" y="147" width="115.0" height="16" rx="3" class="c-apl"/>
+<text x="321.0" y="159" class="t t-s t-b k-apl">4.004</text>
+<rect x="390" y="147" width="28.9" height="16" rx="3" class="c-tra"/>
+<text x="424.9" y="159" class="t t-s t-b k-tra">1.007</text>
+<text x="580" y="159" class="t t-s t-m">0</text>
+<text x="20" y="201" class="t t-s t-b">Comparaciones</text>
+<path d="M20 214H760" class="ln" style="stroke-width:.6;opacity:.5"/>
+<rect x="200" y="189" width="86.3" height="16" rx="3" class="c-apl"/>
+<text x="292.3" y="201" class="t t-s t-b k-apl">3.004</text>
+<rect x="390" y="189" width="28.9" height="16" rx="3" class="c-tra"/>
+<text x="424.9" y="201" class="t t-s t-b k-tra">1.007</text>
+<text x="580" y="201" class="t t-s t-m">0</text>
+<text x="20" y="243" class="t t-s t-b">Efectos que corren</text>
+<path d="M20 256H760" class="ln" style="stroke-width:.6;opacity:.5"/>
+<text x="200" y="243" class="t t-s t-m">—</text>
+<text x="390" y="243" class="t t-s t-m">—</text>
+<rect x="580" y="231" width="3.0" height="16" rx="3" class="c-enl"/>
+<text x="589.0" y="243" class="t t-s t-b k-enl">2</text>
+<text x="20" y="285" class="t t-s t-b">Escrituras en el DOM</text>
+<path d="M20 298H760" class="ln" style="stroke-width:.6;opacity:.5"/>
+<rect x="200" y="273" width="3.0" height="16" rx="3" class="c-apl"/>
+<text x="209.0" y="285" class="t t-s t-b k-apl">3</text>
+<rect x="390" y="273" width="3.0" height="16" rx="3" class="c-tra"/>
+<text x="399.0" y="285" class="t t-s t-b k-tra">3</text>
+<rect x="580" y="273" width="3.0" height="16" rx="3" class="c-enl"/>
+<text x="589.0" y="285" class="t t-s t-b k-enl">3</text>
+<text x="20" y="318" class="t t-s t-m">Las escrituras en el DOM son las mismas en los tres: casilla, clase y contador. Cambia el trabajo para encontrarlas.</text>
+</svg></div><figcaption><b>Marcar una tarea en una lista de 1.000: el trabajo de cada modelo.</b> Tres columnas con las mismas cinco filas: componentes que se ejecutan, nodos virtuales creados, comparaciones, efectos y escrituras en el DOM. DOM virtual sin optimizar: 1.001 componentes, 4.004 nodos virtuales (uno por elemento y uno por cada componente), 3.004 comparaciones y 3 escrituras. DOM virtual con <code>memo</code> en cada fila: 2 componentes, pero <code>App</code> sigue creando un elemento por fila y comparando sus props, así que quedan 1.007 nodos y 1.007 comparaciones. Señales: ningún componente, ningún nodo virtual, ninguna comparación, 2 efectos y las mismas 3 escrituras. Las cuentas salen del modelo del laboratorio de esta sección. Las escrituras en el DOM son iguales en las tres: lo que cambia es el trabajo para encontrarlas.</figcaption></figure><div class="prose"><p>¿Quién usa señales hoy? Casi todos, con distintos nombres:</p><ul><li><b>SolidJS</b>, de Ryan Carniato, llegó a su versión 1.0 en junio de 2021. Usa JSX, como React, pero sus componentes se ejecutan una sola vez: <code>createSignal</code>, <code>createMemo</code> y <code>createEffect</code> hacen el resto. Es el modelo más puro de esta sección.</li><li><b>Preact Signals</b>, de los autores de Preact, una alternativa pequeña a React, se presentó en septiembre de 2022: <code>signal(0)</code> y <code>.value</code>. Funciona también con React.</li><li><b>Angular</b> agregó <code>signal()</code>, <code>computed()</code> y <code>effect()</code> desde su versión 16 (2023), y con ellas puede dejar atrás la detección de cambios por zonas. El <a href="10-mvc-en-el-cliente.html">capítulo 10</a> lo cuenta con detalle.</li><li><b>Vue</b> 3 (2020) basa su reactividad en <code>ref()</code> y <code>computed()</code>, que son señales con otro nombre, construidas con los <code>Proxy</code> de JavaScript. Vue usa además un DOM virtual por encima, pero sabe qué componentes dependen de qué datos y solo vuelve a ejecutar esos.</li><li><b>Svelte</b> 5 (octubre de 2024) reemplazó su reactividad anterior por las <b>runas</b> (<i>runes</i>): <code>$state</code>, <code>$derived</code> y <code>$effect</code>, que son señales escritas con una sintaxis que el compilador entiende.</li></ul><p>El movimiento llegó al lenguaje. En abril de 2024, un grupo de autores de frameworks presentó ante <b>TC39</b> (<i>Technical Committee 39</i>, el comité que define JavaScript) una propuesta para agregar señales al estándar, para que todas las bibliotecas compartan el mismo mecanismo. La propuesta está en la etapa 1, la de exploración, y puede cambiar mucho o no llegar nunca.</p><p>Las señales también tienen costos. Cada dependencia ocupa memoria. Depurar «¿por qué se ejecutó este efecto?» exige seguir un grafo que no se ve en el código. Y hay trampas propias: en Solid, desestructurar las props (<code>const { titulo } = props</code>) lee el valor una sola vez y rompe la reactividad. React decidió no adoptar señales; su respuesta al mismo problema es el compilador de React del capítulo 12, que agrega las memorizaciones automáticamente y conserva el modelo de «volver a describir todo».</p></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La misma actualización con DOM virtual y con señales: cuánto trabajo hace cada uno</h3></div><p class="hint">Dos versiones de la lista corren lado a lado: una con un DOM virtual mínimo y otra con señales mínimas, las dos propias del laboratorio. Elige un cambio (marcar una tarea, cambiar un título, agregar «Regar las plantas») y mira los contadores de cada lado: funciones de componente ejecutadas, nodos virtuales, comparaciones, efectos y escrituras en el DOM. Sube la lista a 1.000 tareas y activa «<code>memo</code> en cada fila» del lado del DOM virtual: ¿cuánto se acerca a las señales? ¿Cambia el número de escrituras en el DOM?</p><style>
+[id="13-lab-1"] .c13l1-lados{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+[id="13-lab-1"] .c13l1-lado{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;min-width:0}
+[id="13-lab-1"] .c13l1-lado h4{margin:0;font:700 .78rem var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+[id="13-lab-1"] .c13l1-vd h4{color:var(--c-tra)} [id="13-lab-1"] .c13l1-se h4{color:var(--c-enl)}
+[id="13-lab-1"] .c13l1-app{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--paper);font:500 .85rem var(--f-display)}
+[id="13-lab-1"] .c13l1-app p{margin:0 0 4px;font-weight:700}
+[id="13-lab-1"] .c13l1-app ul{list-style:none;margin:0;padding:0}
+[id="13-lab-1"] .c13l1-app li{padding:1px 0}
+[id="13-lab-1"] .c13l1-app li.hecha{text-decoration:line-through;color:var(--muted)}
+[id="13-lab-1"] .c13l1-cuentas{display:grid;gap:4px;font:500 .8rem var(--f-display)}
+[id="13-lab-1"] .c13l1-cuentas div{display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:6px;align-items:center}
+[id="13-lab-1"] .c13l1-cuentas b{font:600 .8rem var(--f-mono);text-align:right;min-width:3.5em}
+[id="13-lab-1"] .c13l1-barra{height:10px;border-radius:3px;background:var(--line);overflow:hidden}
+[id="13-lab-1"] .c13l1-barra i{display:block;height:100%;border-radius:3px}
+[id="13-lab-1"] .c13l1-vd .c13l1-barra i{background:var(--c-tra)} [id="13-lab-1"] .c13l1-se .c13l1-barra i{background:var(--c-enl)}
+[id="13-lab-1"] label.c13l1-memo{font:600 .85rem var(--f-display);display:flex;gap:6px;align-items:center}
+</style>
+<div class="btns" role="group" aria-label="Cambio">
+  <button type="button" id="c13l1-marcar">Marcar o desmarcar la tarea 1</button>
+  <button type="button" id="c13l1-titulo">Cambiar el título de la tarea 1</button>
+  <button type="button" id="c13l1-agregar">Agregar «Regar las plantas»</button>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c13l1-n">Tareas en la lista</label><input type="range" id="c13l1-n" min="0" max="3" step="1" value="0"><output id="c13l1-nv">3</output></div>
+</div>
+<div class="c13l1-lados">
+  <div class="c13l1-lado c13l1-vd">
+    <h4>DOM virtual (mínimo propio)</h4>
+    <label class="c13l1-memo"><input type="checkbox" id="c13l1-memo"> memo en cada fila</label>
+    <div class="c13l1-app" id="c13l1-appv"></div>
+    <div class="c13l1-cuentas" id="c13l1-cv"></div>
+  </div>
+  <div class="c13l1-lado c13l1-se">
+    <h4>Señales (mínimas propias)</h4>
+    <span class="hint">sin opciones: ya actualiza solo lo que depende del cambio</span>
+    <div class="c13l1-app" id="c13l1-apps"></div>
+    <div class="c13l1-cuentas" id="c13l1-cs"></div>
+  </div>
+</div>
+<div class="readout texto" id="c13l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Contar efectos en la lista del capítulo 13</h3></div><p>Vas a correr la versión del capítulo 13 del código de ejemplo, que usa <code>senales.js</code>, un sistema de señales mínimo propio. Necesitas Python 3.11 o más reciente y el proyecto <code>tareas-ejemplo</code> descargado de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap13-senales</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap13-senales</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code>. Marca «Comprar pan» como hecha y mira el contador de efectos de la página.</span></li><li><span>Agrega «Regar las plantas» y vuelve a mirar el contador.</span></li><li><span>Abre <code>senales.js</code> en un editor y busca dónde una señal anota a quien la lee y dónde avisa a sus suscriptores. Compáralo con la versión mínima de esta sección.</span></li><li><span>Abre las herramientas de desarrollador (F12) en la pestaña Consola y escribe <code>tareas.value[0].titulo.value = 'Comprar pan integral'</code>. Mira qué cambia en la pantalla.</span></li><li><span>Abre <code>http://localhost:8000/componente.html</code>, donde la lista es un Web Component, <code>&lt;lista-tareas&gt;</code>. En la pestaña Elementos, despliega el <code>#shadow-root</code> que hay dentro de la etiqueta.</span></li></ol><p><b>Qué observar:</b> al marcar una tarea corren dos o tres efectos (la fila y el contador), no la lista entera. Al cambiar el título desde la Consola solo se reescribe el texto de esa fila: el efecto de los pendientes no lee títulos y ni se entera (el contador de efectos de la página solo cuenta los clics y los envíos del formulario). Al agregar una tarea corren más, porque cambia la lista: se crea una fila con sus propios efectos y el contador se recalcula. En ningún momento hay un árbol que se compare con otro: el trabajo depende de cuántas cosas leen el dato que cambió, no del tamaño de la lista. En <code>componente.html</code> la lista entera vive dentro del <code>#shadow-root</code>; la sección siguiente explica qué es.</p></div></section>
+<section><h2>Web Components: Custom Elements y Shadow DOM</h2><div class="prose"><p>Las señales cambian cómo se actualiza la pantalla. El otro movimiento de esta época cambia de quién es el componente. Un componente de React solo funciona dentro de React; uno de Vue, dentro de Vue. Una empresa con una aplicación en Angular, otra en React y un sitio de contenido en HTML puro tiene que escribir tres veces su botón, su selector de fechas y su fila de tarea. ¿Y si el componente fuera del navegador?</p></div><div class="analogia"><b>Imagínalo así</b><p>Los enchufes de una casa siguen una norma. A nadie se le ocurre comprar una lámpara «para la cocina de tal marca»: cualquier lámpara funciona en cualquier pared, porque las dos partes respetan la misma norma. Un Web Component es una lámpara con enchufe estándar: para cualquier framework es una etiqueta HTML más, como <code>&lt;input&gt;</code> o <code>&lt;video&gt;</code>.</p></div><div class="prose"><p><b>Web Components</b> (<i>Web Components</i>, componentes web) es el nombre de un conjunto de estándares del navegador para crear etiquetas propias. Alex Russell, de Google, presentó la idea en la conferencia Fronteers en 2011; Google publicó en 2013 Polymer, una biblioteca construida sobre las primeras versiones, y después de varias revisiones las versiones actuales quedaron disponibles en todos los navegadores principales hacia 2020. Son tres piezas:</p><ol class="steps"><li><span><b>Custom Elements</b> (<i>custom elements</i>, elementos personalizados): una clase de JavaScript que extiende <code>HTMLElement</code> y se registra con un nombre de etiqueta.</span></li><li><span><b>Shadow DOM</b> (<i>shadow DOM</i>, DOM en la sombra): un subárbol escondido dentro del elemento, con sus propios estilos, que no se mezclan con los de la página.</span></li><li><span>La etiqueta <b><code>&lt;template&gt;</code></b> (<i>template</i>, plantilla): un fragmento de HTML que el navegador lee pero no muestra, listo para copiarse.</span></li></ol><p>La lista de tareas como etiqueta propia, <code>&lt;tarea-item&gt;</code>, se ve así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">class TareaItem extends HTMLElement {</span>
+<span class="ln">  static observedAttributes = ['titulo', 'hecha'];      // atributos que quiero vigilar</span>
+<span class="ln"></span>
+<span class="ln">  constructor() {</span>
+<span class="ln">    super();</span>
+<span class="ln">    this.attachShadow({ mode: 'open' });                // mi DOM privado</span>
+<span class="ln">    this.shadowRoot.innerHTML = `</span>
+<span class="ln">      &lt;style&gt;</span>
+<span class="ln">        li { list-style: none; padding: 4px 0 }</span>
+<span class="ln">        .hecha span { text-decoration: line-through; opacity: .6 }</span>
+<span class="ln">      &lt;/style&gt;</span>
+<span class="ln">      &lt;li&gt;&lt;input type="checkbox"&gt; &lt;span&gt;&lt;/span&gt; &lt;slot&gt;&lt;/slot&gt;&lt;/li&gt;`;</span>
+<span class="ln">    this.shadowRoot.querySelector('input').addEventListener('change', e =&gt; {</span>
+<span class="ln">      this.dispatchEvent(new CustomEvent('cambio', {     // aviso hacia afuera</span>
+<span class="ln">        detail: { hecha: e.target.checked }, bubbles: true, composed: true }));</span>
+<span class="ln">    });</span>
+<span class="ln">  }</span>
+<span class="ln">  connectedCallback() { this.pintar(); }                // entró en la página</span>
+<span class="ln">  attributeChangedCallback() { this.pintar(); }         // cambió titulo o hecha</span>
+<span class="ln">  pintar() {</span>
+<span class="ln">    const hecha = this.hasAttribute('hecha');</span>
+<span class="ln">    this.shadowRoot.querySelector('span').textContent = this.getAttribute('titulo');</span>
+<span class="ln">    this.shadowRoot.querySelector('input').checked = hecha;</span>
+<span class="ln">    this.shadowRoot.querySelector('li').classList.toggle('hecha', hecha);</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln">customElements.define('tarea-item', TareaItem);</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 27 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y se usa como cualquier etiqueta: <code>&lt;tarea-item titulo="Pagar la luz" hecha&gt;&lt;/tarea-item&gt;</code>.</p><p>Lo que hay que mirar en ese código:</p><ul><li><b>El nombre lleva un guion</b>, <code>tarea-item</code>. Es obligatorio: así una etiqueta propia nunca choca con una que HTML agregue en el futuro.</li><li><b>El ciclo de vida</b> (<i>lifecycle callbacks</i>) son métodos que el navegador llama solo: el <code>constructor</code> al crear el elemento, <code>connectedCallback</code> cuando entra en el documento, <code>disconnectedCallback</code> cuando sale, y <code>attributeChangedCallback</code> cuando cambia uno de los atributos listados en <code>observedAttributes</code>.</li><li><b>La comunicación</b> sigue el flujo unidireccional del capítulo 12, con piezas del navegador: los datos entran por atributos (texto) o propiedades (cualquier valor de JavaScript), y los avisos salen como <b>eventos personalizados</b> (<i>CustomEvent</i>). <code>composed: true</code> deja que el evento cruce el borde del Shadow DOM.</li><li><b>El Shadow DOM</b> encierra el marcado y los estilos. La regla <code>li { list-style: none }</code> de adentro no afecta a los <code>&lt;li&gt;</code> de la página, y una regla de la página como <code>span { color: red }</code> no entra. Hay puertas a propósito: las <b>propiedades personalizadas de CSS</b> (<code>--color-acento</code>) atraviesan el borde, y <code>::part()</code> deja estilizar desde afuera las partes que el componente expone.</li><li><b>El <code>&lt;slot&gt;</code></b> es un hueco donde aparece el contenido que la página pone entre las etiquetas, el <b>light DOM</b> (DOM visible): <code>&lt;tarea-item titulo="…"&gt;vence el viernes&lt;/tarea-item&gt;</code> muestra «vence el viernes» dentro de la fila.</li></ul><p>El navegador usa Shadow DOM desde hace años en sus propios elementos: los controles de un <code>&lt;video&gt;</code> o el calendario de un <code>&lt;input type="date"&gt;</code> son subárboles escondidos de ese tipo. Los Web Components le dan esa misma herramienta al programador.</p></div><figure class="fig fig-esquema" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 780 380" style="min-width:640px" role="img" aria-label="La anatomía de un Web Component. A la izquierda, la página con su CSS y el elemento tarea-item con el atributo titulo Pagar la luz, el atributo hecha y un texto adentro, el light DOM. A la derecha, lo que hay dentro del elemento: la raíz en la sombra con su propio style, el li, la casilla, el texto y el slot donde aparece el texto de la página. Un borde punteado marca la frontera: el CSS de la página rebota en ella salvo las propiedades personalizadas, que la atraviesan. Abajo, lo que entra, atributos y propiedades, y lo que sale, el evento cambio.">
+<defs><marker id="c13d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c13d3-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c13d3-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">LA PÁGINA (LIGHT DOM)</text>
+<text x="400" y="22" class="t t-xs t-b t-m">DENTRO DEL ELEMENTO (SHADOW DOM)</text>
+<rect x="20" y="36" width="320" height="72" rx="8" class="c-apl"/>
+<text x="32" y="56" class="t t-s t-b k-apl">CSS de la página</text>
+<text x="32" y="76" class="t t-s t-mono">span { color: red }</text>
+<text x="32" y="94" class="t t-s t-mono">tarea-item { --color-acento: green }</text>
+<rect x="20" y="124" width="320" height="116" rx="8" class="caja"/>
+<text x="32" y="146" class="t t-s t-mono">&lt;tarea-item</text>
+<text x="44" y="164" class="t t-s t-mono">titulo="Pagar la luz" hecha&gt;</text>
+<rect x="44" y="174" width="150" height="22" rx="4" class="c-fis"/><text x="54" y="189" class="t t-s">vence el viernes</text>
+<text x="50" y="210" class="t t-s t-m">↑ el light DOM</text>
+<text x="32" y="228" class="t t-s t-mono">&lt;/tarea-item&gt;</text>
+<rect x="400" y="36" width="360" height="232" rx="10" class="c-tra" style="stroke-dasharray:6 4;stroke-width:2"/>
+<text x="414" y="58" class="t t-s t-b k-tra t-mono">#shadow-root (open)</text>
+<rect x="414" y="68" width="332" height="40" rx="6" class="caja"/>
+<text x="424" y="85" class="t t-s t-mono">&lt;style&gt; li {…} .hecha span {…}</text>
+<text x="424" y="100" class="t t-s t-m">solo vale aquí adentro</text>
+<rect x="414" y="118" width="332" height="138" rx="6" class="caja"/>
+<text x="424" y="138" class="t t-s t-mono">&lt;li class="hecha"&gt;</text>
+<rect x="436" y="148" width="14" height="14" rx="2" class="c-enl"/><text x="458" y="160" class="t t-s t-mono">&lt;input type="checkbox"&gt;</text>
+<text x="436" y="184" class="t t-s t-mono">&lt;span&gt;Pagar la luz&lt;/span&gt;</text>
+<rect x="436" y="196" width="180" height="24" rx="4" class="c-fis"/><text x="446" y="212" class="t t-s t-mono">&lt;slot&gt; vence el viernes</text>
+<text x="424" y="244" class="t t-s t-mono">&lt;/li&gt;</text>
+<path d="M196 185C300 185 330 208 432 208" class="s-fis" style="fill:none;stroke-width:1.6;stroke-dasharray:4 3" marker-end="url(#c13d3-m)"/>
+<path d="M342 80H380" class="s-apl" style="fill:none;stroke-width:1.8" marker-end="url(#c13d3-p)"/>
+<path d="M384 70L394 90M394 70L384 90" class="s-apl" style="stroke-width:2"/>
+<text x="344" y="70" class="t t-xs k-apl">REBOTA</text>
+<path d="M340 94C372 94 390 120 410 132" class="s-enl" style="fill:none;stroke-width:1.8" marker-end="url(#c13d3-e)"/>
+<text x="346" y="152" class="t t-s t-mono k-enl">--var</text><text x="346" y="166" class="t t-xs k-enl">ENTRA</text>
+<rect x="20" y="290" width="350" height="72" rx="8" class="c-red"/>
+<text x="32" y="312" class="t t-s t-b k-red">Entra</text>
+<text x="32" y="332" class="t t-s">atributos (texto): titulo, hecha</text>
+<text x="32" y="350" class="t t-s">propiedades (cualquier valor): el.tarea = {…}</text>
+<rect x="410" y="290" width="350" height="72" rx="8" class="c-enl"/>
+<text x="422" y="312" class="t t-s t-b k-enl">Sale</text>
+<text x="422" y="332" class="t t-s">un evento: new CustomEvent('cambio',</text>
+<text x="422" y="350" class="t t-s">{ bubbles: true, composed: true })</text>
+</svg></div><figcaption><b>La anatomía de un Web Component.</b> A la izquierda, la página con su CSS y el elemento <code>&lt;tarea-item titulo="Pagar la luz" hecha&gt;</code> con un texto adentro (el light DOM). A la derecha, lo que hay dentro del elemento: la raíz en la sombra (<code>#shadow-root</code>) con su propio <code>&lt;style&gt;</code>, el <code>&lt;li&gt;</code>, la casilla, el texto y el <code>&lt;slot&gt;</code>, donde aparece el texto de la página. El borde punteado es la frontera: el CSS de la página rebota en ella, salvo las propiedades personalizadas (<code>--color-acento</code>), que la atraviesan. Abajo, lo que entra (atributos y propiedades) y lo que sale (el evento <code>cambio</code>).</figcaption></figure><figure class="fig fig-flujo" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 780 470" style="min-width:640px" role="img" aria-label="Diagrama de secuencia del ciclo de vida de tarea-item dentro de una aplicación de cualquier framework. Uno, la aplicación registra la clase con customElements.define. Dos, inserta el elemento: el navegador llama al constructor y a connectedCallback y el elemento se dibuja. Tres, la aplicación cambia el atributo hecha: el navegador llama a attributeChangedCallback. Cuatro, el usuario marca la casilla: el elemento emite el evento cambio, que sube hasta la aplicación. Cinco, la aplicación quita el elemento: el navegador llama a disconnectedCallback. El elemento nunca conoce a la aplicación.">
+<defs><marker id="c13d4-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c13d4-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c13d4-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m">EL CICLO DE VIDA DE UN CUSTOM ELEMENT</text>
+<rect x="30" y="36" width="160" height="44" rx="8" class="caja"/><text x="110" y="56" text-anchor="middle" class="t t-s t-b">Aplicación</text><text x="110" y="72" text-anchor="middle" class="t t-xs t-m">CUALQUIER FRAMEWORK</text>
+<rect x="300" y="36" width="160" height="44" rx="8" class="caja"/><text x="380" y="63" text-anchor="middle" class="t t-s t-b">Navegador</text>
+<rect x="560" y="36" width="160" height="44" rx="8" class="c-tra"/><text x="640" y="63" text-anchor="middle" class="t t-s t-b t-mono k-tra">&lt;tarea-item&gt;</text>
+<path d="M110 80V455M380 80V455M640 80V455" class="vida"/>
+<text x="245" y="108" text-anchor="middle" class="t t-s">① <tspan class="t-mono">customElements.define</tspan></text>
+<path d="M112 116H376" class="s-red" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-red)"/>
+<text x="245" y="146" text-anchor="middle" class="t t-s">② inserta &lt;tarea-item&gt;</text>
+<path d="M112 154H376" class="s-red" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-red)"/>
+<text x="510" y="146" text-anchor="middle" class="t t-s t-mono">constructor()</text>
+<path d="M382 154H636" class="s-tra" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-tra)"/>
+<text x="510" y="180" text-anchor="middle" class="t t-s t-mono">connectedCallback()</text>
+<path d="M382 188H636" class="s-tra" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-tra)"/>
+<rect x="650" y="170" width="118" height="26" rx="5" class="caja"/><text x="709" y="187" text-anchor="middle" class="t t-s">se dibuja</text>
+<text x="245" y="226" text-anchor="middle" class="t t-s">③ setAttribute('hecha', '')</text>
+<path d="M112 234H376" class="s-red" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-red)"/>
+<text x="510" y="226" text-anchor="middle" class="t t-s t-mono">attributeChangedCallback()</text>
+<path d="M382 234H636" class="s-tra" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-tra)"/>
+<rect x="650" y="262" width="118" height="26" rx="5" class="c-fis"/><text x="709" y="279" text-anchor="middle" class="t t-s">el usuario marca</text>
+<text x="375" y="300" text-anchor="middle" class="t t-s">④ evento «cambio» (sube con composed: true)</text>
+<path d="M638 308H114" class="s-enl" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-enl)"/>
+<text x="245" y="346" text-anchor="middle" class="t t-s">⑤ quita el elemento</text>
+<path d="M112 354H376" class="s-red" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-red)"/>
+<text x="510" y="346" text-anchor="middle" class="t t-s t-mono">disconnectedCallback()</text>
+<path d="M382 354H636" class="s-tra" style="fill:none;stroke-width:1.8" marker-end="url(#c13d4-tra)"/>
+<rect x="30" y="390" width="720" height="58" rx="8" class="caja"/>
+<text x="44" y="412" class="t t-s"><tspan class="t-b k-red">Azul:</tspan> lo que hace la aplicación. <tspan class="t-b k-tra">Morado:</tspan> lo que el navegador llama solo. <tspan class="t-b k-enl">Verde:</tspan> el único aviso hacia afuera.</text>
+<text x="44" y="432" class="t t-s t-m">El elemento nunca conoce a la aplicación: por eso funciona igual en React, Angular, Vue o HTML puro.</text>
+</svg></div><figcaption><b>El ciclo de vida de <code>&lt;tarea-item&gt;</code> dentro de una aplicación.</b> Participantes: la aplicación (cualquier framework), el navegador y el elemento. ① La aplicación registra la clase con <code>customElements.define</code>. ② Inserta <code>&lt;tarea-item&gt;</code> en la página: el navegador llama al <code>constructor</code> y después a <code>connectedCallback</code>, y el elemento se dibuja. ③ La aplicación cambia el atributo <code>hecha</code>: el navegador llama a <code>attributeChangedCallback</code>. ④ El usuario marca la casilla: el elemento emite el evento <code>cambio</code>, que sube hasta la aplicación. ⑤ La aplicación quita el elemento: el navegador llama a <code>disconnectedCallback</code>. A la derecha, quién llama a quién: el elemento nunca conoce a la aplicación.</figcaption></figure><div class="prose"><p>¿Funcionan de verdad en cualquier framework? Casi. Vue, Angular, Svelte y Solid los usan sin problemas desde hace años. React fue durante mucho tiempo la excepción: pasaba todos los datos como atributos de texto, así que no podía entregarle una lista de tareas a un elemento, y no escuchaba eventos personalizados con <code>onCambio</code>. React 19 (diciembre de 2024) lo corrigió, y hoy pasa todas las pruebas del sitio Custom Elements Everywhere, que mide justamente eso en cada framework.</p><p>Los Web Components tienen límites que conviene conocer antes de elegirlos:</p><ul><li><b>No traen reactividad ni plantillas.</b> El navegador da la etiqueta y el encapsulamiento; actualizar el DOM cuando cambian los datos sigue siendo tu problema. Por eso existen bibliotecas como <b>Lit</b>, de Google, que agrega plantillas y propiedades reactivas encima, o Stencil, con la que se hizo Ionic.</li><li><b>El renderizado en el servidor es más difícil</b>, porque el Shadow DOM se creaba con JavaScript. El <b>Shadow DOM declarativo</b> (<i>declarative shadow DOM</i>), <code>&lt;template shadowrootmode="open"&gt;</code>, permite escribirlo en el HTML que manda el servidor, y desde agosto de 2024 funciona en los tres motores de navegador principales. Dónde se renderiza cada cosa es el tema del capítulo 14.</li><li><b>Formularios y accesibilidad cruzan mal el borde.</b> Un campo dentro del Shadow DOM no participa solo del <code>&lt;form&gt;</code> de afuera (para eso existe <code>ElementInternals</code>), y un <code>aria-labelledby</code> no puede apuntar a un id del otro lado.</li></ul><p>Por eso los Web Components brillan en un lugar preciso: los <b>sistemas de diseño</b> (<i>design systems</i>), las bibliotecas de botones, campos y tarjetas que una organización comparte entre aplicaciones hechas con frameworks distintos. Salesforce (Lightning Web Components), Adobe (Spectrum Web Components) y Microsoft (Fluent UI Web Components) publican los suyos así.</p></div><div class="caso"><b>Un caso real</b><p>En septiembre de 2018, el equipo de GitHub contó en su blog de ingeniería cómo terminó de quitar jQuery de GitHub.com, después de años de reemplazarlo de a poco por JavaScript sin bibliotecas. Una de las piezas de ese camino fueron los Custom Elements: componentes nativos del navegador que no obligan al usuario a descargar, analizar y compilar un framework. Muchos de esos elementos son de código abierto, como <code>&lt;relative-time&gt;</code>, que muestra «hace 5 minutos» y se actualiza solo. Es el patrón de este capítulo aplicado a un sitio enorme: componentes pequeños con un nombre de etiqueta, que se agregan al HTML que manda el servidor y funcionan sin un framework que los coordine.</p></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un Web Component que funciona dentro de cualquier framework</h3></div><p class="hint">El laboratorio registra un elemento propio, <code>&lt;apweb-tarea&gt;</code>, con Shadow DOM. Elige quién lo usa (HTML puro, un DOM virtual mínimo o señales mínimas, todos propios del laboratorio) y mira el código de ese anfitrión junto al elemento funcionando. Marca casillas y cambia títulos desde afuera: el registro muestra cada llamada del ciclo de vida y cada evento <code>cambio</code>. Después activa el CSS «agresivo» de la página y apaga y enciende el Shadow DOM: ¿qué estilos entran en cada caso?</p><style>
+[id="13-lab-2"] .c13l2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+[id="13-lab-2"] .c13l2-caja{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;display:grid;gap:8px;align-content:start}
+[id="13-lab-2"] .c13l2-caja h4{margin:0;font:700 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="13-lab-2"] pre.c13l2-cod{margin:0;font:500 .76rem/1.45 var(--f-mono);background:var(--paper);border-radius:7px;padding:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="13-lab-2"] .c13l2-esc{display:grid;gap:4px}
+[id="13-lab-2"] .c13l2-log{margin:0;padding:0 0 0 2.4em;font:500 .76rem var(--f-mono);max-height:170px;overflow:auto;display:grid;gap:1px}
+[id="13-lab-2"] .c13l2-log li.ev{color:var(--good)}
+[id="13-lab-2"] label.c13l2-sw{font:600 .85rem var(--f-display);display:flex;gap:6px;align-items:center}
+/* El CSS «agresivo» de la página: solo se aplica si el lector lo activa */
+[id="13-lab-2"] .c13l2-agresivo .c13l2-esc span{color:var(--warm);text-decoration:underline wavy;font-style:italic}
+[id="13-lab-2"] .c13l2-agresivo .c13l2-esc{--apweb-acento:var(--warm)}
+</style>
+<div class="btns" role="group" aria-label="Quién usa el componente" id="c13l2-anf">
+  <button type="button" data-v="html" aria-pressed="true">HTML puro</button>
+  <button type="button" data-v="vdom" aria-pressed="false">DOM virtual (mínimo)</button>
+  <button type="button" data-v="senales" aria-pressed="false">Señales (mínimas)</button>
+</div>
+<div class="btns">
+  <button type="button" id="c13l2-marcar">Marcar la tarea 1 desde afuera</button>
+  <button type="button" id="c13l2-titulo">Cambiar su título desde afuera</button>
+  <button type="button" id="c13l2-agregar">Agregar «Regar las plantas»</button>
+  <button type="button" id="c13l2-quitar">Quitar la última</button>
+</div>
+<div class="opciones">
+  <label class="c13l2-sw"><input type="checkbox" id="c13l2-css"> CSS «agresivo» de la página (pinta todos los span)</label>
+  <label class="c13l2-sw"><input type="checkbox" id="c13l2-sombra" checked> Con Shadow DOM</label>
+</div>
+<div class="c13l2-grid">
+  <div class="c13l2-caja"><h4>El anfitrión: cómo lo usa</h4><pre class="c13l2-cod" id="c13l2-cod"></pre></div>
+  <div class="c13l2-caja" id="c13l2-pagina"><h4>La página: el componente funcionando</h4><div class="c13l2-esc" id="c13l2-esc"><span>Este span es de la página.</span></div></div>
+  <div class="c13l2-caja"><h4>Registro: ciclo de vida y eventos</h4><ol class="c13l2-log" id="c13l2-log" aria-label="Registro"></ol></div>
+</div>
+<div class="readout texto" id="c13l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Buscar Custom Elements en un sitio real</h3></div><p>Vas a encontrar etiquetas propias en una página pública de GitHub, sin iniciar sesión, con las herramientas de desarrollador.</p><ol class="steps"><li><span>Abre <a href="https://github.com/github/relative-time-element" target="_blank" rel="noopener">github.com/github/relative-time-element</a>, el repositorio público del elemento <code>&lt;relative-time&gt;</code>.</span></li><li><span>Abre las herramientas de desarrollador (F12) en la pestaña Consola y escribe esta línea, que lista las etiquetas con guion de la página:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[...new Set([...document.querySelectorAll('*')].map(e =&gt; e.localName).filter(n =&gt; n.includes('-')))]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Escribe <code>customElements.get('relative-time')</code> y luego <code>document.querySelector('relative-time')</code>.</span></li><li><span>En la pestaña Elementos, haz clic derecho sobre la fecha de un archivo («2 months ago» o similar), elige «Inspeccionar» y despliega su <code>#shadow-root</code>, si lo tiene.</span></li></ol><p><b>Qué observar:</b> la página tiene decenas de etiquetas con guion, cada una un Custom Element registrado. <code>customElements.get</code> devuelve la clase que lo implementa: la prueba de que el navegador lo reconoce como un elemento propio. El atributo <code>datetime</code> del elemento trae la fecha exacta; el texto que ves lo calcula el componente. La lista exacta de etiquetas cambia cuando GitHub actualiza su sitio.</p></div></section>
+<section><h2>Vue y Svelte, comparados con Angular, están en Frontend, cap. 7 «Angular, Vue y Svelte comparados»</h2><div class="prose"><p>Este curso cuenta de dónde viene cada idea; cómo se escribe hoy el mismo componente en Angular, Vue y Svelte, con sus plantillas, su estado y su reactividad, está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 7 «Angular, Vue y Svelte comparados»</a>. Para ubicarlos en el árbol de este curso alcanza con dos líneas por framework.</p><p><b>Vue</b>, que Evan You publicó en febrero de 2014, junta tres herencias: las plantillas con directivas de AngularJS (<code>v-if</code>, <code>v-for</code>, <code>v-model</code>), el DOM virtual de React y la reactividad automática de Knockout, que hoy son sus señales <code>ref()</code> y <code>computed()</code>. Su modo <b>Vapor</b>, en desarrollo, compila las plantillas a actualizaciones directas sin DOM virtual, como Solid.</p><p><b>Svelte</b>, que Rich Harris publicó en noviembre de 2016, partió de la crítica del capítulo 12: si el compilador ve la plantilla, sabe de antemano qué nodo depende de qué variable, y puede generar el código que actualiza exactamente ese nodo, sin DOM virtual en el navegador. Svelte 5, con sus runas, llegó al mismo lugar que Solid por otro camino: el compilador escribe las señales por ti.</p></div></section>
+<section><h2>Cómo elegir hoy</h2><div class="prose"><p>Con tantas opciones, la pregunta más común de quien empieza es «¿cuál aprendo?» o «¿cuál uso en este proyecto?». La respuesta honesta es que, a esta altura del curso, deberías ver que comparten casi todo: componentes que se componen, la interfaz como función del estado, el flujo en un solo sentido y alguna forma de reactividad. Cambian la sintaxis y el mecanismo de actualización. Aun así, el proyecto concreto inclina la balanza:</p><div class="tbl"><table><thead><tr><th>Si el proyecto es…</th><th>Pesa más…</th><th>Opciones que suelen encajar</th></tr></thead><tbody><tr><td>Un sitio de contenido con algo de interactividad</td><td>Mandar poco JavaScript</td><td>HTML del servidor con islas o HTMX (capítulo 14), Web Components sueltos</td></tr><tr><td>Una aplicación grande con un equipo grande</td><td>Convenciones, herramientas y gente que ya lo sepa</td><td>React, Angular</td></tr><tr><td>Una aplicación donde cada milisegundo cuenta</td><td>El trabajo por actualización y el tamaño del paquete</td><td>Solid, Svelte, Preact con señales, Vue</td></tr><tr><td>Componentes que deben servir en varias aplicaciones con frameworks distintos</td><td>Interoperabilidad</td><td>Web Components, con Lit o sin biblioteca</td></tr><tr><td>Un proyecto que tiene que durar diez años</td><td>Estabilidad del estándar y del ecosistema</td><td>Lo más cercano a la plataforma, o el framework con más respaldo</td></tr></tbody></table></div></div><figure class="fig fig-mapa" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 780 420" style="min-width:640px" role="img" aria-label="Un mapa para elegir. Primera pregunta: ¿es sobre todo contenido o sobre todo aplicación? Si es contenido, HTML del servidor con islas o HTMX, del capítulo 14. Si es aplicación, ¿sus componentes deben servir en varios frameworks? Si la respuesta es sí, Web Components. Si no, ¿qué pesa más? El equipo y el ecosistema llevan a React, Angular o Vue; el trabajo por actualización y el tamaño, a Solid, Svelte o Preact con señales. Al pie: las ideas se transfieren; la sintaxis se aprende en una semana.">
+<defs><marker id="c13d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="250" y="20" width="280" height="50" rx="10" class="caja"/>
+<text x="390" y="41" text-anchor="middle" class="t t-s t-b">¿Es sobre todo contenido</text><text x="390" y="58" text-anchor="middle" class="t t-s t-b">o sobre todo aplicación?</text>
+<path d="M300 70L150 120" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/><text x="150" y="92" class="t t-s t-m">contenido</text>
+<path d="M480 70L560 120" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/><text x="530" y="90" class="t t-s t-m">aplicación</text>
+<rect x="20" y="122" width="250" height="70" rx="10" class="c-fis"/>
+<text x="34" y="146" class="t t-s t-b k-fis">HTML del servidor</text><text x="34" y="164" class="t t-s">con islas o HTMX</text><text x="34" y="182" class="t t-s t-m">capítulo 14</text>
+<rect x="420" y="122" width="290" height="50" rx="10" class="caja"/>
+<text x="565" y="143" text-anchor="middle" class="t t-s t-b">¿Sus componentes deben servir</text><text x="565" y="160" text-anchor="middle" class="t t-s t-b">en varios frameworks?</text>
+<path d="M460 172L360 222" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/><text x="400" y="192" class="t t-s t-m">sí</text>
+<path d="M650 172L650 222" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/><text x="660" y="200" class="t t-s t-m">no</text>
+<rect x="200" y="224" width="250" height="62" rx="10" class="c-tra"/>
+<text x="214" y="248" class="t t-s t-b k-tra">Web Components</text><text x="214" y="268" class="t t-s">con Lit o sin biblioteca</text>
+<rect x="540" y="224" width="220" height="50" rx="10" class="caja"/>
+<text x="650" y="254" text-anchor="middle" class="t t-s t-b">¿Qué pesa más?</text>
+<path d="M590 274L500 316" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/>
+<path d="M700 274L700 316" class="ln" style="stroke-width:1.6" marker-end="url(#c13d5-m)"/>
+<rect x="330" y="318" width="250" height="62" rx="10" class="c-red"/>
+<text x="344" y="340" class="t t-s t-b k-red">El equipo y el ecosistema</text><text x="344" y="360" class="t t-s">React, Angular, Vue</text>
+<rect x="590" y="318" width="170" height="70" rx="10" class="c-enl"/>
+<text x="602" y="340" class="t t-s t-b k-enl">Trabajo y tamaño</text><text x="602" y="360" class="t t-s">Solid, Svelte, Preact</text><text x="602" y="376" class="t t-s">con señales</text>
+<text x="20" y="412" class="t t-s t-m">En todas las ramas: las ideas se transfieren; la sintaxis se aprende en una semana.</text>
+</svg></div><figcaption><b>Un mapa para elegir.</b> Empieza arriba con una pregunta: ¿es sobre todo contenido o sobre todo aplicación? Si es contenido, la rama lleva al HTML del servidor con islas (capítulo 14). Si es aplicación, la siguiente pregunta es si sus componentes deben servir en varios frameworks: si la respuesta es sí, Web Components. Si no, la última pregunta es qué pesa más, el equipo y el ecosistema (React, Angular, Vue) o el trabajo por actualización y el tamaño (Solid, Svelte, Preact con señales). Al pie, la nota que vale para todas las ramas: las ideas se transfieren; la sintaxis se aprende en una semana.</figcaption></figure><div class="prose"><p>Tres consejos más prácticos que la tabla. Primero, mide antes de cambiar: un DOM virtual con un compilador que memoriza es suficientemente rápido para la gran mayoría de las aplicaciones, y la velocidad de un framework en una prueba sintética casi nunca es el cuello de botella de una aplicación real, que suele estar en la red y en el tamaño de lo que se descarga. Segundo, el equipo importa más que el benchmark: el mejor framework es el que tu equipo puede mantener y para el que puedes contratar. Tercero, aprende los patrones, no solo la API: quien entiende la reconciliación, las claves, las señales y el encapsulamiento del Shadow DOM aprende el siguiente framework en días, porque ya sabe qué problema resuelve cada pieza.</p></div><div class="ml"><b>En la práctica</b><p><b>Un selector de fechas para tres aplicaciones.</b> Una organización tiene su portal de clientes en React, su herramienta interna en Angular y su sitio de ayuda en HTML generado en el servidor. Las tres muestran tareas con una fecha de vencimiento, y cada equipo hizo su propio selector de fechas, con tres diseños y tres conjuntos de errores. El equipo de diseño propone escribirlo una vez como Web Component, <code>&lt;selector-fecha&gt;</code>, con Lit, y publicarlo como paquete. En el sitio de ayuda funciona con una etiqueta <code>&lt;script&gt;</code>. En Angular basta con avisar al compilador que acepte elementos desconocidos. En React funcionó a medias hasta actualizar a React 19, que le pasa la fecha como propiedad y escucha el evento de cambio. El selector no reemplazó a ningún framework: vive debajo de los tres.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Reactividad fina con señales y componentes nativos que sirven en cualquier framework.</b> El problema era el precio del modelo de React: para descubrir qué cambió, volver a ejecutar componentes y comparar árboles, con un costo que crece con el tamaño de la interfaz y no con el tamaño del cambio. Las señales lo resuelven recordando quién lee cada dato: un cambio despierta solo a los efectos que dependen de él, sin árbol virtual ni comparación, y el trabajo es proporcional a lo que cambió. Es la idea de Knockout de 2010, que hoy vive en Solid, Preact Signals, Angular, Vue y las runas de Svelte 5, y que TC39 estudia para el propio lenguaje. Los Web Components resuelven otro problema, el de los componentes atados a un framework: Custom Elements, Shadow DOM y <code>&lt;template&gt;</code> convierten un componente en una etiqueta del navegador, con estilos encapsulados, datos que entran por atributos y propiedades y avisos que salen como eventos. Siguen vivos en los sistemas de diseño que comparten empresas grandes y en sitios como GitHub.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué hace una señal cuando alguien la lee dentro de un efecto, y qué hace cuando cambia?</summary><p>Al leerla, anota al efecto que se está ejecutando como suscriptor. Al cambiar, vuelve a ejecutar solo a sus suscriptores, sin revisar nada más.</p></details><details><summary>En una lista de 1.000 tareas con señales, marcas una. ¿Qué se ejecuta?</summary><p>Solo los efectos que leen la señal de esa tarea (su fila) y los que dependen de un valor derivado que la lee (el contador de pendientes): unos pocos efectos, sin componentes que se vuelvan a ejecutar ni árboles que comparar.</p></details><details><summary>¿Es cierto que las señales escriben menos en el DOM que el DOM virtual?</summary><p>No necesariamente: en un cambio, los dos terminan escribiendo los mismos nodos. La diferencia está en el trabajo para encontrarlos: el DOM virtual vuelve a ejecutar componentes y compara; las señales ya saben qué depende de qué.</p></details><details><summary>¿Para qué sirve el Shadow DOM de un Web Component?</summary><p>Para encerrar su marcado y sus estilos: el CSS de la página no entra (salvo las propiedades personalizadas y <code>::part</code>) y el CSS del componente no sale.</p></details><details><summary>¿Por qué el nombre de un Custom Element debe llevar un guion?</summary><p>Para que nunca choque con una etiqueta que HTML agregue en el futuro: las etiquetas estándar no llevan guion.</p></details><details><summary>¿Cómo se comunica un Web Component con la aplicación que lo usa?</summary><p>Los datos entran por atributos (texto) o propiedades (cualquier valor), y los avisos salen como eventos personalizados (<code>CustomEvent</code>), con <code>composed: true</code> para cruzar el borde del Shadow DOM.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el modelo «push-pull» de los sistemas de señales y cómo evita los estados intermedios inconsistentes (<i>glitches</i>)?<small>Pista: busca «push-pull reactivity glitch-free signals».</small></li><li>¿Qué es la detección de cambios por zonas de Angular (Zone.js) y qué significa una aplicación Angular <i>zoneless</i>?</li><li>¿Qué son las etapas 0 a 4 del proceso de TC39 y qué hace falta para que una propuesta pase de una a otra?<small>Pista: busca «TC39 process document stages».</small></li><li>¿Qué es <code>ElementInternals</code> y cómo deja que un Custom Element participe de un formulario como un <code>&lt;input&gt;</code>?<small>Pista: busca «form-associated custom elements».</small></li><li>¿Qué son los <i>customized built-in elements</i> (<code>is="..."</code>) y por qué Safari decidió no implementarlos?</li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://preactjs.com/blog/introducing-signals/" target="_blank" rel="noopener">Introducing Signals <small>el artículo de 2022 en que Preact presenta sus señales y las compara con el modelo de React, en inglés</small></a><a class="vid" href="https://github.com/tc39/proposal-signals" target="_blank" rel="noopener">JavaScript Signals standard proposal <small>la propuesta para llevar las señales al lenguaje, con su motivación y su estado, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components" target="_blank" rel="noopener">Web Components <small>la guía de MDN sobre Custom Elements, Shadow DOM y plantillas, en inglés</small></a><a class="vid" href="https://custom-elements-everywhere.com/" target="_blank" rel="noopener">Custom Elements Everywhere <small>las pruebas que miden cómo trata cada framework a los Web Components, en inglés</small></a><a class="vid" href="https://github.blog/engineering/architecture-optimization/removing-jquery-from-github-frontend/" target="_blank" rel="noopener">Removing jQuery from GitHub.com frontend <small>el relato del equipo de GitHub, con su uso de Custom Elements, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const TAM=[3,100,1000,5000];
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  let N=3,memo=false,extra=0;
+  function datosIniciales(n){const b=[{id:1,t:'Comprar pan',h:false},{id:2,t:'Pagar la luz',h:true},{id:3,t:'Llamar a la abuela',h:false}];for(let i=4;i<=n;i++)b.push({id:i,t:'Tarea '+i,h:i%3===0});return b;}
+  const vacio=()=>({comp:0,vnodos:0,compar:0,efectos:0,deriv:0,escr:0});
+
+  /* ---------- DOM virtual mínimo: componentes, memo por referencia y reconciliación por posición ---------- */
+  const V={c:vacio(),viejo:null,estado:null};
+  const h=(tipo,props,...hijos)=>{V.c.vnodos++;return {tipo,props:props||{},hijos};};
+  const txt=t=>{V.c.vnodos++;return {texto:String(t)};};
+  function Tarea(p){V.c.comp++;return h('li',{class:p.t.h?'hecha':''},h('input',{type:'checkbox',checked:p.t.h}),txt(' '+p.t.t));}
+  function App(est){V.c.comp++;const pend=est.filter(t=>!t.h).length;
+    return h('div',{},h('p',{},txt(pend+' pendientes')),h('ul',{},...est.map(t=>{V.c.vnodos++;return {comp:Tarea,props:{t}};})));}
+  /* expande componentes; con memo reutiliza la salida anterior si la prop t es la misma referencia */
+  function expandir(n,viejo){
+    if(n.comp){
+      if(memo&&viejo&&viejo._props&&viejo._props.t===n.props.t){V.c.compar++;return viejo;}
+      if(memo)V.c.compar++;
+      const r=n.comp(n.props);r._props=n.props;return expandirHijos(r,viejo);
+    }
+    return expandirHijos(n,viejo);
+  }
+  function expandirHijos(n,viejo){if(n.hijos)n.hijos=n.hijos.map((c,i)=>expandir(c,viejo&&viejo.hijos?viejo.hijos[i]:null));return n;}
+  function crearDom(n){if(n.texto!=null){V.c.escr++;n.el=document.createTextNode(n.texto);return n.el;}
+    const e=document.createElement(n.tipo);V.c.escr++;n.el=e;
+    if(n.props.class)e.className=n.props.class;if(n.tipo==='input'){e.type='checkbox';e.checked=!!n.props.checked;e.tabIndex=-1;}
+    n.hijos.forEach(c=>e.appendChild(crearDom(c)));return e;}
+  function parchar(a,b,padre){
+    if(a===b){return;}/* memo: misma rama, nada que comparar */
+    if(!a){padre.appendChild(crearDom(b));return;}
+    V.c.compar++;b.el=a.el;
+    if(b.texto!=null){if(a.texto!==b.texto){a.el.nodeValue=b.texto;V.c.escr++;}return;}
+    if(a.props.class!==b.props.class){a.el.className=b.props.class;V.c.escr++;}
+    if(b.tipo==='input'&&a.props.checked!==b.props.checked){a.el.checked=!!b.props.checked;V.c.escr++;}
+    for(let i=0;i<b.hijos.length;i++)parchar(a.hijos[i],b.hijos[i],a.el);
+  }
+  function renderV(est,inicial){V.c=vacio();const arbol=expandir(App(est),V.viejo);
+    if(inicial||!V.viejo){const caja=$('#c13l1-appv');caja.innerHTML='';caja.appendChild(crearDom(arbol));}
+    else parchar(V.viejo,arbol,null);
+    V.viejo=arbol;}
+
+  /* ---------- señales mínimas: signal, computed y effect ---------- */
+  const S={c:vacio()};
+  let actual=null;
+  function signal(v){const subs=new Set();return {get(){if(actual)subs.add(actual);return v;},set(n){if(n===v)return;v=n;[...subs].forEach(f=>f());}};}
+  function effect(fn){const run=()=>{S.c.efectos++;const prev=actual;actual=run;fn();actual=prev;};run();}
+  function computed(fn){let v,sucio=true;const subs=new Set();
+    const marcar=()=>{if(!sucio){sucio=true;[...subs].forEach(f=>f());}};
+    return {get(){if(actual)subs.add(actual);if(sucio){S.c.deriv++;const prev=actual;actual=marcar;v=fn();actual=prev;sucio=false;}return v;}};}
+  let SE=null;
+  function montarS(est){
+    const caja=$('#c13l1-apps');caja.innerHTML='';S.c=vacio();
+    const p=document.createElement('p'),ul=document.createElement('ul');caja.append(p,ul);
+    const tareas=signal(est.map(t=>({id:t.id,titulo:signal(t.t),hecha:signal(t.h)})));
+    const pendientes=computed(()=>tareas.get().filter(t=>!t.hecha.get()).length);
+    effect(()=>{p.textContent=pendientes.get()+' pendientes';S.c.escr++;});
+    const filas=new Map();
+    effect(()=>{tareas.get().forEach(t=>{if(filas.has(t.id))return;
+      /* crear la fila: 3 nodos; los efectos la completan sin contar como escrituras aparte */
+      const li=document.createElement('li'),cb=document.createElement('input'),tx=document.createTextNode('');cb.type='checkbox';cb.tabIndex=-1;li.append(cb,tx);ul.appendChild(li);S.c.escr+=3;filas.set(t.id,li);
+      let creando=true;
+      effect(()=>{const hh=t.hecha.get();if(cb.checked!==hh){cb.checked=hh;if(!creando)S.c.escr++;}if(li.classList.contains('hecha')!==hh){li.classList.toggle('hecha',hh);if(!creando)S.c.escr++;}});
+      effect(()=>{const v=' '+t.titulo.get();if(tx.nodeValue!==v){tx.nodeValue=v;if(!creando)S.c.escr++;}});
+      creando=false;});});
+    SE={tareas};
+  }
+
+  /* ---------- el estado común y los cambios ---------- */
+  let est=[];
+  function reiniciar(){est=datosIniciales(N);extra=0;V.viejo=null;renderV(est,true);montarS(est);mostrar('Las dos listas están montadas. Haz un cambio y compara los contadores (son los del último cambio).',true);}
+  function mostrar(msg,inicial){
+    const filasV=[['Componentes ejecutados',V.c.comp],['Nodos virtuales creados',V.c.vnodos],['Comparaciones',V.c.compar],['Escrituras en el DOM',V.c.escr]];
+    const filasS=[['Efectos que corrieron',S.c.efectos],['Derivados recalculados',S.c.deriv],['Comparaciones de árboles',0],['Escrituras en el DOM',S.c.escr]];
+    const max=Math.max(1,...filasV.map(f=>f[1]),...filasS.map(f=>f[1]));
+    const html=f=>f.map(([n,v])=>'<div><span>'+n+'</span><span class="c13l1-barra"><i style="width:'+(v?Math.max(2,100*v/max):0)+'%"></i></span><b>'+fmt(v)+'</b></div>').join('');
+    $('#c13l1-cv').innerHTML=html(filasV);$('#c13l1-cs').innerHTML=html(filasS);
+    let h='<span>'+msg+'</span>';
+    if(!inicial){
+      const tv=V.c.comp+V.c.vnodos+V.c.compar,ts=S.c.efectos+S.c.deriv;
+      h+='<span>Trabajo para encontrar los cambios: DOM virtual <b>'+fmt(tv)+'</b> operaciones · señales <b>'+fmt(ts)+'</b>.</span>';
+      h+='<span class="'+(V.c.escr===S.c.escr?'ok':'warn')+'">Escrituras en el DOM: '+fmt(V.c.escr)+' contra '+fmt(S.c.escr)+(V.c.escr===S.c.escr?': iguales. La diferencia está en el trabajo previo, no en el DOM.':'.')+'</span>';
+      if(memo)h+='<span>Con memo, las filas que no cambiaron no se vuelven a ejecutar, pero App igual crea un elemento por fila y compara sus props: el trabajo sigue creciendo con la lista.</span>';
+    }
+    $('#c13l1-out').innerHTML=h;$('#c13l1-nv').textContent=fmt(N);
+  }
+  function cambiar(fnEst,fnSen,msg){
+    est=fnEst(est);renderV(est,false);S.c=vacio();fnSen();mostrar(msg);
+  }
+  $('#c13l1-marcar').addEventListener('click',()=>cambiar(
+    e=>e.map((t,i)=>i===0?Object.assign({},t,{h:!t.h}):t),
+    ()=>{const t=SE.tareas.get()[0];t.hecha.set(!t.hecha.get());},
+    'Marcaste o desmarcaste «'+'Comprar pan'+'».'));
+  $('#c13l1-titulo').addEventListener('click',()=>{const nuevo=est[0].t==='Comprar pan'?'Comprar pan integral':'Comprar pan';cambiar(
+    e=>e.map((t,i)=>i===0?Object.assign({},t,{t:nuevo}):t),
+    ()=>SE.tareas.get()[0].titulo.set(nuevo),
+    'Cambiaste el título de la tarea 1 a «'+nuevo+'». El contador no depende del título: con señales ni se entera.');});
+  $('#c13l1-agregar').addEventListener('click',()=>{extra++;const titulo='Regar las plantas'+(extra>1?' '+extra:'');const id=est.length+1;cambiar(
+    e=>e.concat([{id,t:titulo,h:false}]),
+    ()=>SE.tareas.set(SE.tareas.get().concat([{id,titulo:signal(titulo),hecha:signal(false)}])),
+    'Agregaste «'+titulo+'». Con señales corre el efecto de la lista, que crea solo la fila nueva y sus dos efectos, y el contador.');});
+  $('#c13l1-memo').addEventListener('change',e=>{memo=e.target.checked;mostrar(memo?'memo activado: haz un cambio para ver la diferencia.':'memo desactivado: haz un cambio para ver la diferencia.',true);});
+  $('#c13l1-n').addEventListener('input',e=>{N=TAM[+e.target.value];reiniciar();});
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const log=(m,ev)=>{const li=document.createElement('li');li.textContent=m;if(ev)li.className='ev';const ol=$('#c13l2-log');ol.appendChild(li);ol.scrollTop=ol.scrollHeight;while(ol.children.length>60)ol.removeChild(ol.firstChild);};
+  /* Dos versiones del mismo Custom Element: con Shadow DOM y sin él (todo en el light DOM). */
+  function definir(nombre,conSombra){
+    if(customElements.get(nombre))return;
+    class Tarea extends HTMLElement{
+      static get observedAttributes(){return ['titulo','hecha'];}
+      constructor(){super();this._log('constructor()');
+        const raizC=conSombra?this.attachShadow({mode:'open'}):this;
+        this._raiz=raizC;this._listo=false;}
+      _armar(){
+        if(this._listo)return;this._listo=true;
+        /* sin Shadow DOM, el estilo queda en la página: hay que prefijarlo para no pisar a nadie */
+        const p=conSombra?'':nombre+' ';
+        const estilo='<style>'+p+'.ti{display:flex;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:500 .9rem var(--f-display);color:var(--ink)}'+p+'.ti input{accent-color:var(--apweb-acento,var(--accent))}'+p+'.ti.hecha span{text-decoration:line-through;opacity:.6}</style>';
+        this._raiz.innerHTML=estilo+'<div class="ti"><input type="checkbox" aria-label="Hecha"><span></span></div>';
+        this._raiz.querySelector('input').addEventListener('change',e=>{
+          this.dispatchEvent(new CustomEvent('cambio',{detail:{hecha:e.target.checked},bubbles:true,composed:true}));});
+      }
+      connectedCallback(){this._log('connectedCallback()');this._armar();this._pintar();}
+      disconnectedCallback(){this._log('disconnectedCallback()');}
+      attributeChangedCallback(n,a,b){this._log('attributeChangedCallback('+n+', '+JSON.stringify(a)+' → '+JSON.stringify(b)+')');if(this._listo)this._pintar();}
+      _pintar(){const h=this.hasAttribute('hecha');this._raiz.querySelector('span').textContent=this.getAttribute('titulo')||'';
+        this._raiz.querySelector('input').checked=h;this._raiz.querySelector('.ti').classList.toggle('hecha',h);}
+      _log(m){log('<'+nombre+'> '+m);}
+    }
+    customElements.define(nombre,Tarea);
+  }
+  definir('apweb-tarea',true);definir('apweb-tarea-plana',false);
+  const NUEVAS=['Regar las plantas','Sacar la basura','Lavar el auto'];
+  let anf='html',tareas=[],sig=4,etiqueta='apweb-tarea';
+  const esc=$('#c13l2-esc');
+  const COD={
+    html:"// HTML puro: el anfitrión crea la etiqueta y escucha el evento\nconst el = document.createElement('apweb-tarea');\nel.setAttribute('titulo', t.titulo);\nel.toggleAttribute('hecha', t.hecha);\nel.addEventListener('cambio', e => guardar(t.id, e.detail.hecha));\nlista.append(el);",
+    vdom:"// DOM virtual: la etiqueta es un tipo más del árbol\nh('apweb-tarea', {\n  key: t.id,\n  titulo: t.titulo,\n  hecha: t.hecha,\n  oncambio: e => despachar({ tipo: 'marcar', id: t.id })\n})\n// React 19, Vue, Angular y Svelte lo usan igual",
+    senales:"// Señales: un efecto mantiene cada atributo al día\neffect(() => el.setAttribute('titulo', t.titulo()));\neffect(() => el.toggleAttribute('hecha', t.hecha()));\nel.addEventListener('cambio', e => t.hecha.set(e.detail.hecha));"
+  };
+  /* --- tres anfitriones mínimos que mueven el mismo elemento --- */
+  const A={
+    html:{montar(){esc.querySelectorAll('[data-t]').forEach(e=>e.remove());tareas.forEach(t=>this.agregar(t));},
+      agregar(t){const el=document.createElement(etiqueta);el.dataset.t=t.id;el.setAttribute('titulo',t.titulo);el.toggleAttribute('hecha',t.hecha);el.addEventListener('cambio',e=>{t.hecha=e.detail.hecha;log('anfitrión HTML recibió «cambio»: '+t.titulo+' → '+(t.hecha?'hecha':'pendiente'),true);el.toggleAttribute('hecha',t.hecha);});esc.appendChild(el);},
+      actualizar(t){const el=esc.querySelector('[data-t="'+t.id+'"]');el.setAttribute('titulo',t.titulo);el.toggleAttribute('hecha',t.hecha);},
+      quitar(t){esc.querySelector('[data-t="'+t.id+'"]').remove();}},
+    vdom:{viejo:[],montar(){esc.querySelectorAll('[data-t]').forEach(e=>e.remove());this.viejo=[];this.render();},
+      /* reconcilia la lista de vnodos {tipo, key, props} contra la anterior y escribe solo los atributos que cambiaron */
+      render(){const nuevo=tareas.map(t=>({tipo:etiqueta,key:t.id,props:{titulo:t.titulo,hecha:t.hecha}}));
+        const viejos=new Map(this.viejo.map(v=>[v.key,v]));
+        nuevo.forEach(v=>{const o=viejos.get(v.key);
+          if(!o){const el=document.createElement(v.tipo);el.dataset.t=v.key;el.setAttribute('titulo',v.props.titulo);el.toggleAttribute('hecha',v.props.hecha);
+            el.addEventListener('cambio',e=>{const t=tareas.find(x=>x.id===v.key);t.hecha=e.detail.hecha;log('anfitrión DOM virtual: despachar({tipo: "marcar", id: '+v.key+'})',true);this.render();});esc.appendChild(el);v.el=el;}
+          else{v.el=o.el;if(o.props.titulo!==v.props.titulo)v.el.setAttribute('titulo',v.props.titulo);if(o.props.hecha!==v.props.hecha)v.el.toggleAttribute('hecha',v.props.hecha);viejos.delete(v.key);}});
+        viejos.forEach(o=>o.el.remove());this.viejo=nuevo;},
+      agregar(){this.render();},actualizar(){this.render();},quitar(){this.render();}},
+    senales:{montar(){esc.querySelectorAll('[data-t]').forEach(e=>e.remove());tareas.forEach(t=>this.agregar(t));},
+      agregar(t){const el=document.createElement(etiqueta);el.dataset.t=t.id;
+        if(!t.s){let tit=t.titulo,hec=t.hecha;const subs=new Set();t.s={get tit(){return tit;},get hec(){return hec;},set(p,v){if(p==='t')tit=v;else hec=v;subs.forEach(f=>f());},subs};}
+        const efecto=()=>{if(el.getAttribute('titulo')!==t.s.tit)el.setAttribute('titulo',t.s.tit);if(el.hasAttribute('hecha')!==t.s.hec)el.toggleAttribute('hecha',t.s.hec);};
+        t.s.subs.clear();t.s.subs.add(efecto);efecto();
+        el.addEventListener('cambio',e=>{log('anfitrión con señales: t.hecha.set('+e.detail.hecha+')',true);t.s.set('h',e.detail.hecha);t.hecha=e.detail.hecha;});esc.appendChild(el);},
+      actualizar(t){t.s.set('t',t.titulo);t.s.set('h',t.hecha);},
+      quitar(t){esc.querySelector('[data-t="'+t.id+'"]').remove();}}
+  };
+  function informar(){
+    const spans=[];esc.querySelectorAll('[data-t]').forEach(el=>{const r=el.shadowRoot||el;const s=r.querySelector('span');if(s)spans.push(s);});
+    const tocados=spans.filter(s=>getComputedStyle(s).fontStyle==='italic').length;
+    const conS=$('#c13l2-sombra').checked,cssOn=$('#c13l2-css').checked;
+    let h='<span>Anfitrión: <b>'+{html:'HTML puro',vdom:'DOM virtual mínimo',senales:'señales mínimas'}[anf]+'</b> · etiqueta <code>&lt;'+etiqueta+'&gt;</code> · '+tareas.length+' tareas.</span>';
+    if(cssOn)h+='<span class="'+(tocados?'warn':'ok')+'">El CSS agresivo de la página alcanza '+tocados+' de '+spans.length+' textos de las tareas'+(conS?': el Shadow DOM los protege. La variable --apweb-acento sí entra y tiñe las casillas.':': sin Shadow DOM, los estilos de afuera se meten.')+'</span>';
+    else h+='<span>Activa el CSS agresivo para ver qué estilos de la página entran en el componente.</span>';
+    h+='<span>Marca una casilla dentro del componente: el registro muestra el evento «cambio» que recibe el anfitrión.</span>';
+    $('#c13l2-out').innerHTML=h;$('#c13l2-cod').textContent=COD[anf].replace(/apweb-tarea/g,etiqueta);
+  }
+  function montar(){A[anf].montar();informar();}
+  function reiniciar(){tareas=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];sig=4;}
+  raiz.querySelectorAll('#c13l2-anf button').forEach(b=>b.addEventListener('click',()=>{anf=b.dataset.v;raiz.querySelectorAll('#c13l2-anf button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));tareas.forEach(t=>delete t.s);log('— cambia el anfitrión: '+b.textContent+' —');montar();}));
+  $('#c13l2-marcar').addEventListener('click',()=>{const t=tareas[0];if(!t)return;t.hecha=!t.hecha;A[anf].actualizar(t);informar();});
+  $('#c13l2-titulo').addEventListener('click',()=>{const t=tareas[0];if(!t)return;t.titulo=t.titulo==='Comprar pan'?'Comprar pan integral':'Comprar pan';A[anf].actualizar(t);informar();});
+  $('#c13l2-agregar').addEventListener('click',()=>{const t={id:sig,titulo:NUEVAS[(sig-4)%NUEVAS.length],hecha:false};sig++;tareas.push(t);A[anf].agregar(t);informar();});
+  $('#c13l2-quitar').addEventListener('click',()=>{const t=tareas.pop();if(t)A[anf].quitar(t);informar();});
+  $('#c13l2-css').addEventListener('change',e=>{$('#c13l2-pagina').classList.toggle('c13l2-agresivo',e.target.checked);informar();});
+  $('#c13l2-sombra').addEventListener('change',e=>{etiqueta=e.target.checked?'apweb-tarea':'apweb-tarea-plana';tareas.forEach(t=>delete t.s);log('— '+(e.target.checked?'con':'sin')+' Shadow DOM: se recrean los elementos —');montar();});
+  reiniciar();montar();
+})();
+</script>
+</body>
+</html>

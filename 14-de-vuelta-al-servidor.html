@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De vuelta al servidor · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="de-vuelta-al-servidor">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 16</span><h1>De vuelta al servidor</h1><p class="lede">Después de diez años mudando todo al navegador, el HTML vuelve a generarse en el servidor. Pero no es un regreso a 1998: llega con componentes, enrutadores y reactividad. Este capítulo explica dónde se puede dibujar una página (en el servidor, de antemano o en el navegador), qué cuesta la hidratación, y cómo las islas, los Server Components y HTMX intentan mandar menos JavaScript.</p></header>
+<section><h2>El péndulo: del servidor al cliente y de regreso</h2><div class="prose"><p>Imagina que abres la lista de tareas en un teléfono barato, con la señal justa, en un autobús. En la versión del capítulo 3, hecha con PHP o con un servlet, el servidor te manda la lista ya escrita: la ves en cuanto llega el HTML. En la versión SPA del capítulo 11, el servidor te manda una página casi vacía y un paquete de JavaScript; el teléfono tiene que descargarlo, ejecutarlo, pedir las tareas a la API y recién entonces dibujarlas. Durante ese tiempo miras una pantalla en blanco o un ícono que gira.</p><p>Ese contraste es la historia de este capítulo. La web empezó en el servidor, se mudó al navegador y, desde 2016, vuelve al servidor. No vuelve igual: trae todo lo que aprendió en el cliente.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un mueble. Puedes comprarlo armado en la tienda: llega listo para usar, pero el camión es más grande y la tienda trabaja más. O puedes comprarlo en caja plana con las instrucciones: el envío es liviano, pero en casa te toca armarlo, y hasta que termines no te sirve. La web pasó de los muebles armados (el servidor dibuja todo) a las cajas planas (el navegador arma todo con JavaScript). Ahora busca el punto medio: el mueble llega armado y en casa solo se atornillan las partes que se mueven.</p></div><figure class="fig fig-esquema" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 980 380" style="min-width:720px" role="img" aria-label="Curva del péndulo de la web de 1993 a 2024: arriba el servidor y abajo el navegador. De 1993 a 2004 el HTML se genera en el servidor; desde 2005 baja hacia el navegador y toca fondo entre 2013 y 2015 con las SPA; desde 2016 sube de nuevo con Next.js y Nuxt, y en 2020-2022 con los Server Components, Astro y HTMX, sin volver al punto de partida">
+<rect x="90" y="30" width="860" height="120" rx="8" class="c-red" style="opacity:.35"/>
+<rect x="90" y="190" width="860" height="120" rx="8" class="c-apl" style="opacity:.35"/>
+<text x="20" y="80" class="t t-xs t-b k-red">EL HTML SE</text><text x="20" y="96" class="t t-xs t-b k-red">GENERA EN EL</text><text x="20" y="112" class="t t-xs t-b k-red">SERVIDOR</text>
+<text x="20" y="240" class="t t-xs t-b k-apl">EL HTML SE</text><text x="20" y="256" class="t t-xs t-b k-apl">GENERA EN EL</text><text x="20" y="272" class="t t-xs t-b k-apl">NAVEGADOR</text>
+<path d="M110 60 C141 60 247 59 295 62 C344 65 375 69 401 80 C427 91 432 110 454 130 C476 150 507 177 533 200 C560 223 591 255 613 270 C635 285 648 297 665 290 C683 283 696 252 718 230 C740 208 771 179 798 160 C824 141 855 124 877 115 C899 106 921 107 930 105" class="ln" style="stroke:var(--accent);stroke-width:3"/>
+<circle cx="163" cy="60" r="5" style="fill:var(--accent)"/>
+<text x="163" y="48" class="t t-s t-b" text-anchor="middle">CGI, PHP, servlets</text>
+<circle cx="427" cy="105" r="5" style="fill:var(--accent)"/>
+<text x="427" y="127" class="t t-s t-b" text-anchor="middle">Ajax, jQuery</text>
+<circle cx="560" cy="225" r="5" style="fill:var(--accent)"/>
+<text x="560" y="247" class="t t-s t-b" text-anchor="middle">AngularJS, Backbone</text>
+<circle cx="639" cy="285" r="5" style="fill:var(--accent)"/>
+<text x="639" y="307" class="t t-s t-b" text-anchor="middle">SPA con React</text>
+<circle cx="718" cy="230" r="5" style="fill:var(--accent)"/>
+<text x="718" y="218" class="t t-s t-b" text-anchor="middle">Next.js, Nuxt</text>
+<circle cx="824" cy="145" r="5" style="fill:var(--accent)"/>
+<text x="824" y="133" class="t t-s t-b" text-anchor="middle">RSC, htmx</text>
+<circle cx="877" cy="115" r="5" style="fill:var(--accent)"/>
+<text x="877" y="103" class="t t-s t-b" text-anchor="middle">Astro 1.0</text>
+<text x="163" y="336" class="t t-s t-m" text-anchor="middle">1995</text>
+<text x="295" y="336" class="t t-s t-m" text-anchor="middle">2000</text>
+<text x="427" y="336" class="t t-s t-m" text-anchor="middle">2005</text>
+<text x="560" y="336" class="t t-s t-m" text-anchor="middle">2010</text>
+<text x="692" y="336" class="t t-s t-m" text-anchor="middle">2015</text>
+<text x="824" y="336" class="t t-s t-m" text-anchor="middle">2020</text>
+<path d="M110 322H930" class="ln"/>
+<text x="90" y="366" class="t t-s t-m">La curva no vuelve arriba del todo: el primer dibujo regresa al servidor, pero la parte interactiva sigue en el navegador.</text>
+</svg></div><figcaption><b>El péndulo de la web.</b> El eje horizontal es el tiempo, de 1993 a 2024, y la curva marca dónde se generaba el HTML de una aplicación típica: arriba, en el servidor; abajo, en el navegador. En los años noventa todo pasa en el servidor (CGI, PHP, servlets). Desde 2005, Ajax y jQuery empiezan a mover trabajo al cliente; entre 2010 y 2015, las SPA de AngularJS y React lo mueven casi todo. Desde 2016, Next.js y Nuxt devuelven el primer dibujo al servidor, y en 2020-2022 los Server Components, Astro y HTMX empujan todavía más trabajo de regreso. La curva no vuelve al punto de partida: la parte interactiva sigue en el navegador.</figcaption></figure><div class="prose"><p>¿Por qué se fue al cliente? Porque una aplicación que recarga la página en cada clic se siente lenta, y porque con JavaScript se podía responder al instante: arrastrar, filtrar, escribir y ver el resultado sin esperar a la red. Gmail (2004), Google Maps (2005) y después las SPA demostraron que el navegador podía alojar una aplicación entera.</p><p>¿Por qué vuelve? Por tres costos que las SPA hicieron evidentes:</p><ol class="steps"><li><span><b>La pantalla en blanco.</b> Una SPA no muestra nada útil hasta que descarga y ejecuta su JavaScript, y en un teléfono lento eso puede tardar varios segundos.</span></li><li><span><b>Los buscadores y las vistas previas.</b> Los robots que indexan páginas o arman la vista previa de un enlace en un chat no siempre ejecutan JavaScript. Ven el <code>&lt;div&gt;</code> vacío.</span></li><li><span><b>El peso del JavaScript.</b> Cada función nueva de la aplicación agrega código que todos los usuarios descargan, aunque nunca la usen. Los teléfonos de gama baja, que son la mayoría en muchos países, pagan ese costo en tiempo de procesador.</span></li></ol><p>La respuesta no fue abandonar el cliente, sino repartir mejor el trabajo: que el servidor dibuje lo que se puede dibujar antes y que el navegador se ocupe solo de lo que de verdad necesita ser interactivo. Las técnicas del capítulo son formas distintas de hacer ese reparto.</p></div></section>
+<section><h2>SSR, SSG e ISR</h2><div class="prose"><p>La pregunta central es <b>cuándo</b> y <b>dónde</b> se convierte la lista de tareas en HTML. Hay cuatro respuestas, y conviene tenerlas separadas.</p><ul><li><b>Renderizado en el cliente</b> (<i>client-side rendering</i>, CSR): el servidor manda un HTML casi vacío y JavaScript; el navegador pide los datos y dibuja. Es la SPA de los capítulos 11 a 13.</li><li><b>Renderizado en el servidor</b> (<i>server-side rendering</i>, SSR): en cada petición, el servidor consulta los datos, ejecuta los componentes y manda el HTML ya dibujado. Es lo que hacían PHP y los servlets, con una diferencia: ahora los mismos componentes corren también en el navegador.</li><li><b>Generación estática</b> (<i>static site generation</i>, SSG): el HTML se genera <b>una vez</b>, al construir el sitio (<i>build</i>), y se sirve como archivo fijo, muchas veces desde una <b>red de distribución de contenido</b> (<i>content delivery network</i>, CDN), servidores repartidos por el mundo que guardan copias cerca del lector. Jekyll (2008), Hugo (2013) y Gatsby (2015) popularizaron esta forma. Es la más rápida de servir, pero los datos son los del momento del <i>build</i>.</li><li><b>Regeneración estática incremental</b> (<i>incremental static regeneration</i>, ISR): un punto medio que Next.js presentó en su versión 9.5 (2020). La página se genera de antemano como en SSG, pero se vuelve a generar en segundo plano cuando pasa cierto tiempo o cuando algo avisa que los datos cambiaron. El primer lector después del vencimiento todavía recibe la copia vieja, y los siguientes, la nueva.</li></ul></div><figure class="fig fig-comparacion" id="14-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 370" style="min-width:740px" role="img" aria-label="Tabla de cuatro estrategias por tres momentos. CSR: el HTML se dibuja en el navegador. SSR: en el servidor en cada petición, y el navegador hidrata. SSG: al construir el sitio, una sola vez. ISR: al construir y de nuevo en segundo plano cada 60 segundos. A la derecha, la frescura de los datos y el trabajo del servidor por visita">
+<text x="270" y="30" class="t t-xs t-b" text-anchor="middle">AL CONSTRUIR EL SITIO</text><text x="270" y="46" class="t t-s t-m" text-anchor="middle">una vez, antes de publicar</text>
+<text x="470" y="30" class="t t-xs t-b" text-anchor="middle">EN EL SERVIDOR</text><text x="470" y="46" class="t t-s t-m" text-anchor="middle">en cada petición</text>
+<text x="670" y="30" class="t t-xs t-b" text-anchor="middle">EN EL NAVEGADOR</text><text x="670" y="46" class="t t-s t-m" text-anchor="middle">después de llegar</text>
+<text x="870" y="30" class="t t-xs t-b" text-anchor="middle">DATOS · SERVIDOR</text>
+<text x="30" y="96" class="t t-b">CSR</text>
+<text x="30" y="112" class="t t-xs t-m">cliente</text>
+<rect x="180" y="64" width="180" height="56" rx="8" class="caja" style="stroke-dasharray:4 4;opacity:.6"/>
+<text x="270" y="97" class="t t-s t-m" text-anchor="middle">nada</text>
+<rect x="380" y="64" width="180" height="56" rx="10" class="caja"/>
+<text x="470" y="96" class="t t-s t-b" text-anchor="middle">manda HTML vacío</text>
+<rect x="580" y="64" width="180" height="56" rx="10" class="c-apl"/>
+<text x="670" y="96" class="t t-s t-b" text-anchor="middle">pide datos y dibuja</text>
+<text x="870" y="97" class="t t-s" text-anchor="middle">al día · poco</text>
+<text x="30" y="168" class="t t-b">SSR</text>
+<text x="30" y="184" class="t t-xs t-m">servidor</text>
+<rect x="180" y="136" width="180" height="56" rx="8" class="caja" style="stroke-dasharray:4 4;opacity:.6"/>
+<text x="270" y="169" class="t t-s t-m" text-anchor="middle">nada</text>
+<rect x="380" y="136" width="180" height="56" rx="10" class="c-red"/>
+<text x="470" y="168" class="t t-s t-b" text-anchor="middle">consulta y dibuja</text>
+<rect x="580" y="136" width="180" height="56" rx="10" class="c-tra"/>
+<text x="670" y="168" class="t t-s t-b" text-anchor="middle">hidrata</text>
+<text x="870" y="169" class="t t-s" text-anchor="middle">al día · mucho</text>
+<text x="30" y="240" class="t t-b">SSG</text>
+<text x="30" y="256" class="t t-xs t-m">estático</text>
+<rect x="180" y="208" width="180" height="56" rx="10" class="c-red"/>
+<text x="270" y="240" class="t t-s t-b" text-anchor="middle">dibuja todo</text>
+<rect x="380" y="208" width="180" height="56" rx="10" class="caja"/>
+<text x="470" y="240" class="t t-s t-b" text-anchor="middle">sirve el archivo</text>
+<rect x="580" y="208" width="180" height="56" rx="10" class="c-tra"/>
+<text x="670" y="240" class="t t-s t-b" text-anchor="middle">hidrata (si hay JS)</text>
+<text x="870" y="241" class="t t-s" text-anchor="middle">del build · casi nada</text>
+<text x="30" y="312" class="t t-b">ISR</text>
+<text x="30" y="328" class="t t-xs t-m">incremental</text>
+<rect x="180" y="280" width="180" height="56" rx="10" class="c-red"/>
+<text x="270" y="312" class="t t-s t-b" text-anchor="middle">dibuja todo</text>
+<rect x="380" y="280" width="180" height="56" rx="10" class="c-red"/>
+<text x="470" y="312" class="t t-s t-b" text-anchor="middle">regenera cada 60 s</text>
+<rect x="580" y="280" width="180" height="56" rx="10" class="c-tra"/>
+<text x="670" y="312" class="t t-s t-b" text-anchor="middle">hidrata (si hay JS)</text>
+<text x="870" y="313" class="t t-s" text-anchor="middle">hasta 60 s viejos · poco</text>
+<rect x="30" y="358" width="16" height="12" rx="3" class="c-red"/><text x="52" y="369" class="t t-s">aquí se dibuja la lista de tareas</text>
+<rect x="330" y="358" width="16" height="12" rx="3" class="c-apl"/><text x="352" y="369" class="t t-s">el navegador dibuja</text>
+<rect x="630" y="358" width="16" height="12" rx="3" class="c-tra"/><text x="652" y="369" class="t t-s">el navegador conecta eventos al HTML que ya llegó</text>
+</svg></div><figcaption><b>Cuándo y dónde nace el HTML.</b> Cuatro filas, una por estrategia, y tres columnas, una por momento: al construir el sitio, al llegar la petición al servidor y en el navegador. Un recuadro lleno marca dónde se dibuja la lista de tareas. En CSR, todo ocurre en el navegador. En SSR, en el servidor en cada petición, y el navegador hidrata. En SSG, al construir, una sola vez. En ISR, al construir y otra vez en segundo plano cada cierto tiempo (aquí, cada 60 segundos). A la derecha, qué tan frescos son los datos y cuánto trabaja el servidor por cada visita.</figcaption></figure><div class="prose"><p>Ninguna es la mejor en todo. La lista de tareas de cada usuario cambia en cada clic y es privada: SSG no sirve, porque no se puede generar de antemano una página para cada persona. La página «Acerca de» de la aplicación no cambia nunca: generarla en cada petición es trabajo tirado. Por eso los frameworks actuales permiten elegir la estrategia <b>por ruta</b>: SSG para las páginas de contenido, SSR para las privadas o muy cambiantes, CSR para un panel interno que nadie indexa.</p><p>En Next.js, por ejemplo, una página que genera el servidor y vuelve a generarse cada 60 segundos se declara así (con el enrutador de la carpeta <code>app</code>, desde la versión 13):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// app/tareas/page.jsx: un componente que corre en el servidor</span>
+<span class="ln">export const revalidate = 60;          // ISR: regenerar como mucho cada 60 segundos</span>
+<span class="ln"></span>
+<span class="ln">export default async function Tareas() {</span>
+<span class="ln">  const res = await fetch("https://api.ejemplo.com/api/v1/tareas");</span>
+<span class="ln">  const { data } = await res.json();   // el sobre { "data": [...] } de la API</span>
+<span class="ln">  return (</span>
+<span class="ln">    &lt;ul&gt;</span>
+<span class="ln">      {data.map(t =&gt; &lt;li key={t.id}&gt;{t.hecha ? "✔ " : ""}{t.titulo}&lt;/li&gt;)}</span>
+<span class="ln">    &lt;/ul&gt;</span>
+<span class="ln">  );</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El componente es <code>async</code> y hace <code>fetch</code> en el servidor: el navegador recibe el <code>&lt;ul&gt;</code> con las tres tareas ya escritas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>CSR frente a SSR con el código de ejemplo</h3></div><p>Vas a correr la versión del capítulo 14 de la lista de tareas, que muestra la misma página dibujada de cuatro maneras, y a comparar lo que manda el servidor. Necesitas Node 20 o más nuevo (<code>node --version</code>) y la carpeta <code>tareas-ejemplo</code> del curso, descargada de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">tareas-ejemplo.zip</a>. No hay nada que instalar con <code>npm</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd tareas-ejemplo\cap14-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node servidor.mjs</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap14-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>node servidor.mjs</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Deja esa terminal abierta y abre otra. Pide las dos páginas con <code>curl</code> y cuenta en cuántas líneas del HTML que llega aparece «Comprar pan»:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -s http://localhost:8000/csr | Select-String -Pattern "Comprar pan" -SimpleMatch -AllMatches | Measure-Object | Select-Object -ExpandProperty Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s http://localhost:8000/ssr | Select-String -Pattern "Comprar pan" -SimpleMatch -AllMatches | Measure-Object | Select-Object -ExpandProperty Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -s http://localhost:8000/csr | grep -c "Comprar pan"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s http://localhost:8000/ssr | grep -c "Comprar pan"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Abre http://localhost:8000/csr y http://localhost:8000/ssr en el navegador. En cada una, presiona Ctrl+U (en macOS, Opción+Cmd+U) para ver el código fuente.</span></li><li><span>En las herramientas de desarrollador (F12), abre el menú de comandos con Ctrl+Shift+P (en macOS, Cmd+Shift+P), escribe «Disable JavaScript», elígelo y recarga las dos páginas. Vuelve a activarlo al terminar con «Enable JavaScript».</span></li></ol><p><b>Qué observar:</b> el HTML de <code>/csr</code> no trae las tareas (el conteo da 0): las dibuja el navegador después de pedirlas a la API. El de <code>/ssr</code> las trae escritas, y además una copia de los datos dentro de un <code>&lt;script type="application/json"&gt;</code>, que el navegador usará para hidratar. Por eso el conteo de <code>/ssr</code> da 2: los datos viajan dos veces, una como HTML y otra como JSON. Sin JavaScript, <code>/csr</code> queda en blanco y <code>/ssr</code> muestra la lista, aunque sus botones no hacen nada.</p></div></section>
+<section><h2>La hidratación y su costo</h2><div class="prose"><p>Una página dibujada en el servidor llega como HTML: se ve, pero no responde. Los botones no tienen manejadores de eventos, el contador no sabe recalcularse, el formulario no sabe agregar una tarea sin recargar. Para que la página cobre vida, el navegador descarga el JavaScript de los mismos componentes, los ejecuta y <b>conecta</b> el resultado con el HTML que ya está en pantalla, en lugar de crearlo de nuevo. Ese proceso se llama <b>hidratación</b> (<i>hydration</i>): el HTML seco recibe el agua del JavaScript.</p></div><figure class="fig fig-flujo" id="14-diagrama-3"><div class="lienzo"><svg viewBox="0 0 980 470" style="min-width:740px" role="img" aria-label="Diagrama de secuencia del renderizado en el servidor con hidratación: el navegador pide la página, el servidor pide las tareas a la API, las recibe, dibuja y responde con HTML y estado; la lista se ve; el navegador pide el JavaScript, lo recibe y lo ejecuta sobre el HTML existente; recién entonces responde. Entre ver y responder está el valle">
+<defs><marker id="c14d3-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c14d3-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c14d3-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c14d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="30" y="14" width="200" height="50" rx="12" class="d-casa"/><text x="130" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text><text x="130" y="54" class="t t-s" text-anchor="middle">el teléfono</text>
+<path d="M130 64V440" class="vida"/>
+<rect x="330" y="14" width="200" height="50" rx="12" class="d-oper"/><text x="430" y="36" class="t t-xs t-b k-oper" text-anchor="middle">SERVIDOR</text><text x="430" y="54" class="t t-s" text-anchor="middle">el metaframework</text>
+<path d="M430 64V440" class="vida"/>
+<rect x="590" y="14" width="200" height="50" rx="12" class="d-inet"/><text x="690" y="36" class="t t-xs t-b k-inet" text-anchor="middle">API</text><text x="690" y="54" class="t t-s" text-anchor="middle">datos de las tareas</text>
+<path d="M690 64V440" class="vida"/>
+<path d="M133 96H426" class="ln s-apl" style="stroke-width:2" marker-end="url(#c14d3-apl)"/><text x="280" y="89" class="t t-s t-b k-apl" text-anchor="middle">① GET /ssr</text>
+<path d="M433 136H686" class="ln s-red" style="stroke-width:2" marker-end="url(#c14d3-red)"/><text x="560" y="129" class="t t-s t-b k-red" text-anchor="middle">② GET /api/v1/tareas</text>
+<path d="M687 176H434" class="ln s-red" style="stroke-width:2" marker-end="url(#c14d3-red)"/><text x="560" y="169" class="t t-s t-b k-red" text-anchor="middle">③ 200 {"data": [3 tareas]}</text>
+<rect x="440" y="190" width="150" height="26" rx="6" class="caja"/><text x="515" y="207" class="t t-xs" text-anchor="middle">ejecuta los componentes</text>
+<path d="M427 240H134" class="ln s-apl" style="stroke-width:2" marker-end="url(#c14d3-apl)"/><text x="280" y="233" class="t t-s t-b k-apl" text-anchor="middle">④ 200 HTML con la lista + estado en JSON</text>
+<rect x="20" y="250" width="100" height="40" rx="6" class="c-red"/><text x="70" y="267" class="t t-xs t-b" text-anchor="middle">SE VE</text><text x="70" y="281" class="t t-xs" text-anchor="middle">primer contenido</text>
+<path d="M133 310H426" class="ln s-tra" style="stroke-width:2" marker-end="url(#c14d3-tra)"/><text x="280" y="303" class="t t-s t-b k-tra" text-anchor="middle">⑤ GET /publico/hidratar.mjs</text>
+<path d="M427 350H134" class="ln s-tra" style="stroke-width:2" marker-end="url(#c14d3-tra)"/><text x="280" y="343" class="t t-s t-b k-tra" text-anchor="middle">⑥ 200 JavaScript de los componentes</text>
+<rect x="140" y="368" width="250" height="26" rx="6" class="caja"/><text x="265" y="385" class="t t-xs" text-anchor="middle">⑦ ejecuta y conecta eventos al HTML existente</text>
+<rect x="20" y="398" width="100" height="40" rx="6" class="c-tra"/><text x="70" y="415" class="t t-xs t-b" text-anchor="middle">RESPONDE</text><text x="70" y="429" class="t t-xs" text-anchor="middle">interactiva</text>
+<rect x="800" y="84" width="8" height="160" rx="3" class="c-red"/><text x="816" y="160" class="t t-s t-b">el servidor</text><text x="816" y="175" class="t t-s">consulta y dibuja</text>
+<rect x="800" y="248" width="8" height="150" rx="3" style="fill:var(--warm-soft);stroke:var(--warm)"/><text x="816" y="315" class="t t-s t-b" style="fill:var(--warm)">el valle</text><text x="816" y="330" class="t t-s">se ve, pero</text><text x="816" y="345" class="t t-s">no responde</text>
+<text x="20" y="462" class="t t-s t-m">El tiempo corre hacia abajo. En CSR, los pasos ② y ③ ocurren después del ⑦, desde el navegador, y la lista no se ve hasta el final.</text>
+</svg></div><figcaption><b>El flujo de una página con SSR e hidratación.</b> Tres participantes: el navegador, el servidor y la API con los datos. ① El navegador pide <code>/ssr</code>. ② El servidor pide las tareas a la API y ③ las recibe. ④ El servidor ejecuta los componentes y responde con el HTML de la lista y el estado serializado. En ese momento la lista <b>se ve</b> (primer contenido). ⑤ El navegador pide el JavaScript y ⑥ lo recibe. ⑦ Ejecuta los componentes sobre el HTML existente y conecta los eventos: recién ahí la página <b>responde</b>. La franja ámbar de la derecha, entre ④ y ⑦, es el valle: la página parece lista pero no hace nada.</figcaption></figure><div class="prose"><p>La hidratación tiene tres costos que conviene nombrar:</p><ol class="steps"><li><span><b>El valle entre ver y poder usar.</b> Entre el primer contenido y la hidratación completa, la página parece lista pero ignora los clics. En un teléfono rápido son unas décimas de segundo; en uno lento pueden ser varios segundos, y el usuario toca un botón que no hace nada. Las métricas del navegador separan los dos momentos: el <b>primer dibujo con contenido</b> (<i>First Contentful Paint</i>, FCP) y el <b>tiempo hasta ser interactiva</b> (<i>Time to Interactive</i>, TTI). Las métricas que hoy usa Google para medir la experiencia, las Core Web Vitals, se ven a fondo en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 10 «Rendimiento: Core Web Vitals»</a>.</span></li><li><span><b>El trabajo doble.</b> El servidor ejecutó los componentes para producir el HTML, y el navegador los vuelve a ejecutar para saber dónde conectar cada evento. Además, los datos viajan dos veces: escritos en el HTML y serializados en un JSON para que el cliente reconstruya el estado sin volver a pedirlo.</span></li><li><span><b>El desajuste</b> (<i>hydration mismatch</i>). Si el HTML que generó el servidor no coincide con lo que calcula el cliente (por ejemplo, una fecha «hace 2 minutos» que en el navegador ya es «hace 3 minutos»), el framework tiene que corregir el DOM o avisar de un error. Por eso un componente que se hidrata no puede depender de cosas que solo existen en un lado, como <code>window</code> o la hora local, sin cuidado especial.</span></li></ol></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La hidratación en cámara lenta</h3></div><p class="hint">Presiona «Cargar la página» y mira cómo cada pieza de la lista pasa de HTML que solo se ve (gris) a HTML que responde (color). Mientras carga, intenta marcar una tarea o agregar «Regar las plantas». Cambia la estrategia y repite: en la hidratación completa, los clics tempranos se pierden; en la progresiva, la pieza que tocas se hidrata primero; con islas, las partes que no se mueven nunca se hidratan.</p><style>
+[id="14-lab-2"] .c14h-pag{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);display:grid;gap:6px}
+[id="14-lab-2"] .c14h-p{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;border:1.5px dashed var(--line);background:var(--paper);transition:border-color .2s,background .2s}
+[id="14-lab-2"] .c14h-p.viva{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+[id="14-lab-2"] .c14h-p.hidr{border-style:solid;border-color:var(--warm);background:var(--warm-soft)}
+[id="14-lab-2"] .c14h-p.est{border-style:solid;border-color:var(--line);background:var(--card)}
+[id="14-lab-2"] .c14h-p.nada{opacity:.35}
+[id="14-lab-2"] .c14h-e{font:700 .66rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+[id="14-lab-2"] .c14h-p.viva .c14h-e{color:var(--good)}
+[id="14-lab-2"] .c14h-p.hidr .c14h-e{color:var(--warm)}
+[id="14-lab-2"] .c14h-ui{display:flex;gap:8px;align-items:center;min-width:0;font-size:.9rem}
+[id="14-lab-2"] .c14h-ui button{font:600 .82rem var(--f-display);padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="14-lab-2"] .c14h-ui button.c14h-caja{width:24px;height:24px;padding:0;display:grid;place-items:center;font-size:.9rem;flex:none}
+[id="14-lab-2"] .c14h-ui button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[id="14-lab-2"] .c14h-ui s{color:var(--muted)}
+[id="14-lab-2"] .c14h-flash{animation:c14hf .5s}
+@keyframes c14hf{0%{box-shadow:0 0 0 3px var(--warm)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){[id="14-lab-2"] .c14h-flash{animation:none}}
+[id="14-lab-2"] .c14h-bar{height:10px;border-radius:5px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+[id="14-lab-2"] .c14h-bar i{display:block;height:100%;background:var(--c-tra);width:0;transition:width .2s}
+[id="14-lab-2"] .c14h-log{font:500 .78rem var(--f-mono);color:var(--muted);max-height:110px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+</style>
+<div class="opciones">
+  <label>Estrategia <select id="c14h-modo">
+    <option value="completa">Completa</option>
+    <option value="selectiva">Progresiva y selectiva</option>
+    <option value="islas">Islas</option>
+    <option value="htmx">HTML por la red</option>
+  </select></label>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c14h-vel">Cámara lenta: milisegundos por paso</label><input type="range" id="c14h-vel" min="200" max="1500" step="50" value="700"><output id="c14h-velv">700 ms</output></div>
+</div>
+<div class="btns"><button type="button" id="c14h-ir">Cargar la página</button></div>
+<div><span class="hint" id="c14h-fase">El servidor ya mandó el HTML. Presiona «Cargar la página» para empezar a bajar el JavaScript.</span>
+<div class="c14h-bar" aria-hidden="true"><i id="c14h-prog"></i></div></div>
+<div class="c14h-pag" id="c14h-pag"></div>
+<div class="readout texto" id="c14h-out" aria-live="polite"></div></div><div class="prose"><p>Los frameworks atacan esos costos de varias maneras. React 18 (2022) agregó la <b>hidratación selectiva</b> (<i>selective hydration</i>): la página se hidrata por partes y, si el usuario toca una que todavía no está lista, esa pasa adelante en la fila y el clic se reproduce cuando termina. También agregó el <b>renderizado en flujo</b> (<i>streaming</i>): el servidor manda el HTML por partes a medida que tiene los datos, en vez de esperar a la consulta más lenta. Otros proponen eliminar la hidratación por completo: Qwik, por ejemplo, la reemplaza por una técnica que llama «resumibilidad». Las dos ideas que más se extendieron, las islas y los Server Components, vienen en las secciones siguientes.</p></div></section>
+<section><h2>Next.js, Nuxt, SvelteKit y Remix</h2><div class="prose"><p>Hacer SSR con hidratación a mano es laborioso: hay que ejecutar los componentes en el servidor, serializar el estado, mandar el JavaScript correcto para cada página y conectar todo en el cliente. Los <b>metaframeworks</b> (<i>meta-frameworks</i>) lo empaquetan: un framework de interfaz más un servidor, un enrutador por archivos y un sistema de construcción.</p><ul><li><b>Next.js</b> (2016), creado por la empresa Zeit, hoy Vercel, sobre React. Fue el primero en hacer del SSR algo cotidiano: cada archivo de la carpeta de páginas es una ruta que se puede generar de antemano, en cada petición o, desde 2020, con ISR. Desde la versión 13 (2022) su enrutador <code>app</code> usa React Server Components.</li><li><b>Nuxt</b> (2016), el equivalente para Vue, presentado pocos días después de Next.js e inspirado en él.</li><li><b>SvelteKit</b> (versión 1.0 en 2022), el de Svelte, con un énfasis especial en que los formularios funcionen aunque el JavaScript no haya cargado.</li><li><b>Remix</b> (publicado como código abierto en 2021), de los autores de React Router. Su idea fue volver a los fundamentos de la web: formularios HTML de verdad, Post/Redirect/Get, cabeceras de caché. En 2024 se integró en React Router 7.</li></ul><p>Lo interesante, desde la mirada de este curso, es cuántos patrones viejos juntan. El enrutado por archivos es el Front Controller. El renderizado en el servidor es Template View. Las acciones de formulario de Remix y SvelteKit son Post/Redirect/Get. La navegación posterior es la SPA. La división de código por ruta es la carga diferida. Un metaframework es, en buena medida, el curso entero en una caja. Cómo se usan estos frameworks en un proyecto real está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>.</p></div></section>
+<section><h2>Astro y las islas</h2><div class="prose"><p>Las técnicas anteriores tienen algo en común: después del HTML, mandan el JavaScript de <b>toda</b> la página y la hidratan entera. Pero en la mayoría de las páginas casi nada se mueve. En la lista de tareas, el encabezado, los textos y el pie son estáticos; solo el formulario, las casillas y el contador necesitan JavaScript.</p><p>La <b>arquitectura de islas</b> (<i>islands architecture</i>) parte de esa observación. La página es un mar de HTML estático, generado en el servidor, con unas pocas islas interactivas, cada una con su propio JavaScript, que se hidratan por separado. El nombre lo puso Katie Sylor-Miller, arquitecta de frontend de Etsy, en 2019, y lo popularizó Jason Miller, creador de Preact, en un artículo de 2020.</p></div><figure class="fig fig-esquema" id="14-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 440" style="min-width:720px" role="img" aria-label="Una página de la lista de tareas como un mar de HTML estático con tres islas interactivas: el formulario con client:load, el contador de pendientes con client:idle y un panel de estadísticas con client:visible. Debajo, 6 KB de JavaScript de las islas frente a 45 KB de la página hidratada entera">
+<rect x="40" y="20" width="560" height="340" rx="14" class="caja" style="fill:var(--paper)"/>
+<text x="60" y="44" class="t t-xs t-b t-m">MAR DE HTML ESTÁTICO · SIN JAVASCRIPT</text>
+<rect x="60" y="56" width="520" height="36" rx="6" class="caja"/><text x="76" y="79" class="t t-b">Mis tareas</text>
+<rect x="60" y="104" width="520" height="50" rx="10" class="c-fis"/>
+<text x="320" y="125" class="t t-s t-b" text-anchor="middle">Formulario: «Regar las plantas» + Agregar</text>
+<text x="320" y="141" class="t t-xs t-mono" text-anchor="middle">isla · client:load</text>
+<rect x="60" y="168" width="520" height="28" rx="6" class="caja"/><text x="80" y="187" class="t t-s">1. Comprar pan</text>
+<rect x="60" y="202" width="520" height="28" rx="6" class="caja"/><text x="80" y="221" class="t t-s">✔ 2. Pagar la luz</text>
+<rect x="60" y="236" width="520" height="28" rx="6" class="caja"/><text x="80" y="255" class="t t-s">3. Llamar a la abuela</text>
+<rect x="60" y="274" width="250" height="50" rx="10" class="c-tra"/>
+<text x="185" y="295" class="t t-s t-b" text-anchor="middle">Contador: 2 pendientes</text>
+<text x="185" y="311" class="t t-xs t-mono" text-anchor="middle">isla · client:idle</text>
+<rect x="330" y="274" width="250" height="50" rx="10" class="c-apl"/>
+<text x="455" y="295" class="t t-s t-b" text-anchor="middle">Panel de estadísticas</text>
+<text x="455" y="311" class="t t-xs t-mono" text-anchor="middle">isla · client:visible</text>
+<rect x="60" y="334" width="520" height="18" rx="4" class="caja"/><text x="320" y="347" class="t t-xs t-m" text-anchor="middle">pie de página</text>
+<text x="640" y="60" class="t t-xs t-b">CUÁNDO SE HIDRATA CADA ISLA</text>
+<rect x="640" y="76" width="16" height="40" rx="4" class="c-fis"/><text x="666" y="92" class="t t-s t-b t-mono">client:load</text><text x="666" y="109" class="t t-s">apenas carga la página</text>
+<rect x="640" y="132" width="16" height="40" rx="4" class="c-tra"/><text x="666" y="148" class="t t-s t-b t-mono">client:idle</text><text x="666" y="165" class="t t-s">cuando el navegador está libre</text>
+<rect x="640" y="188" width="16" height="40" rx="4" class="c-apl"/><text x="666" y="204" class="t t-s t-b t-mono">client:visible</text><text x="666" y="221" class="t t-s">cuando aparece en pantalla</text>
+<text x="640" y="268" class="t t-s">Lo gris nunca descarga JavaScript.</text>
+<text x="640" y="286" class="t t-s">Cada isla carga el suyo por separado.</text>
+<text x="40" y="392" class="t t-xs t-b">JAVASCRIPT QUE SE DESCARGA</text>
+<rect x="250" y="380" width="54" height="16" rx="4" class="c-fis" style="fill:var(--c-fis)"/><text x="312" y="393" class="t t-s">6 KB: solo las islas</text>
+<rect x="250" y="404" width="405" height="16" rx="4" class="c-red" style="fill:var(--c-red)"/><text x="663" y="417" class="t t-s">45 KB: la página hidratada entera</text>
+<text x="40" y="436" class="t t-xs t-m">CIFRAS DEL EJEMPLO, NO DE UNA MEDICIÓN</text>
+</svg></div><figcaption><b>Una página con islas.</b> La lista de tareas dibujada como un mar de HTML estático (gris): el encabezado, el título de cada tarea y el pie. Encima, tres islas de color, cada una con su JavaScript y su momento de carga: el formulario (<code>client:load</code>, apenas carga la página), el contador de pendientes (<code>client:idle</code>, cuando el navegador esté libre) y un panel de estadísticas al final (<code>client:visible</code>, cuando aparezca en pantalla). Debajo, el peso del JavaScript: 6 KB de islas frente a los 45 KB que mandaría la misma página hidratada entera (cifras del ejemplo, no de una medición).</figcaption></figure><div class="prose"><p><b>Astro</b> (versión 1.0 en 2022) es el framework que hizo popular la idea. Una página de Astro se genera en el servidor, por defecto sin nada de JavaScript. Los componentes interactivos, que pueden estar escritos en React, Vue, Svelte, Solid o como Web Components, se marcan con una directiva que dice cuándo hidratarlos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">---</span>
+<span class="ln">// Página de Astro: lo de arriba corre en el servidor, al construir o en cada petición</span>
+<span class="ln">import Formulario from "../componentes/Formulario.jsx";</span>
+<span class="ln">import Contador from "../componentes/Contador.svelte";</span>
+<span class="ln">const tareas = await (await fetch("https://api.ejemplo.com/api/v1/tareas")).json();</span>
+<span class="ln">---</span>
+<span class="ln">&lt;h1&gt;Mis tareas&lt;/h1&gt;</span>
+<span class="ln">&lt;ul&gt;{tareas.data.map(t =&gt; &lt;li&gt;{t.titulo}&lt;/li&gt;)}&lt;/ul&gt;   </span>
+<span class="ln">&lt;Formulario client:load /&gt;                              </span>
+<span class="ln">&lt;Contador client:visible pendientes={2} /&gt;              </span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El resultado es una página que se ve tan rápido como una estática y que solo paga JavaScript por lo que se mueve. El límite está en las aplicaciones donde casi todo es interactivo, como un editor o un tablero: ahí la página es más isla que mar, y una SPA o un metaframework clásico encaja mejor.</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La misma página en CSR, SSR y con islas, con su tiempo hasta ser interactiva</h3></div><p class="hint">Elige una estrategia, la red y el teléfono, y mira la cascada: cuándo llega el HTML, cuándo el JavaScript, cuándo se ve la lista y cuándo responde. Mueve el reloj para ver cómo luce la página en cada instante. La red y los tiempos están simulados con un modelo sencillo; lo que importa es comparar.</p><style>
+[id="14-lab-1"] .c14t-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0}
+[id="14-lab-1"] .c14t-filas{display:grid;gap:8px}
+[id="14-lab-1"] .c14t-fila{display:grid;gap:3px;padding:4px 6px;border-radius:8px;border:1.5px solid transparent;cursor:pointer;background:none;text-align:left;color:var(--ink);font:inherit;width:100%}
+[id="14-lab-1"] .c14t-fila.sel{border-color:var(--accent);background:var(--accent-soft)}
+[id="14-lab-1"] .c14t-fila:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[id="14-lab-1"] .c14t-nom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font:600 .8rem var(--f-display)}
+[id="14-lab-1"] .c14t-nom span{color:var(--muted);font:500 .74rem var(--f-mono);white-space:nowrap}
+[id="14-lab-1"] .c14t-barra{position:relative;height:18px;background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+[id="14-lab-1"] .c14t-barra i{position:absolute;top:0;bottom:0}
+[id="14-lab-1"] .c14t-barra b{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:1px}
+[id="14-lab-1"] .c14t-barra .c14t-reloj{background:var(--ink);width:2px;opacity:.8}
+[id="14-lab-1"] .c14t-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font:500 .75rem var(--f-display);color:var(--muted)}
+[id="14-lab-1"] .c14t-ley i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+[id="14-lab-1"] .c14t-vista{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);min-height:150px;display:grid;gap:6px;align-content:start}
+[id="14-lab-1"] .c14t-vista h5{margin:0;font:700 .9rem var(--f-display)}
+[id="14-lab-1"] .c14t-vista .c14t-t{display:flex;gap:8px;align-items:center;font-size:.88rem;padding:4px 6px;border-radius:6px;background:var(--paper)}
+[id="14-lab-1"] .c14t-vista .c14t-c{width:14px;height:14px;border:2px solid var(--muted);border-radius:3px;flex:none}
+[id="14-lab-1"] .c14t-vista.viva .c14t-c{border-color:var(--good)}
+[id="14-lab-1"] .c14t-vista .c14t-c.h{background:var(--muted)}
+[id="14-lab-1"] .c14t-vista.viva .c14t-c.h{background:var(--good)}
+[id="14-lab-1"] .c14t-vista .c14t-btn{justify-self:start;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--muted);font:600 .8rem var(--f-display)}
+[id="14-lab-1"] .c14t-vista.viva .c14t-btn{background:var(--accent);color:var(--card);border-color:var(--accent)}
+[id="14-lab-1"] .c14t-blanco{display:grid;place-items:center;min-height:130px;color:var(--muted);font-size:.88rem;text-align:center}
+[id="14-lab-1"] .c14t-estado{font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+</style>
+<div class="opciones">
+  <label>Red <select id="c14t-red"><option value="0">Wi-Fi rápida</option><option value="1" selected>4G normal</option><option value="2">3G lenta</option></select></label>
+  <label>Dispositivo <select id="c14t-cpu"><option value="0">Computadora</option><option value="1" selected>Teléfono de gama media</option><option value="2">Teléfono barato</option></select></label>
+</div>
+<div class="ctls">
+  <div class="ctl"><label for="c14t-js">JavaScript de la aplicación (KB comprimidos)</label><input type="range" id="c14t-js" min="20" max="400" step="10" value="150"><output id="c14t-jsv">150 KB</output></div>
+  <div class="ctl"><label for="c14t-t">Reloj: cómo se ve la página en el instante</label><input type="range" id="c14t-t" min="0" max="1000" step="1" value="1000"><output id="c14t-tv">—</output></div>
+</div>
+<span class="c14t-rot">La cascada de cada estrategia (toca una fila para elegirla)</span>
+<div class="c14t-filas" id="c14t-filas"></div>
+<div class="c14t-ley"><span><i style="background:var(--line)"></i>conexión</span><span><i style="background:var(--c-red)"></i>servidor trabaja</span><span><i style="background:var(--d-inet)"></i>baja el HTML</span><span><i style="background:var(--c-tra)"></i>baja el JavaScript</span><span><i style="background:var(--c-fis)"></i>ejecuta o hidrata</span><span><i style="background:var(--d-sis)"></i>pide los datos a la API</span><span><i style="background:var(--good)"></i>se ve</span><span><i style="background:var(--warm)"></i>responde</span></div>
+<span class="c14t-rot" id="c14t-vtit">Así se ve</span>
+<div class="c14t-vista" id="c14t-vista" aria-live="polite"></div>
+<div class="readout texto" id="c14t-out" aria-live="polite"></div></div></section>
+<section><h2>React Server Components</h2><div class="prose"><p>Las islas separan la página en «estático» e «interactivo». Los <b>React Server Components</b> (RSC) llevan esa separación al interior de un árbol de componentes de React. El equipo de React los presentó en diciembre de 2020; Next.js los adoptó en su enrutador <code>app</code> (versión 13, 2022) y pasaron a ser parte estable de React con la versión 19, en diciembre de 2024.</p><p>La idea es que hay dos clases de componentes:</p><ul><li>Los <b>componentes de servidor</b> (<i>Server Components</i>) corren solo en el servidor, al construir o en cada petición. Pueden ser <code>async</code>, consultar la base de datos o leer archivos directamente, y su código <b>nunca llega al navegador</b>. Son el valor por defecto.</li><li>Los <b>componentes de cliente</b> (<i>Client Components</i>) se marcan con la directiva <code>"use client"</code> al principio del archivo. Se dibujan en el servidor la primera vez y después se hidratan en el navegador, como siempre. Son los únicos que pueden tener estado y manejadores de eventos.</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// ListaTareas.jsx: componente de servidor (sin directiva)</span>
+<span class="ln">import { db } from "./db.js";                       // nunca llega al navegador</span>
+<span class="ln">import CasillaTarea from "./CasillaTarea.jsx";</span>
+<span class="ln"></span>
+<span class="ln">export default async function ListaTareas() {</span>
+<span class="ln">  const tareas = await db.query("SELECT id, titulo, hecha FROM tareas");</span>
+<span class="ln">  return &lt;ul&gt;{tareas.map(t =&gt; &lt;li key={t.id}&gt;&lt;CasillaTarea tarea={t} /&gt; {t.titulo}&lt;/li&gt;)}&lt;/ul&gt;;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// CasillaTarea.jsx: componente de cliente</span>
+<span class="ln">"use client";</span>
+<span class="ln">import { useState } from "react";</span>
+<span class="ln">export default function CasillaTarea({ tarea }) {</span>
+<span class="ln">  const [hecha, setHecha] = useState(tarea.hecha);</span>
+<span class="ln">  return &lt;input type="checkbox" checked={hecha} onChange={() =&gt; setHecha(!hecha)} /&gt;;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="14-diagrama-5"><div class="lienzo"><svg viewBox="0 0 980 420" style="min-width:740px" role="img" aria-label="Árbol de componentes de la lista de tareas con React Server Components: Pagina, Encabezado, ListaTareas e ItemTarea son componentes de servidor; Formulario, Contador y CasillaTarea son componentes de cliente con use client. Entre servidor y navegador viaja la carga útil de RSC; el paquete de JavaScript solo contiene los tres componentes de cliente">
+<defs><marker id="c14d5-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<path d="M375 92L165 130" class="ln"/>
+<path d="M375 92L375 130" class="ln"/>
+<path d="M375 92L585 130" class="ln"/>
+<path d="M165 182L165 230" class="ln"/>
+<path d="M585 182L585 230" class="ln"/>
+<path d="M585 282L585 330" class="ln"/>
+<rect x="300" y="40" width="150" height="52" rx="10" class="c-red"/>
+<text x="375" y="62" class="t t-s t-b t-mono" text-anchor="middle">Pagina</text>
+<text x="375" y="78" class="t t-xs t-m" text-anchor="middle">servidor</text>
+<rect x="90" y="130" width="150" height="52" rx="10" class="c-red"/>
+<text x="165" y="152" class="t t-s t-b t-mono" text-anchor="middle">Encabezado</text>
+<text x="165" y="168" class="t t-xs t-m" text-anchor="middle">servidor</text>
+<rect x="300" y="130" width="150" height="52" rx="10" class="c-fis"/>
+<text x="375" y="152" class="t t-s t-b t-mono" text-anchor="middle">Formulario</text>
+<text x="375" y="168" class="t t-xs t-mono" text-anchor="middle">"use client"</text>
+<rect x="510" y="130" width="150" height="52" rx="10" class="c-red"/>
+<text x="585" y="152" class="t t-s t-b t-mono" text-anchor="middle">ListaTareas</text>
+<text x="585" y="168" class="t t-xs t-m" text-anchor="middle">servidor</text>
+<rect x="90" y="230" width="150" height="52" rx="10" class="c-fis"/>
+<text x="165" y="252" class="t t-s t-b t-mono" text-anchor="middle">Contador</text>
+<text x="165" y="268" class="t t-xs t-mono" text-anchor="middle">"use client"</text>
+<rect x="510" y="230" width="150" height="52" rx="10" class="c-red"/>
+<text x="585" y="252" class="t t-s t-b t-mono" text-anchor="middle">ItemTarea</text>
+<text x="585" y="268" class="t t-xs t-m" text-anchor="middle">servidor</text>
+<rect x="510" y="330" width="150" height="52" rx="10" class="c-fis"/>
+<text x="585" y="352" class="t t-s t-b t-mono" text-anchor="middle">CasillaTarea</text>
+<text x="585" y="368" class="t t-xs t-mono" text-anchor="middle">"use client"</text>
+<text x="300" y="404" class="t t-s t-m" text-anchor="middle">ItemTarea se repite por cada tarea (3 veces); aquí se dibuja una.</text>
+<path d="M700 60V380" class="vida"/>
+<text x="710" y="40" class="t t-xs t-b">LO QUE VIAJA AL NAVEGADOR</text>
+<rect x="720" y="60" width="240" height="80" rx="10" class="caja"/>
+<text x="840" y="88" class="t t-s t-b" text-anchor="middle">Carga útil de RSC</text>
+<text x="840" y="104" class="t t-xs t-m" text-anchor="middle">árbol ya resuelto, con huecos</text>
+<text x="840" y="120" class="t t-xs t-m" text-anchor="middle">para los componentes de cliente</text>
+<rect x="720" y="160" width="240" height="64" rx="10" class="c-fis"/>
+<text x="840" y="188" class="t t-s t-b" text-anchor="middle">JavaScript del paquete</text>
+<text x="840" y="204" class="t t-xs t-m" text-anchor="middle">Formulario, Contador, CasillaTarea</text>
+<rect x="720" y="244" width="240" height="64" rx="10" class="c-red"/>
+<text x="840" y="264" class="t t-s t-b" text-anchor="middle">Nunca viaja</text>
+<text x="840" y="280" class="t t-xs t-m" text-anchor="middle">Pagina, Encabezado, ListaTareas,</text>
+<text x="840" y="296" class="t t-xs t-m" text-anchor="middle">ItemTarea, la consulta a la base</text>
+<rect x="720" y="330" width="16" height="12" rx="3" class="c-red"/><text x="742" y="341" class="t t-s">componente de servidor</text>
+<rect x="720" y="352" width="16" height="12" rx="3" class="c-fis"/><text x="742" y="363" class="t t-s">componente de cliente (se hidrata)</text>
+</svg></div><figcaption><b>Un árbol con componentes de servidor y de cliente.</b> El árbol de la lista de tareas: <code>Pagina</code>, <code>Encabezado</code>, <code>ListaTareas</code> y cada <code>ItemTarea</code> son componentes de servidor (azul): corren en el servidor, consultan los datos y no mandan código. <code>CasillaTarea</code>, <code>Formulario</code> y <code>Contador</code> son componentes de cliente (ámbar, con <code>"use client"</code>): su código viaja y se hidrata. Entre el servidor y el navegador viaja la <b>carga útil de RSC</b> (<i>RSC payload</i>), una descripción del árbol ya resuelto con huecos donde van los componentes de cliente y sus <i>props</i>. A la derecha, el paquete de JavaScript solo contiene las tres piezas ámbar.</figcaption></figure><div class="prose"><p>Visto desde el árbol de los patrones, un componente de servidor es una plantilla de servidor, Template View, que vive en el mismo árbol que los componentes del cliente. Es la página PHP de 1998 que consultaba la base y escribía HTML, pero con una frontera explícita (<code>"use client"</code>) y con la composición de componentes de React. Su costo es la complejidad: hay que pensar en qué lado corre cada pieza, qué <i>props</i> se pueden pasar de uno a otro (solo datos que se puedan serializar, no funciones) y cómo se guarda en caché cada parte.</p></div></section>
+<section><h2>HTMX y la vuelta al HTML</h2><div class="prose"><p>Todas las técnicas anteriores conservan una premisa: la interfaz se describe con componentes de JavaScript, aunque corran en el servidor. <b>HTMX</b> la cuestiona. Su autor, Carson Gross, venía de intercooler.js (2013), y htmx apareció en 2020 con una propuesta simple: que cualquier elemento de HTML pueda hacer una petición y reemplazar un pedazo de la página con el <b>HTML</b> que devuelve el servidor. No hay JSON ni plantillas en el cliente ni estado que hidratar.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;form hx-post="/fragmentos/tareas" hx-target="#lista" hx-swap="beforeend"&gt;</span>
+<span class="ln">  &lt;input name="titulo" placeholder="Nueva tarea"&gt;</span>
+<span class="ln">  &lt;button&gt;Agregar&lt;/button&gt;</span>
+<span class="ln">&lt;/form&gt;</span>
+<span class="ln">&lt;ul id="lista"&gt;</span>
+<span class="ln">  &lt;li&gt;Comprar pan&lt;/li&gt;</span>
+<span class="ln">  &lt;li&gt;Pagar la luz&lt;/li&gt;</span>
+<span class="ln">  &lt;li&gt;Llamar a la abuela&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al enviar el formulario, HTMX hace un <code>POST</code> a <code>/fragmentos/tareas</code> sin recargar; el servidor guarda la tarea y responde con un fragmento, <code>&lt;li&gt;Regar las plantas&lt;/li&gt;</code>; HTMX lo agrega al final de <code>#lista</code> (<code>beforeend</code>). Los atributos dicen qué petición hacer (<code>hx-get</code>, <code>hx-post</code>, <code>hx-patch</code>, <code>hx-delete</code>), adónde poner la respuesta (<code>hx-target</code>), cómo (<code>hx-swap</code>) y qué evento la dispara (<code>hx-trigger</code>).</p></div><figure class="fig fig-flujo" id="14-diagrama-6"><div class="lienzo"><svg viewBox="0 0 980 360" style="min-width:720px" role="img" aria-label="Diagrama de secuencia de HTML por la red: la persona presiona Agregar, HTMX hace POST /fragmentos/tareas con el título, el servidor guarda la tarea y responde con un fragmento li de HTML, y HTMX lo inserta al final de la lista">
+<defs><marker id="c14d6-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c14d6-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c14d6-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="10" y="14" width="200" height="50" rx="12" class="d-casa"/><text x="110" y="36" class="t t-xs t-b k-casa" text-anchor="middle">PERSONA</text><text x="110" y="54" class="t t-s" text-anchor="middle">escribe y presiona</text>
+<path d="M110 64V320" class="vida"/>
+<rect x="300" y="14" width="200" height="50" rx="12" class="d-casa"/><text x="400" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR + HTMX</text><text x="400" y="54" class="t t-s" text-anchor="middle">lee los atributos hx-</text>
+<path d="M400 64V320" class="vida"/>
+<rect x="620" y="14" width="200" height="50" rx="12" class="d-oper"/><text x="720" y="36" class="t t-xs t-b k-oper" text-anchor="middle">SERVIDOR</text><text x="720" y="54" class="t t-s" text-anchor="middle">datos y plantillas</text>
+<path d="M720 64V320" class="vida"/>
+<path d="M113 100H396" class="ln s-apl" style="stroke-width:2" marker-end="url(#c14d6-apl)"/><text x="255" y="93" class="t t-s t-b k-apl" text-anchor="middle">① «Regar las plantas» + Agregar</text>
+<path d="M403 150H716" class="ln s-red" style="stroke-width:2" marker-end="url(#c14d6-red)"/><text x="560" y="143" class="t t-s t-b k-red" text-anchor="middle">② POST /fragmentos/tareas  titulo=…</text>
+<rect x="730" y="166" width="230" height="44" rx="6" class="caja"/><text x="845" y="184" class="t t-xs" text-anchor="middle">guarda la tarea 4 y llena</text><text x="845" y="199" class="t t-xs" text-anchor="middle">la plantilla de un &lt;li&gt;</text>
+<path d="M717 240H404" class="ln s-red" style="stroke-width:2" marker-end="url(#c14d6-red)"/><text x="560" y="233" class="t t-s t-b k-red" text-anchor="middle">③ 200 &lt;li&gt;Regar las plantas&lt;/li&gt;</text>
+<rect x="180" y="262" width="210" height="40" rx="6" class="c-fis"/><text x="285" y="279" class="t t-xs t-b" text-anchor="middle">④ inserta el fragmento</text><text x="285" y="294" class="t t-xs t-mono" text-anchor="middle">hx-swap="beforeend"</text>
+<text x="20" y="346" class="t t-s t-m">Sin JSON, sin plantillas en el cliente y sin estado que hidratar: el HTML se arma donde están los datos.</text>
+</svg></div><figcaption><b>El flujo de HTML por la red.</b> Dos participantes, el navegador con HTMX y el servidor. ① La persona escribe «Regar las plantas» y presiona «Agregar». ② HTMX intercepta el envío y hace <code>POST /fragmentos/tareas</code> con el título. ③ El servidor guarda la tarea, usa su plantilla de un <code>&lt;li&gt;</code> y responde con ese fragmento de HTML, no con JSON. ④ HTMX lo inserta al final de <code>#lista</code>. Compáralo con la versión Ajax del capítulo 6: allí la respuesta era JSON y JavaScript tenía que convertirla en nodos; aquí la plantilla vive en el servidor, junto a los datos.</figcaption></figure><div class="prose"><p>Este enfoque se llama <b>HTML por la red</b> (<i>HTML over the wire</i>), y no es exclusivo de HTMX: Phoenix LiveView (2019) mantiene la página sincronizada con el servidor por un WebSocket, Hotwire (2020), de Basecamp, hace lo mismo con su biblioteca Turbo, y Laravel Livewire lo ofrece para PHP. Todos devuelven el control de la interfaz al servidor, como la web de los noventa, pero sin recargar la página.</p><p>La ventaja es que la aplicación vuelve a tener un solo lugar donde vive la lógica y casi no hay JavaScript propio: la biblioteca de htmx pesa unos 16 KB comprimida. La desventaja es que cada interacción cuesta un viaje al servidor: con mala señal, marcar una casilla tarda lo que tarda la red. Funciona muy bien para formularios, listas, filtros y paneles; para un editor de imágenes o un juego, no.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>HTML por la red, petición por petición</h3></div><p>Con el servidor de la práctica anterior corriendo (<code>node servidor.mjs</code> en <code>cap14-servidor</code>), vas a ver qué viaja en la versión con HTMX.</p><ol class="steps"><li><span>Abre http://localhost:8000/htmx y las herramientas de desarrollador (F12). Ve a la pestaña <b>Red</b> (<i>Network</i>) y filtra por <b>Fetch/XHR</b>.</span></li><li><span>Agrega la tarea «Regar las plantas». Haz clic en la petición que aparece y mira las pestañas <b>Carga útil</b> (<i>Payload</i>) y <b>Respuesta</b> (<i>Response</i>).</span></li><li><span>Marca la tarea 1 «Comprar pan» como hecha y mira la respuesta de esa petición.</span></li><li><span>Abre http://localhost:8000/ssr?retraso=3000. Durante los primeros tres segundos, intenta marcar una tarea; después, vuelve a intentarlo.</span></li></ol><p><b>Qué observar:</b> en <code>/htmx</code>, la respuesta del <code>POST /fragmentos/tareas</code> es un <code>&lt;li&gt;</code> listo para insertar, no JSON, y el navegador no ejecuta código propio para dibujarlo. Mira también sus encabezados: <code>HX-Trigger: tareas-cambiaron</code> avisa a la página, y el contador de pendientes, que escucha ese aviso, pide su propio fragmento a <code>/fragmentos/pendientes</code>. En <code>/ssr?retraso=3000</code> vives el valle de la hidratación: la lista se ve desde el principio, pero los clics de los primeros segundos no hacen nada, porque el JavaScript que conecta los eventos todavía no llegó.</p></div><div class="caso"><b>Un caso real</b><p>En 2022, la empresa Contexte contó en la conferencia DjangoCon Europe cómo reescribió la interfaz de su producto, hecha en React, con htmx y las plantillas de su servidor Django. Según su presentación, el código total bajó un 67 %, las dependencias de JavaScript pasaron de 255 a 9 y la primera carga pasó de tardar entre 2 y 6 segundos a tardar entre 1 y 2, con la misma funcionalidad. No es una regla: su aplicación era sobre todo de contenido y formularios, justo donde HTML por la red funciona mejor. Pero mostró que, para muchas aplicaciones, la SPA era más de lo que hacía falta.</p></div><div class="ml"><b>En la práctica</b><p><b>Elegir dónde se dibuja cada pantalla.</b> Un equipo tiene que rehacer la lista de tareas de su empresa y anota cada pantalla con dos preguntas: ¿es igual para todos o cambia por usuario?, ¿qué tanto se mueve? La página de ayuda es igual para todos y no se mueve: SSG. El listado de tareas es privado y cambia, pero casi todo es texto con algunas casillas: SSR con islas, o HTML por la red si el equipo ya tiene un servidor con plantillas. El tablero con arrastrar y soltar es privado y muy interactivo: un componente de cliente que se hidrata entero. La conclusión de la reunión fue que no hay una arquitectura para toda la aplicación, sino una por pantalla, y que los metaframeworks actuales permiten mezclarlas.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Islas, renderizado en el servidor con hidratación y HTML por la red</b> (<i>HTML over the wire</i>). Los tres resuelven el mismo problema, mandar menos JavaScript sin perder interactividad, desde lugares distintos. El SSR con hidratación dibuja todo en el servidor y despierta toda la página en el cliente: vive en Next.js, Nuxt, SvelteKit y Angular. Las islas despiertan solo las piezas que se mueven, cada una cuando hace falta: viven en Astro y, dentro de un árbol de React, en los componentes de cliente de los Server Components. HTML por la red no despierta nada: el servidor manda HTML nuevo en cada interacción, como en HTMX, Hotwire y LiveView. Los tres juntan Template View del capítulo 3 con lo aprendido en el cliente.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre SSR y SSG?</summary><p>En SSR el HTML se genera en el servidor en cada petición, con los datos de ese momento; en SSG se genera una vez, al construir el sitio, y se sirve como archivo fijo. SSG es más rápido de servir, pero sus datos son los del momento del <i>build</i>.</p></details><details><summary>¿Por qué ISR no sirve para la lista de tareas privada de cada usuario?</summary><p>Porque ISR genera una sola copia de la página para todos y la regenera cada cierto tiempo; una lista privada es distinta para cada persona y cambia en cada clic, así que necesita SSR o renderizado en el cliente.</p></details><details><summary>¿Qué es el valle de la hidratación?</summary><p>El tiempo entre que la página se ve (llegó el HTML del servidor) y que responde (el JavaScript terminó de hidratarla). Durante ese tiempo los botones parecen listos pero no hacen nada.</p></details><details><summary>¿Por qué en SSR con hidratación los datos viajan dos veces?</summary><p>Porque van escritos en el HTML, para que se vean de inmediato, y también serializados en un JSON, para que los componentes del cliente reconstruyan el estado sin volver a pedirlo a la API.</p></details><details><summary>En una página de Astro con <code>&lt;Contador client:visible /&gt;</code>, ¿cuándo se descarga el JavaScript del contador?</summary><p>Cuando el contador aparece en pantalla. Hasta entonces la página es HTML estático y no se descarga ese código.</p></details><details><summary>¿Qué puede hacer un componente de servidor de React que un componente de cliente no? Y al revés.</summary><p>El de servidor puede ser <code>async</code>, consultar la base de datos o leer archivos, y su código nunca llega al navegador. El de cliente puede tener estado y manejadores de eventos, porque se hidrata en el navegador.</p></details><details><summary>¿Qué responde el servidor a una petición de HTMX y en qué se diferencia de la API del capítulo 6?</summary><p>Responde un fragmento de HTML listo para insertar. La API del capítulo 6 respondía JSON y el navegador tenía que convertirlo en nodos con JavaScript.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es una CDN y por qué un sitio generado con SSG puede servirse desde decenas de ciudades a la vez?<small>Pista: busca «content delivery network edge caching».</small></li><li>¿Qué es el «renderizado en el borde» (<i>edge rendering</i>) y en qué se diferencia del SSR en un servidor central?<small>Pista: busca «edge functions server-side rendering latency».</small></li><li>¿Qué es la carga útil de RSC y qué formato tiene?<small>Pista: busca «React Server Components payload format flight».</small></li><li>¿Qué significa HATEOAS y por qué los autores de htmx dicen que la mayoría de las API «REST» no lo cumplen?<small>Pista: busca «HATEOAS htmx essay REST».</small></li><li>¿Cómo hace Phoenix LiveView para mandar solo los cambios de una página por un WebSocket?<small>Pista: busca «Phoenix LiveView diff tracking WebSocket».</small></li><li>¿Por qué Google retiró la métrica <i>Time to Interactive</i> de Lighthouse y qué mide en su lugar?<small>Pista: busca «Lighthouse 10 Time to Interactive removed».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://web.dev/articles/rendering-on-the-web" target="_blank" rel="noopener">Rendering on the Web <small>la comparación de CSR, SSR, SSG e hidratación del equipo de Chrome, en inglés</small></a><a class="vid" href="https://jasonformat.com/islands-architecture/" target="_blank" rel="noopener">Islands Architecture <small>el artículo de Jason Miller (2020) que popularizó las islas, en inglés</small></a><a class="vid" href="https://docs.astro.build/en/concepts/islands/" target="_blank" rel="noopener">Islands architecture en la documentación de Astro <small>cómo se declaran las islas y sus directivas <code>client:*</code>, en inglés</small></a><a class="vid" href="https://react.dev/blog/2024/12/05/react-19" target="_blank" rel="noopener">React 19 <small>el anuncio de la versión que estabilizó los Server Components y las acciones, en inglés</small></a><a class="vid" href="https://htmx.org/" target="_blank" rel="noopener">htmx <small>la documentación y los ensayos sobre hipermedia de su autor, en inglés</small></a><a class="vid" href="https://htmx.org/essays/a-real-world-react-to-htmx-port/" target="_blank" rel="noopener">A Real World React → htmx Port <small>el resumen del caso de Contexte, con sus cifras, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="14-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* Simulación: cada pieza de la página pasa de «solo HTML» a «responde» cuando se hidrata. Los tiempos son de juguete. */
+  const PIEZAS=[
+    {id:'enc',nom:'Encabezado',inter:false},
+    {id:'form',nom:'Formulario',inter:true,isla:'client:load'},
+    {id:'t1',nom:'Tarea 1',inter:true,isla:'lista'},
+    {id:'t2',nom:'Tarea 2',inter:true,isla:'lista'},
+    {id:'t3',nom:'Tarea 3',inter:true,isla:'lista'},
+    {id:'cont',nom:'Contador',inter:true,isla:'client:idle'},
+    {id:'pie',nom:'Pie de página',inter:false}
+  ];
+  let st,timer=null;
+  function nuevo(){
+    st={modo:$('#c14h-modo').value,fase:'html',paso:0,cola:[],estado:{},tareas:[{t:'Comprar pan',h:false},{t:'Pagar la luz',h:true},{t:'Llamar a la abuela',h:false}],
+      contadorMostrado:2,perdidos:0,reproducidos:0,servidor:0,pendientes:[],trabajo:0,tVivo:null,t:0,log:[]};
+    const m=st.modo;
+    PIEZAS.forEach(p=>st.estado[p.id]=(!p.inter&&(m==='islas'||m==='htmx'))?'est':'html');
+    st.descarga={completa:4,selectiva:4,islas:1,htmx:1}[m];
+    st.cola=PIEZAS.filter(p=>m==='completa'||m==='selectiva'?true:(m==='islas'?p.inter:false)).map(p=>p.id);
+  }
+  function log(s){st.log.unshift(s);}
+  function seg(){return (st.t/1000).toFixed(1).replace('.',',')+' s';}
+  function pendientesReales(){return st.tareas.filter(x=>!x.h).length;}
+  function accion(id){
+    const m=st.modo,e=st.estado[id];
+    if(m==='htmx'){
+      if(st.fase!=='lista'){st.perdidos++;log(seg()+' · clic en '+nombre(id)+': la biblioteca todavía no carga; el navegador no hace nada');pintar();return;}
+      st.servidor++;log(seg()+' · '+nombre(id)+': petición al servidor, la respuesta llega en un paso');
+      st.pendientes.push({id,en:st.paso+1});if(!timer)tick(true);pintar();return;}
+    if(e==='viva'){aplicar(id);return;}
+    if(m==='selectiva'&&st.fase!=='html'){
+      st.cola=st.cola.filter(x=>x!==id);st.cola.unshift(id);st.pendientes.push({id});
+      log(seg()+' · clic en '+nombre(id)+' antes de hidratarse: pasa al frente de la fila y el clic queda guardado');
+      flash(id);pintar();return;}
+    st.perdidos++;log(seg()+' · clic en '+nombre(id)+' sin hidratar: se pierde');flash(id);pintar();
+  }
+  function nombre(id){return PIEZAS.find(p=>p.id===id).nom;}
+  function aplicar(id){
+    if(id==='form'){st.tareas.push({t:'Regar las plantas',h:false});log(seg()+' · se agrega «Regar las plantas»');}
+    else if(id[0]==='t'){const k=+id[1]-1;st.tareas[k].h=!st.tareas[k].h;log(seg()+' · la tarea '+(k+1)+' cambia a '+(st.tareas[k].h?'hecha':'pendiente'));}
+    if(st.estado.cont==='viva'||st.modo==='htmx')st.contadorMostrado=pendientesReales();
+    pintar();
+  }
+  function flash(id){const el=$('[data-p="'+id+'"]');if(el){el.classList.remove('c14h-flash');void el.offsetWidth;el.classList.add('c14h-flash');}}
+  function tick(soloServidor){
+    const vel=+$('#c14h-vel').value;
+    timer=setTimeout(()=>{timer=null;st.paso++;st.t+=vel;
+      if(st.fase==='bajando'){if(st.paso>=st.descarga){st.fase=st.cola.length?'hidratando':'lista';if(st.fase==='lista')listo();log(seg()+' · terminó de bajar el JavaScript');}}
+      else if(st.fase==='hidratando'){
+        const id=st.cola.shift();
+        if(st.modo==='islas'&&PIEZAS.find(p=>p.id===id).isla==='lista'){ /* la isla de la lista se hidrata entera de una vez */
+          ['t1','t2','t3'].forEach(x=>{st.estado[x]='viva';st.cola=st.cola.filter(y=>y!==x);});st.trabajo++;log(seg()+' · se hidrata la isla de la lista');}
+        else{st.estado[id]='viva';st.trabajo++;log(seg()+' · se hidrata '+nombre(id));}
+        if(st.estado.cont==='viva')st.contadorMostrado=pendientesReales();
+        st.pendientes=st.pendientes.filter(p=>{if(p.en===undefined&&st.estado[p.id]==='viva'){st.reproducidos++;log(seg()+' · se reproduce el clic guardado en '+nombre(p.id));aplicar(p.id);return false;}return true;});
+        if(!st.cola.length){st.fase='lista';listo();}
+      }
+      /* respuestas del servidor en HTMX */
+      st.pendientes=st.pendientes.filter(p=>{if(p.en!==undefined&&st.paso>=p.en){aplicar(p.id);log(seg()+' · llegó el fragmento de HTML para '+nombre(p.id));return false;}return true;});
+      pintar();
+      if(st.fase!=='lista'||st.pendientes.length)tick();
+    },vel);
+  }
+  function listo(){st.tVivo=st.t;if(st.modo==='htmx')PIEZAS.forEach(p=>{if(p.inter)st.estado[p.id]='viva';});}
+  function pintar(){
+    const m=st.modo,pag=$('#c14h-pag');
+    const ETQ={html:'solo HTML',hidr:'hidratando',viva:m==='htmx'?'responde (vía servidor)':'responde',est:'estático, sin JS'};
+    pag.innerHTML=PIEZAS.map((p,i)=>{
+      let e=st.estado[p.id];if(st.fase==='hidratando'&&st.cola[0]===p.id&&e==='html')e='hidr';
+      let ui='';
+      if(p.id==='enc')ui='<b>Mis tareas</b>';
+      else if(p.id==='pie')ui='<span class="hint">Lista de tareas · ejemplo del curso</span>';
+      else if(p.id==='form')ui='<button type="button" data-a="form">Agregar «Regar las plantas»</button>';
+      else if(p.id==='cont')ui='<span>'+st.contadorMostrado+' pendientes'+(st.contadorMostrado!==pendientesReales()?' <s>(desactualizado: son '+pendientesReales()+')</s>':'')+'</span>';
+      else{const k=+p.id[1]-1,x=st.tareas[k];ui='<button type="button" class="c14h-caja" data-a="'+p.id+'" aria-label="Marcar tarea '+(k+1)+'">'+(x.h?'✔':'')+'</button><span>'+(k+1)+'. '+(x.h?'<s>'+x.t+'</s>':x.t)+'</span>';}
+      return '<div class="c14h-p '+e+'" data-p="'+p.id+'"><span class="c14h-ui">'+ui+'</span><span class="c14h-e">'+ETQ[e]+'</span></div>';
+    }).join('')+st.tareas.slice(3).map((x,i)=>'<div class="c14h-p viva"><span class="c14h-ui">'+(i+4)+'. '+x.t+'</span><span class="c14h-e">nueva</span></div>').join('');
+    pag.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>accion(b.dataset.a)));
+    const total=st.descarga+(m==='islas'?3:m==='htmx'?0:PIEZAS.length);
+    const hecho=st.fase==='html'?0:Math.min(total,st.paso);
+    $('#c14h-prog').style.width=(100*hecho/total)+'%';
+    $('#c14h-fase').textContent={html:'El servidor ya mandó el HTML: la página se ve, pero nada responde. Presiona «Cargar la página».',
+      bajando:'Bajando el JavaScript… ('+seg()+')',hidratando:'Hidratando pieza por pieza… ('+seg()+')',lista:'Página interactiva desde los '+((st.tVivo||0)/1000).toFixed(1).replace('.',',')+' s.'}[st.fase];
+    const inter=PIEZAS.filter(p=>p.inter).length,vivas=PIEZAS.filter(p=>st.estado[p.id]==='viva').length;
+    const explic={completa:'Todo se hidrata en orden, de arriba abajo, incluso lo que nunca se mueve. Un clic antes de tiempo se pierde.',
+      selectiva:'Se hidrata por partes; si tocas una pieza que no está lista, pasa al frente de la fila y tu clic se reproduce después.',
+      islas:'El encabezado y el pie nunca bajan JavaScript. Solo se hidratan tres islas: el formulario, la lista y el contador.',
+      htmx:'No hay nada que hidratar: apenas carga la biblioteca, todo responde, pero cada clic espera una respuesta del servidor.'}[m];
+    $('#c14h-out').innerHTML='<span class="big">'+vivas+' de '+inter+' piezas interactivas responden · trabajo de hidratación: '+st.trabajo+' pasos.</span>'+
+      '<span>'+explic+'</span>'+
+      '<span>Clics perdidos: '+st.perdidos+' · clics guardados y reproducidos: '+st.reproducidos+(m==='htmx'?' · viajes al servidor: '+st.servidor:'')+'</span>'+
+      (st.contadorMostrado!==pendientesReales()?'<span class="warn">El contador todavía no se hidrató: muestra un número viejo aunque cambiaste las tareas.</span>':'')+
+      (st.log.length?'<span class="c14h-log">'+st.log.slice(0,6).join('<br>')+'</span>':'');
+  }
+  $('#c14h-ir').addEventListener('click',()=>{if(timer){clearTimeout(timer);timer=null;}nuevo();st.fase='bajando';log('0,0 s · empieza a bajar el JavaScript');pintar();tick();});
+  $('#c14h-modo').addEventListener('change',()=>{if(timer){clearTimeout(timer);timer=null;}nuevo();pintar();});
+  $('#c14h-vel').addEventListener('input',()=>{$('#c14h-velv').textContent=$('#c14h-vel').value+' ms';});
+  nuevo();pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="14-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const nf=(n,d=0)=>{const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'−':'')+s.join(',');};
+  const seg=ms=>ms<1000?nf(ms)+' ms':nf(ms/1000,2)+' s';
+  /* Modelo simulado y simplificado: tiempos de ida y vuelta (rtt), ancho de banda en KB por ms y costo de CPU. */
+  const REDES=[{n:'Wi-Fi rápida',rtt:30,bw:5},{n:'4G normal',rtt:80,bw:1.2},{n:'3G lenta',rtt:300,bw:0.2}];
+  const CPUS=[{n:'Computadora',f:1},{n:'Teléfono de gama media',f:3},{n:'Teléfono barato',f:6}];
+  const MS_KB=1.6; /* ms de CPU por KB de JavaScript en la computadora */
+  const EST=[
+    {id:'csr',n:'CSR (SPA)',d:'HTML vacío; el navegador baja el JavaScript, pide los datos y dibuja.'},
+    {id:'ssr',n:'SSR + hidratación',d:'El servidor consulta y dibuja en cada petición; el navegador hidrata toda la página.'},
+    {id:'ssg',n:'SSG + hidratación',d:'HTML generado de antemano y servido desde una CDN; se hidrata toda la página.'},
+    {id:'islas',n:'Islas (estilo Astro)',d:'HTML estático; solo se descarga e hidrata el JavaScript de las partes interactivas.'},
+    {id:'htmx',n:'HTML por la red (HTMX)',d:'El servidor dibuja; el navegador solo carga una biblioteca pequeña que pide fragmentos.'}
+  ];
+  let sel='ssr';
+  function calcular(e,red,cpu,J){
+    const r=red.rtt,bw=red.bw,f=cpu.f,F=[];let t=0;
+    const add=(tipo,dur)=>{F.push({tipo,a:t,b:t+dur});t+=dur;};
+    add('con',2*r);                                   /* conexión TCP y TLS, simplificada */
+    const html={csr:2,ssr:14,ssg:14,islas:14,htmx:14}[e.id];
+    const srv={csr:15,ssr:110,ssg:5,islas:5,htmx:90}[e.id];
+    add('con',r/2);add('srv',srv);add('html',r/2+html/bw);
+    const tHtml=t;let fcp=null,tti;
+    if(e.id!=='csr')fcp=tHtml+25*f;                  /* el navegador pinta el HTML que llegó */
+    let js={csr:J,ssr:J+3,ssg:J+3,islas:Math.max(6,Math.round(J*0.12)),htmx:16}[e.id];
+    add('js',r+js/bw);
+    let ej={csr:J*MS_KB*0.6,ssr:J*MS_KB,ssg:J*MS_KB,islas:js*MS_KB,htmx:16*MS_KB*0.4}[e.id]*f;
+    add('ejec',ej);
+    if(e.id==='csr'){add('api',r+40+3/bw);add('ejec',25*f);fcp=t;}
+    tti=t;
+    return {F,fcp,tti,js,html,clic:e.id==='htmx'?r+40+1/bw:null};
+  }
+  const COL={con:'var(--line)',srv:'var(--c-red)',html:'var(--d-inet)',js:'var(--c-tra)',ejec:'var(--c-fis)',api:'var(--d-sis)'};
+  const filas=$('#c14t-filas');
+  EST.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='c14t-fila';
+    b.innerHTML='<span class="c14t-nom">'+e.n+'<span></span></span><span class="c14t-barra"></span>';
+    b.addEventListener('click',()=>{sel=e.id;pintar();});filas.appendChild(b);e.el=b;});
+  ['#c14t-red','#c14t-cpu','#c14t-js'].forEach(s=>$(s).addEventListener('input',()=>{$('#c14t-t').value=1000;pintar();}));
+  $('#c14t-t').addEventListener('input',pintar);
+  function vista(est,res,t){
+    const v=$('#c14t-vista');
+    const tareas=[['Comprar pan',0],['Pagar la luz',1],['Llamar a la abuela',0]];
+    let estado,html;
+    if(res.fcp===null||t<res.fcp){estado='en blanco';v.className='c14t-vista';
+      html='<div class="c14t-blanco">'+(t<res.F[2].b?'Esperando al servidor…':'Pantalla en blanco: el navegador todavía no tiene nada que mostrar')+'</div>';}
+    else{const viva=t>=res.tti;estado=viva?'interactiva':'se ve, pero no responde';v.className='c14t-vista'+(viva?' viva':'');
+      html='<h5>Mis tareas</h5>'+tareas.map((x,i)=>'<div class="c14t-t"><span class="c14t-c'+(x[1]?' h':'')+'"></span>'+(i+1)+'. '+x[0]+'</div>').join('')+
+        '<span class="c14t-btn">'+(viva?'Agregar «Regar las plantas»':'Agregar (todavía no responde)')+'</span>';}
+    v.innerHTML=html;
+    $('#c14t-vtit').innerHTML='Así se ve '+est.n+' a los '+seg(t)+' · <span class="c14t-estado" style="color:'+(estado==='interactiva'?'var(--good)':estado==='en blanco'?'var(--muted)':'var(--warm)')+'">'+estado+'</span>';
+  }
+  function pintar(){
+    const red=REDES[+$('#c14t-red').value],cpu=CPUS[+$('#c14t-cpu').value],J=+$('#c14t-js').value;
+    $('#c14t-jsv').textContent=J+' KB';
+    const R={};EST.forEach(e=>R[e.id]=calcular(e,red,cpu,J));
+    const max=Math.max(...EST.map(e=>R[e.id].tti))*1.04;
+    const t=+$('#c14t-t').value/1000*max;
+    $('#c14t-tv').textContent=seg(t);
+    EST.forEach(e=>{const r=R[e.id];e.el.classList.toggle('sel',e.id===sel);e.el.setAttribute('aria-pressed',e.id===sel?'true':'false');
+      e.el.querySelector('.c14t-nom span').textContent='se ve '+seg(r.fcp)+' · responde '+seg(r.tti);
+      const p=x=>(100*x/max).toFixed(2)+'%';
+      e.el.querySelector('.c14t-barra').innerHTML=r.F.map(s=>'<i style="left:'+p(s.a)+';width:'+p(s.b-s.a)+';background:'+COL[s.tipo]+'"></i>').join('')+
+        '<b style="left:'+p(r.fcp)+';background:var(--good)" title="se ve"></b><b style="left:'+p(r.tti)+';background:var(--warm)" title="responde"></b>'+
+        '<b class="c14t-reloj" style="left:'+p(t)+'"></b>';
+      e.el.setAttribute('aria-label',e.n+': se ve a los '+seg(r.fcp)+' y responde a los '+seg(r.tti));});
+    const est=EST.find(e=>e.id===sel),r=R[sel];
+    vista(est,r,t);
+    const valle=r.tti-r.fcp;
+    const masRapidoVer=EST.slice().sort((a,b)=>R[a.id].fcp-R[b.id].fcp)[0],masRapidoUsar=EST.slice().sort((a,b)=>R[a.id].tti-R[b.id].tti)[0];
+    $('#c14t-out').innerHTML='<span class="big">'+est.n+': se ve a los '+seg(r.fcp)+' y responde a los '+seg(r.tti)+'.</span>'+
+      '<span>'+est.d+'</span>'+
+      '<span>JavaScript descargado: '+nf(r.js)+' KB · HTML: '+nf(r.html)+' KB.</span>'+
+      (valle>30?'<span class="warn">Valle de '+seg(valle)+': la página se ve pero no responde.</span>':'<span class="ok">Se ve y responde casi a la vez'+(sel==='csr'?', porque no muestra nada hasta tener todo':'')+'.</span>')+
+      (r.clic?'<span>El costo de HTMX: cada clic va al servidor y tarda unos '+seg(r.clic)+' con esta red.</span>':'')+
+      '<span>Con esta red y este dispositivo: lo primero en verse es '+masRapidoVer.n+'; lo primero en responder, '+masRapidoUsar.n+'.</span>';
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Módulos y carga diferida · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="modulos-y-carga-diferida">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 16</span><h1>Módulos y carga diferida</h1><p class="lede">Una página de 2008 cargaba jQuery, una docena de plugins y sus propios archivos, todos en el mismo espacio global y en un orden que nadie se animaba a tocar. Este capítulo cuenta cómo el código del navegador aprendió a dividirse en piezas con paredes: del patrón módulo con funciones que se invocan solas a AMD, los empaquetadores y `import()`, que hoy deja bajar cada pantalla de la lista de tareas solo cuando el lector la visita.</p></header>
+<section><h2>Variables globales y el caos de las etiquetas <code>&lt;script&gt;</code></h2><div class="prose"><p>Los tres capítulos anteriores agregaron piezas a la lista de tareas: jQuery, un plugin para resaltar, Underscore, un observable, el reductor. En la página de la época, cada pieza era un archivo y cada archivo, una etiqueta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;script src="jquery.js"&gt;&lt;/script&gt;</span>
+<span class="ln">&lt;script src="jquery.resaltar.js"&gt;&lt;/script&gt;   </span>
+<span class="ln">&lt;script src="underscore.js"&gt;&lt;/script&gt;</span>
+<span class="ln">&lt;script src="api.js"&gt;&lt;/script&gt;</span>
+<span class="ln">&lt;script src="vista.js"&gt;&lt;/script&gt;              </span>
+<span class="ln">&lt;script src="app.js"&gt;&lt;/script&gt;                </span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa lista tiene dos problemas, y ninguno se ve a simple vista.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina una oficina donde todos trabajan sobre un único pizarrón compartido, sin nombres. Uno anota «total = 120» para su cuenta; otro, que no lo vio, anota «total = 8» para la suya, y borra el primero. Además, hay que llegar en orden: quien usa el total de otro tiene que entrar después de que ese otro lo escribió. Nadie lo dice en voz alta; simplemente se sabe, hasta que alguien nuevo llega temprano.</p></div><div class="prose"><p>El primero es el <b>espacio global</b> (<i>global scope</i>). Todas las etiquetas <code>&lt;script&gt;</code> de una página comparten el mismo objeto global, <code>window</code>. Una variable o una función declarada en el nivel superior de cualquier archivo queda colgada de <code>window</code> y la ve, y la puede pisar, cualquier otro archivo. Si <code>api.js</code> define una función <code>pintar</code> y un plugin define otra con el mismo nombre, gana la que se cargó al final, sin error y sin aviso. Ya viste un caso famoso en el capítulo 7: Prototype y jQuery querían el mismo nombre, <code>$</code>, y jQuery tuvo que agregar <code>jQuery.noConflict()</code> para devolverlo.</p><p>El segundo es el <b>orden implícito</b>. Las dependencias entre archivos no están escritas en ningún lado: están en el orden de las etiquetas. <code>vista.js</code> usa algo de <code>api.js</code>, así que tiene que ir después; si alguien los cambia de lugar, la página se rompe con un <code>ReferenceError</code>. En una aplicación con cuarenta archivos, ese orden se volvía conocimiento que solo tenía el que los había escrito.</p></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 380" style="min-width:660px" role="img" aria-label="Seis etiquetas script y un solo objeto global. A la izquierda, en orden: jquery.js, jquery.resaltar.js, underscore.js, api.js, vista.js y app.js. A la derecha, el objeto window con los nombres que deja cada archivo: $ y jQuery, pintar, _, cargar y estado. jquery.resaltar.js y vista.js escriben los dos pintar y gana el último. app.js usa cargar, que define api.js; si app.js se cargara antes, fallaría">
+<defs>
+<marker id="c9d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="c9d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="c9d1-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">EL NAVEGADOR EJECUTA DE ARRIBA ABAJO · TODOS ESCRIBEN EN EL MISMO OBJETO</text>
+<g class="t t-s t-mono">
+<rect x="20" y="40" width="210" height="36" rx="7" class="caja"/><text x="32" y="63"><tspan style="font-family:var(--f-display)">①</tspan> jquery.js</text>
+<rect x="20" y="88" width="210" height="36" rx="7" class="caja"/><text x="32" y="111"><tspan style="font-family:var(--f-display)">②</tspan> jquery.resaltar.js</text>
+<rect x="20" y="136" width="210" height="36" rx="7" class="caja"/><text x="32" y="159"><tspan style="font-family:var(--f-display)">③</tspan> underscore.js</text>
+<rect x="20" y="184" width="210" height="36" rx="7" class="caja"/><text x="32" y="207"><tspan style="font-family:var(--f-display)">④</tspan> api.js</text>
+<rect x="20" y="232" width="210" height="36" rx="7" class="caja"/><text x="32" y="255"><tspan style="font-family:var(--f-display)">⑤</tspan> vista.js</text>
+<rect x="20" y="280" width="210" height="36" rx="7" class="caja"/><text x="32" y="303"><tspan style="font-family:var(--f-display)">⑥</tspan> app.js</text>
+</g>
+<path d="M10 44L10 312" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="430" y="40" width="310" height="276" rx="10" class="c-red"/>
+<text x="585" y="64" class="t t-b k-red" text-anchor="middle">window (el objeto global)</text>
+<g class="t t-s t-mono">
+<rect x="450" y="80" width="130" height="30" rx="6" class="caja"/><text x="462" y="100">$ · jQuery</text>
+<rect x="450" y="128" width="130" height="30" rx="6" class="c-apl" style="stroke-width:2"/><text x="462" y="148" class="k-apl">pintar</text>
+<rect x="450" y="176" width="130" height="30" rx="6" class="caja"/><text x="462" y="196">_</text>
+<rect x="450" y="224" width="130" height="30" rx="6" class="caja"/><text x="462" y="244">cargar</text>
+<rect x="450" y="272" width="130" height="30" rx="6" class="caja"/><text x="462" y="292">estado</text>
+</g>
+<path d="M232 58L446 92" class="ln" marker-end="url(#c9d1-m)"/>
+<path d="M232 106L446 138" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#c9d1-a)"/>
+<path d="M232 154L446 188" class="ln" marker-end="url(#c9d1-m)"/>
+<path d="M232 202L446 236" class="ln" marker-end="url(#c9d1-m)"/>
+<path d="M232 250L446 146" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#c9d1-a)"/>
+<path d="M232 298L446 288" class="ln" marker-end="url(#c9d1-m)"/>
+<text x="596" y="140" class="t t-xs k-apl"><tspan style="font-family:var(--f-display)">②</tspan> y <tspan style="font-family:var(--f-display)">⑤</tspan> lo escriben:</text>
+<text x="596" y="154" class="t t-xs k-apl">gana el último</text>
+<path d="M232 308C330 336 400 300 446 248" class="ln s-fis ln-d" style="stroke-width:1.8" marker-end="url(#c9d1-f)"/>
+<text x="596" y="236" class="t t-xs k-fis"><tspan style="font-family:var(--f-display)">⑥</tspan> lo usa: si <tspan style="font-family:var(--f-display)">⑥</tspan></text>
+<text x="596" y="250" class="t t-xs k-fis">sube, ReferenceError</text>
+<text x="20" y="352" class="t t-s t-m">Nada en el código dice que <tspan style="font-family:var(--f-display)">⑤</tspan> depende de <tspan style="font-family:var(--f-display)">④</tspan> o que <tspan style="font-family:var(--f-display)">⑥</tspan> depende de todos: solo el orden de las etiquetas.</text>
+</svg></div><figcaption><b>Seis etiquetas, un solo pizarrón.</b> A la izquierda, las etiquetas <code>&lt;script&gt;</code> de la página, en el orden en que el navegador las descarga y ejecuta, de arriba abajo. A la derecha, el objeto global <code>window</code>, donde cada archivo deja sus nombres: <code>$</code> y <code>jQuery</code>, <code>_</code>, <code>pintar</code>, <code>cargar</code>, <code>estado</code>. Las flechas grises muestran quién escribe cada nombre. En rosa, el choque: <code>vista.js</code> y un plugin escriben los dos <code>pintar</code>, y gana el último. En ámbar, el orden implícito: <code>app.js</code> usa <code>cargar</code>, que define <code>api.js</code>; si <code>app.js</code> subiera en la lista, fallaría.</figcaption></figure><div class="prose"><p>Había además un costo de rendimiento. Una etiqueta <code>&lt;script&gt;</code> normal detiene la lectura del HTML hasta que el archivo se descarga y se ejecuta, porque el script podría escribir en la página con <code>document.write</code>. Seis archivos al principio de la página eran seis pausas antes de mostrar algo. Los atributos <code>defer</code> (descargar en paralelo y ejecutar en orden al terminar de leer el HTML) y <code>async</code> (ejecutar en cuanto llegue, sin orden) aliviaron la espera, pero no los otros dos problemas.</p><p>La primera defensa fue de disciplina: usar <b>un solo global por biblioteca</b> y colgar todo de él, como un <b>espacio de nombres</b> (<i>namespace</i>). Yahoo lo hacía con <code>YAHOO.util.Dom</code>, <code>YAHOO.util.Event</code>; jQuery, con <code>jQuery</code> y su alias <code>$</code>. Reducía los choques, pero el código de adentro seguía siendo visible y modificable desde afuera.</p></div></section>
+<section><h2>El patrón módulo (IIFE) y el <i>revealing module</i></h2><div class="prose"><p>JavaScript no tenía módulos, pero tenía algo que alcanzaba para fabricarlos: el alcance de las funciones. Las variables declaradas dentro de una función no se ven afuera. Y las funciones que se crean adentro recuerdan esas variables aunque se ejecuten después: son las clausuras del capítulo 8. Con esas dos piezas se arma un <b>módulo</b> (<i>module</i>): un trozo de código con una parte privada y una interfaz pública.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la ventanilla de un banco. Del otro lado del vidrio hay cajones, sellos, planillas y la caja fuerte; tú no los ves ni los tocas. Solo tienes la ranura de la ventanilla, donde puedes pedir tres o cuatro cosas. El banco puede reorganizar todo lo de atrás sin que cambie lo que pides en la ventanilla.</p></div><div class="prose"><p>El truco es una función que se declara y se llama en el mismo momento. Ben Alman le dio en 2010 el nombre que se quedó: <b>expresión de función invocada inmediatamente</b> (<i>Immediately Invoked Function Expression</i>, IIFE). Así se ve el módulo de la API en el código de ejemplo del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var Tareas = Tareas || {};          // el único global de la aplicación</span>
+<span class="ln"></span>
+<span class="ln">Tareas.api = (function () {</span>
+<span class="ln">  var API = '/api/v1/tareas';       // privada</span>
+<span class="ln">  var peticiones = 0;               // privada</span>
+<span class="ln"></span>
+<span class="ln">  function enviar(metodo, url, cuerpo) {</span>
+<span class="ln">    peticiones++;</span>
+<span class="ln">    return fetch(url, { method: metodo, /* ... */ })</span>
+<span class="ln">      .then(function (r) { return r.status === 204 ? null : r.json(); })</span>
+<span class="ln">      .then(function (d) { return d &amp;&amp; d.data; });</span>
+<span class="ln">  }</span>
+<span class="ln">  function listar() { return enviar('GET', API); }</span>
+<span class="ln">  function agregar(titulo) { return enviar('POST', API, { titulo: titulo }); }</span>
+<span class="ln">  function cuantas() { return peticiones; }</span>
+<span class="ln"></span>
+<span class="ln">  return { listar: listar, agregar: agregar, cuantas: cuantas };   // lo que se revela</span>
+<span class="ln">})();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los paréntesis que envuelven la función la convierten en una expresión, y el <code>()</code> del final la ejecuta enseguida. Lo que devuelve, un objeto con tres funciones, queda en <code>Tareas.api</code>. Las variables <code>API</code> y <code>peticiones</code> y la función <code>enviar</code> existen, porque las tres funciones públicas las recuerdan, pero nadie de afuera puede leerlas ni cambiarlas: <code>Tareas.api.peticiones</code> es <code>undefined</code>. Ese es el <b>encapsulamiento</b> (<i>encapsulation</i>).</p><p>El <b>patrón módulo</b> (<i>module pattern</i>) circulaba desde comienzos de los años 2000, atribuido a Douglas Crockford, y se popularizó en 2007 con un artículo de Eric Miraglia en el blog de YUI. Ese mismo año, Christian Heilmann propuso una variante que es la que aparece arriba: escribir todas las funciones como privadas y, al final, <b>revelar</b> las que serán públicas en el objeto que se devuelve. Se llamó <i>revealing module pattern</i> (patrón módulo revelador), y tiene una ventaja práctica: la última línea del módulo es su interfaz completa, a la vista.</p></div><figure class="fig fig-esquema" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 360" style="min-width:660px" role="img" aria-label="Un módulo con IIFE por dentro. El rectángulo grande es la función que se invoca a sí misma. Adentro, en la zona privada, viven API, peticiones y enviar. En el borde, el objeto que se devuelve con listar, agregar y cuantas, que recuerdan las variables privadas por la clausura. Afuera, window tiene un solo nombre nuevo, Tareas; app.js entra por Tareas.api.listar; leer Tareas.api.peticiones da undefined">
+<defs>
+<marker id="c9d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="c9d2-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="c9d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">TAREAS.API = (FUNCTION () { … })();</text>
+<rect x="20" y="36" width="470" height="300" rx="12" class="caja" style="stroke-width:2"/>
+<text x="36" y="58" class="t t-s t-mono t-m">(function () {</text>
+<text x="36" y="324" class="t t-s t-mono t-m">})();   ← se invoca en el acto</text>
+<rect x="40" y="72" width="260" height="226" rx="10" class="c-tra"/>
+<text x="56" y="94" class="t t-xs t-b k-tra">ZONA PRIVADA</text>
+<g class="t t-s t-mono">
+<rect x="56" y="108" width="226" height="32" rx="6" class="caja"/><text x="68" y="129">var API = '/api/v1/tareas'</text>
+<rect x="56" y="152" width="226" height="32" rx="6" class="caja"/><text x="68" y="173">var peticiones = 0</text>
+<rect x="56" y="196" width="226" height="48" rx="6" class="caja"/><text x="68" y="216">function enviar(…)</text><text x="68" y="234" class="t-m">fetch y peticiones++</text>
+</g>
+<text x="56" y="282" class="t t-xs t-m">NO SE VE DESDE AFUERA</text>
+<rect x="330" y="98" width="190" height="168" rx="10" class="c-enl" style="stroke-width:2"/>
+<text x="425" y="120" class="t t-xs t-b k-enl" text-anchor="middle">LA VENTANILLA: return { … }</text>
+<g class="t t-s t-mono">
+<text x="348" y="152">listar()</text>
+<text x="348" y="184">agregar(titulo)</text>
+<text x="348" y="216">cuantas()</text>
+</g>
+<path d="M346 148C320 148 310 170 284 210" class="ln ln-d s-tra"/>
+<path d="M346 180C320 180 310 200 284 216" class="ln ln-d s-tra"/>
+<path d="M346 212C320 212 310 180 284 170" class="ln ln-d s-tra"/>
+<text x="425" y="252" class="t t-xs t-m" text-anchor="middle">las recuerdan (clausura)</text>
+<rect x="560" y="40" width="180" height="70" rx="9" class="c-red"/>
+<text x="650" y="64" class="t t-s t-b k-red" text-anchor="middle">window</text>
+<text x="650" y="88" class="t t-s t-mono" text-anchor="middle">Tareas  (uno solo)</text>
+<rect x="560" y="150" width="180" height="56" rx="9" class="caja"/>
+<text x="650" y="172" class="t t-s t-mono" text-anchor="middle">app.js</text>
+<text x="650" y="192" class="t t-xs t-mono" text-anchor="middle">Tareas.api.listar()</text>
+<path d="M558 178L524 172" class="ln s-enl" style="stroke-width:2" marker-end="url(#c9d2-e)"/>
+<rect x="560" y="246" width="180" height="56" rx="9" class="c-apl"/>
+<text x="650" y="268" class="t t-xs t-mono k-apl" text-anchor="middle">Tareas.api.peticiones</text>
+<text x="650" y="288" class="t t-s k-apl" text-anchor="middle">→ undefined</text>
+<path d="M558 274L494 264" class="ln s-apl ln-d" style="stroke-width:1.6" marker-end="url(#c9d2-a)"/>
+<path d="M650 112L650 146" class="ln" marker-end="url(#c9d2-m)"/>
+</svg></div><figcaption><b>Un módulo con IIFE, por dentro.</b> El rectángulo grande es la función que se invoca a sí misma. Adentro, en la zona privada (morado), viven <code>API</code>, <code>peticiones</code> y <code>enviar</code>: nadie de afuera llega a ellas. En el borde, la ventanilla (verde): el objeto que se devuelve con <code>listar</code>, <code>agregar</code> y <code>cuantas</code>. Las líneas punteadas muestran que esas funciones públicas recuerdan las privadas (la clausura). Afuera, <code>window</code> tiene un solo nombre nuevo, <code>Tareas</code>, y <code>app.js</code> entra solo por la ventanilla: <code>Tareas.api.listar()</code>. El intento de leer <code>Tareas.api.peticiones</code> (rosa) da <code>undefined</code>.</figcaption></figure><div class="prose"><p>Un módulo también puede <b>recibir</b> sus dependencias como argumentos, en lugar de buscarlas en el global. Es lo que hacía el plugin del capítulo 7: <code>(function ($) { ... })(jQuery)</code>. Adentro, <code>$</code> es jQuery aunque otra biblioteca haya ocupado el nombre afuera. Esa línea final, <code>(jQuery)</code>, es la primera forma de declarar de qué depende un módulo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Un solo global: el patrón módulo en el código de ejemplo</h3></div><p>La carpeta <code>cap09-modulos</code> del código de ejemplo trae la lista de tareas escrita con el patrón módulo en <code>iife.html</code>, con tres archivos en <code>iife/</code>. Abre una terminal en esa carpeta y arranca el servidor:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap09-modulos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap09-modulos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre http://localhost:8000/iife.html y la Consola de las DevTools.</span></li><li><span>Escribe <code>Tareas</code> y despliega el objeto.</span></li><li><span>Escribe <code>Tareas.api.cuantas()</code>, agrega «Regar las plantas» con el formulario y vuelve a escribir <code>Tareas.api.cuantas()</code>.</span></li><li><span>Escribe <code>Tareas.api.peticiones</code> y después <code>typeof enviar</code>.</span></li><li><span>Abre el código fuente de la página (Ctrl+U, o Cmd+Opción+U en macOS) y mira el orden de las tres etiquetas <code>&lt;script&gt;</code>.</span></li></ol><p><b>Qué observar:</b> <code>Tareas</code> es el único global de la aplicación, con <code>api</code>, <code>vista</code> y <code>app</code> colgando de él. <code>cuantas()</code> sube después de agregar la tarea, porque la variable privada <code>peticiones</code> sigue viva dentro de la clausura, pero <code>Tareas.api.peticiones</code> es <code>undefined</code> y <code>typeof enviar</code> dice <code>"undefined"</code>: lo privado no se ve desde afuera. En el código fuente, un comentario avisa que <code>api.js</code> y <code>vista.js</code> tienen que ir antes que <code>app.js</code>. El patrón módulo resolvió el pizarrón compartido, pero no el orden: las dependencias siguen viviendo en el orden de las etiquetas.</p></div></section>
+<section><h2>AMD y RequireJS: módulos que se cargan en el navegador</h2><div class="prose"><p>El patrón módulo encapsulaba, pero no decía de quién dependía cada archivo ni los cargaba. Para eso hacía falta un formato que <b>declarara</b> las dependencias, y un programa que las leyera y bajara los archivos en el orden correcto.</p><p>En el servidor, el problema se resolvió en 2009. El grupo CommonJS, que buscaba normas para usar JavaScript fuera del navegador, propuso un formato con <code>require</code> y <code>module.exports</code>, y Node.js, que nació ese año, lo adoptó:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const api = require('./api');   // carga y ejecuta api.js, y devuelve lo que exporta</span>
+<span class="ln">module.exports = { pintar };</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>require</code> es <b>síncrono</b>: detiene el programa hasta tener el módulo. En un servidor, leer un archivo del disco tarda microsegundos. En el navegador, cada archivo es un pedido por la red que puede tardar cientos de milisegundos, y detener la página mientras tanto era inaceptable.</p><p>La respuesta para el navegador fue la <b>definición asíncrona de módulos</b> (<i>Asynchronous Module Definition</i>, AMD), que salió de las discusiones de CommonJS y que James Burke, que había trabajado en el cargador de Dojo, implementó hacia 2010 en <b>RequireJS</b>. Un módulo AMD declara la lista de sus dependencias y una función que recibe cada una como argumento:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// vista.js</span>
+<span class="ln">define(['api', 'underscore'], function (api, _) {</span>
+<span class="ln">  function pintar(tareas) { /* ... */ }</span>
+<span class="ln">  return { pintar: pintar };            // lo que exporta, como en el patrón módulo</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">// app.js</span>
+<span class="ln">require(['api', 'vista'], function (api, vista) {</span>
+<span class="ln">  api.listar().then(vista.pintar);</span>
+<span class="ln">});</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es el patrón módulo con dos cambios: la función ya no se invoca a sí misma, la invoca el cargador, y la lista de dependencias está escrita al principio, como datos. Con esa lista, RequireJS arma el <b>grafo de dependencias</b> (<i>dependency graph</i>), baja los archivos que hacen falta en paralelo, agregando etiquetas <code>&lt;script&gt;</code> por su cuenta, y llama a cada función de módulo recién cuando sus dependencias están listas. La página ya no necesita seis etiquetas en orden: necesita una sola, <code>&lt;script data-main="app" src="require.js"&gt;</code>.</p></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 430" style="min-width:660px" role="img" aria-label="Diagrama de secuencia de cómo RequireJS carga la lista de tareas. 1, la página carga require.js, que lee data-main app. 2, pide app.js y lo ejecuta: declara que necesita api y vista. 3, pide api.js y vista.js a la vez. 4, vista.js declara que necesita underscore y se pide. 5, con api y underscore listos ejecuta la función de vista; 6, con api y vista listos, la de app. A la derecha, tres rondas de pedidos, una por cada nivel del grafo">
+<defs>
+<marker id="c9d3-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="c9d3-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+</defs>
+<rect x="10" y="20" width="130" height="40" rx="8" class="caja"/><text x="75" y="45" class="t t-s t-b" text-anchor="middle">Página</text>
+<rect x="190" y="20" width="140" height="40" rx="8" class="caja"/><text x="260" y="45" class="t t-s t-b" text-anchor="middle">RequireJS</text>
+<rect x="390" y="20" width="160" height="40" rx="8" class="caja"/><text x="470" y="45" class="t t-s t-b" text-anchor="middle">Servidor de archivos</text>
+<line x1="75" y1="60" x2="75" y2="410" class="vida"/>
+<line x1="260" y1="60" x2="260" y2="410" class="vida"/>
+<line x1="470" y1="60" x2="470" y2="410" class="vida"/>
+<path d="M75 88L256 88" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#c9d3-t)"/>
+<text x="165" y="80" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> require.js</text>
+<text x="165" y="104" class="t t-xs t-m t-mono" text-anchor="middle">data-main="app"</text>
+<path d="M260 132L466 132" class="ln s-red" style="stroke-width:1.8" marker-end="url(#c9d3-r)"/>
+<path d="M470 150L264 150" class="ln s-red" style="stroke-width:1.4" marker-end="url(#c9d3-r)"/>
+<text x="365" y="124" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> GET app.js</text>
+<text x="365" y="168" class="t t-xs t-mono" text-anchor="middle">require(['api', 'vista'], …)</text>
+<path d="M260 198L466 198" class="ln s-red" style="stroke-width:1.8" marker-end="url(#c9d3-r)"/>
+<path d="M260 210L466 210" class="ln s-red" style="stroke-width:1.8" marker-end="url(#c9d3-r)"/>
+<text x="365" y="192" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> GET api.js · GET vista.js</text>
+<path d="M470 232L264 232" class="ln s-red" style="stroke-width:1.4" marker-end="url(#c9d3-r)"/>
+<text x="365" y="250" class="t t-xs t-mono" text-anchor="middle">define(['underscore'], …)</text>
+<path d="M260 278L466 278" class="ln s-red" style="stroke-width:1.8" marker-end="url(#c9d3-r)"/>
+<path d="M470 296L264 296" class="ln s-red" style="stroke-width:1.4" marker-end="url(#c9d3-r)"/>
+<text x="365" y="272" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">④</tspan> GET underscore.js</text>
+<rect x="176" y="320" width="168" height="26" rx="5" class="c-enl"/><text x="260" y="337" class="t t-xs k-enl" text-anchor="middle"><tspan style="font-family:var(--f-display)">⑤</tspan> ejecuta vista(api, _)</text>
+<rect x="176" y="356" width="168" height="26" rx="5" class="c-enl"/><text x="260" y="373" class="t t-xs k-enl" text-anchor="middle"><tspan style="font-family:var(--f-display)">⑥</tspan> ejecuta app(api, vista)</text>
+<path d="M176 369L79 369" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#c9d3-t)"/>
+<text x="128" y="394" class="t t-xs t-m" text-anchor="middle">la lista aparece</text>
+
+<rect x="590" y="116" width="150" height="44" rx="6" class="c-fis"/><text x="665" y="136" class="t t-s k-fis" text-anchor="middle">ronda 1</text><text x="665" y="152" class="t t-xs" text-anchor="middle">app</text>
+<rect x="590" y="186" width="150" height="54" rx="6" class="c-fis"/><text x="665" y="208" class="t t-s k-fis" text-anchor="middle">ronda 2</text><text x="665" y="226" class="t t-xs" text-anchor="middle">api y vista, en paralelo</text>
+<rect x="590" y="266" width="150" height="44" rx="6" class="c-fis"/><text x="665" y="286" class="t t-s k-fis" text-anchor="middle">ronda 3</text><text x="665" y="302" class="t t-xs" text-anchor="middle">underscore</text>
+<text x="665" y="340" class="t t-xs t-m" text-anchor="middle">cada nivel del grafo</text>
+<text x="665" y="354" class="t t-xs t-m" text-anchor="middle">se descubre al bajar</text>
+<text x="665" y="368" class="t t-xs t-m" text-anchor="middle">el anterior</text>
+</svg></div><figcaption><b>Cómo carga RequireJS la lista de tareas.</b> Tres participantes: la página, RequireJS y el servidor de archivos; el tiempo corre hacia abajo. ① La página carga <code>require.js</code>, que lee <code>data-main="app"</code>. ② Pide <code>app.js</code> y lo ejecuta: la llamada <code>require(['api', 'vista'], …)</code> declara dos dependencias. ③ Pide <code>api.js</code> y <code>vista.js</code> a la vez (dos flechas juntas). ④ <code>vista.js</code> declara que necesita <code>underscore</code>, y se pide. ⑤ Cuando <code>api</code> y <code>underscore</code> están, ejecuta la función de <code>vista</code>; ⑥ cuando están <code>api</code> y <code>vista</code>, la de <code>app</code>. A la derecha, el costo: tres rondas de pedidos, una por cada nivel del grafo.</figcaption></figure><div class="prose"><p>AMD tuvo su época dorada entre 2010 y 2014: Dojo 1.7 lo adoptó como su formato, y jQuery, Backbone y muchas otras bibliotecas se publicaban también como módulos AMD. Para no obligar a nadie a elegir, apareció <b>UMD</b> (<i>Universal Module Definition</i>), un envoltorio que detecta si hay un cargador AMD, un <code>module.exports</code> de CommonJS o solo el global, y se registra como corresponde.</p><p>El diagrama muestra el límite de AMD: el cargador recién descubre las dependencias de un archivo al bajarlo, así que un grafo de cinco niveles cuesta cinco rondas de pedidos. Para producción, RequireJS traía un optimizador, <code>r.js</code>, que juntaba todos los módulos en un solo archivo antes de publicar. Esa idea, procesar el grafo antes de que llegue al navegador, es la que tomaron los empaquetadores.</p></div></section>
+<section><h2>Empaquetadores: de Browserify y Webpack a Vite</h2><div class="prose"><p>Un <b>empaquetador</b> (<i>bundler</i>) es un programa que corre en tu computadora, no en el navegador. Parte de un archivo de entrada, sigue cada <code>require</code> o <code>import</code> para armar el grafo completo de dependencias y escribe uno o pocos archivos, los <b>paquetes</b> (<i>bundles</i>), con todo el código que hace falta en el orden correcto. El navegador recibe el resultado y nunca ve los módulos sueltos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una mudanza. Podrías llevar cada objeto en un viaje distinto, y cada vez descubrir en la casa nueva que faltaba otra cosa: así carga AMD. O puedes recorrer la casa vieja con una lista, ver qué va con qué, armar cajas rotuladas y hacer un solo viaje con el camión. Si sabes que algo no se va a usar en meses, lo pones en una caja aparte que llevas después. El empaquetador es quien arma las cajas.</p></div><div class="prose"><p><b>Browserify</b> (2011), de James Halliday, hizo la primera promesa simple: escribir para el navegador con el <code>require</code> de Node y usar los paquetes de npm. <b>Webpack</b>, que Tobias Koppers publicó en marzo de 2012, fue más lejos: trata como módulo cualquier archivo (JavaScript, CSS, imágenes) por medio de <b>cargadores</b> (<i>loaders</i>), y desde el principio supo partir el resultado en varios paquetes, la división de código de la sección siguiente. Entre 2015 y 2020, Webpack fue la herramienta por defecto de React, Angular y Vue.</p><p>Cuando ES2015 trajo un formato de módulos al propio lenguaje, con <code>import</code> y <code>export</code>, los empaquetadores ganaron una ventaja. Un <code>import</code> es <b>estático</b>: está en el nivel superior del archivo y nombra lo que importa, así que se puede analizar sin ejecutar nada. <b>Rollup</b> (2015), de Rich Harris, aprovechó eso para popularizar el <b>sacudir el árbol</b> (<i>tree shaking</i>): si de una biblioteca de cien funciones solo importas dos, las otras noventa y ocho no entran en el paquete.</p></div><figure class="fig fig-arquitectura" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:700px" role="img" aria-label="Del grafo de módulos a los paquetes. A la izquierda, el grafo: main.js importa api.js y pantallas/lista.js; lista.js importa utilidades.js, de la que usa una función de tres; main.js importa con import() estadisticas.js y acerca.js, y estadisticas.js importa una biblioteca de gráficos. En el medio, el empaquetador resuelve el grafo, quita lo que nadie usa y corta donde hay un import(). A la derecha, un paquete inicial con main, api, lista y la función usada, y dos paquetes aparte que se descargan al visitar cada pantalla">
+<defs>
+<marker id="c9d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="c9d4-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">EL GRAFO DEL PROYECTO</text>
+<text x="420" y="22" class="t t-xs t-b t-m">LO QUE RECIBE EL NAVEGADOR</text>
+<g class="t t-s t-mono">
+<rect x="100" y="36" width="110" height="30" rx="6" class="caja" style="stroke-width:2"/><text x="155" y="56" text-anchor="middle">main.js</text>
+<rect x="20" y="100" width="100" height="30" rx="6" class="caja"/><text x="70" y="120" text-anchor="middle">api.js</text>
+<rect x="130" y="100" width="100" height="30" rx="6" class="caja"/><text x="180" y="120" text-anchor="middle">lista.js</text>
+<rect x="240" y="100" width="130" height="30" rx="6" class="c-fis" style="stroke-dasharray:4 3"/><text x="305" y="120" text-anchor="middle" class="k-fis">estadisticas.js</text>
+<rect x="240" y="40" width="100" height="30" rx="6" class="c-fis" style="stroke-dasharray:4 3"/><text x="290" y="60" text-anchor="middle" class="k-fis">acerca.js</text>
+<rect x="110" y="166" width="140" height="86" rx="6" class="caja"/><text x="180" y="186" text-anchor="middle">utilidades.js</text>
+<text x="124" y="208" class="t-xs">✓ formatear()</text>
+<text x="124" y="224" class="t-xs t-m" style="text-decoration:line-through">ordenar()</text>
+<text x="124" y="240" class="t-xs t-m" style="text-decoration:line-through">contar()</text>
+<rect x="260" y="166" width="120" height="44" rx="6" class="c-fis"/><text x="320" y="186" text-anchor="middle" class="k-fis">graficos.js</text><text x="320" y="202" text-anchor="middle" class="t-xs">pesada</text>
+</g>
+<path d="M130 68L80 98" class="ln" marker-end="url(#c9d4-m)"/>
+<path d="M160 68L176 98" class="ln" marker-end="url(#c9d4-m)"/>
+<path d="M200 66L282 98" class="ln s-fis ln-d" style="stroke-width:1.6" marker-end="url(#c9d4-f)"/>
+<path d="M212 52L236 54" class="ln s-fis ln-d" style="stroke-width:1.6" marker-end="url(#c9d4-f)"/>
+<path d="M180 132L180 162" class="ln" marker-end="url(#c9d4-m)"/>
+<path d="M310 132L316 162" class="ln" marker-end="url(#c9d4-m)"/>
+<text x="20" y="282" class="t t-xs t-m">— import estático</text>
+<text x="20" y="298" class="t t-xs k-fis">- - import() dinámico</text>
+
+<rect x="20" y="320" width="370" height="64" rx="10" class="c-tra"/>
+<text x="205" y="342" class="t t-s t-b k-tra" text-anchor="middle">el empaquetador</text>
+<text x="205" y="360" class="t t-xs" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> resuelve el grafo · <tspan style="font-family:var(--f-display)">②</tspan> quita lo que nadie usa</text><text x="205" y="375" class="t t-xs" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> corta en cada import()</text>
+<path d="M392 352L416 352" class="ln s-tra" style="stroke-width:2" marker-end="url(#c9d4-m)"/>
+
+<rect x="420" y="40" width="360" height="130" rx="10" class="c-enl" style="stroke-width:2"/>
+<text x="436" y="64" class="t t-s t-b k-enl">paquete inicial · se baja al abrir</text>
+<g class="t t-s t-mono">
+<text x="436" y="90">main · api · lista</text>
+<text x="436" y="112">utilidades: solo formatear()</text>
+</g>
+<text x="436" y="148" class="t t-xs t-m">ordenar y contar no entran (tree shaking)</text>
+<rect x="420" y="190" width="360" height="74" rx="10" class="c-fis" style="stroke-width:2"/>
+<text x="436" y="214" class="t t-s t-b k-fis">chunk: estadisticas</text>
+<text x="436" y="238" class="t t-s t-mono">estadisticas · graficos</text>
+<text x="436" y="256" class="t t-xs t-m">se baja al tocar «Estadísticas»</text>
+<rect x="420" y="284" width="360" height="60" rx="10" class="c-fis" style="stroke-width:2"/>
+<text x="436" y="308" class="t t-s t-b k-fis">chunk: acerca</text>
+<text x="436" y="330" class="t t-xs t-m">se baja al tocar «Acerca de»</text>
+</svg></div><figcaption><b>Del grafo de módulos a los paquetes.</b> A la izquierda, el grafo del proyecto: <code>main.js</code> importa <code>api.js</code> y <code>pantallas/lista.js</code>; <code>lista.js</code> importa <code>utilidades.js</code>, de la que usa una sola función de tres; <code>main.js</code> importa con <code>import()</code> las pantallas <code>estadisticas.js</code> y <code>acerca.js</code>, y <code>estadisticas.js</code> importa una biblioteca de gráficos pesada. En el medio, el empaquetador: resuelve el grafo, quita lo que nadie usa (tree shaking, en gris tachado) y corta donde hay un <code>import()</code>. A la derecha, el resultado: un paquete inicial con <code>main</code>, <code>api</code>, <code>lista</code> y la función usada de <code>utilidades</code>, y dos paquetes aparte (ámbar) que solo se descargan al visitar cada pantalla.</figcaption></figure><div class="prose"><p>La última generación cambió el idioma y la estrategia. <b>esbuild</b> (2020), escrito en Go, y después las herramientas escritas en Rust, empaquetan decenas o cientos de veces más rápido que las de JavaScript. Y <b>Vite</b>, que Evan You, el creador de Vue, publicó en 2020, se dio cuenta de que mientras programas no hace falta empaquetar: los navegadores ya entienden <code>import</code>. Su servidor de desarrollo entrega los módulos sueltos y transforma solo el archivo que el navegador pide; recién para publicar arma los paquetes, hoy con Rolldown, un empaquetador en Rust compatible con Rollup.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El grafo de dependencias de un proyecto y el paquete que produce</h3></div><p class="hint">El grafo de la izquierda es el de la lista de tareas con tres pantallas. Cambia cómo se importa cada pantalla (estático o con <code>import()</code>) y activa o desactiva el <i>tree shaking</i>, y mira a la derecha qué paquetes produce el empaquetador, qué módulos entran en cada uno y cuántos KB pesa el paquete inicial. Toca un módulo para ver de quién depende. ¿Qué cambio achica más el paquete inicial?</p><style>
+[id="09-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="09-lab-2"] .c9l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="09-lab-2"] .c9l2-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="09-lab-2"] svg{width:100%;height:auto;display:block;font-family:var(--f-mono)}
+[id="09-lab-2"] .c9l2-nodo rect{stroke-width:1.6;cursor:pointer}
+[id="09-lab-2"] .c9l2-nodo text{font-size:12px;fill:var(--ink);pointer-events:none}
+[id="09-lab-2"] .c9l2-nodo .kb{font-size:10.5px;fill:var(--muted)}
+[id="09-lab-2"] .c9l2-nodo.ini rect{fill:var(--good-soft);stroke:var(--good)}
+[id="09-lab-2"] .c9l2-nodo.chk rect{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="09-lab-2"] .c9l2-nodo.sel rect{stroke-width:3.2}
+[id="09-lab-2"] .c9l2-nodo:focus{outline:none}
+[id="09-lab-2"] .c9l2-nodo:focus rect{stroke:var(--accent);stroke-width:3.2}
+[id="09-lab-2"] .c9l2-ar{stroke:var(--muted);stroke-width:1.5;fill:none}
+[id="09-lab-2"] .c9l2-ar.din{stroke:var(--c-fis);stroke-dasharray:5 4}
+[id="09-lab-2"] .c9l2-paq{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:var(--card)}
+[id="09-lab-2"] .c9l2-paq.ini{border-color:var(--good)}
+[id="09-lab-2"] .c9l2-paq.chk{border-color:var(--c-fis)}
+[id="09-lab-2"] .c9l2-paq b{font:700 .86rem var(--f-display)}
+[id="09-lab-2"] .c9l2-paq .barra{height:10px;border-radius:5px;margin:6px 0 4px;background:var(--good)}
+[id="09-lab-2"] .c9l2-paq.chk .barra{background:var(--c-fis)}
+[id="09-lab-2"] .c9l2-paq small{font:500 .78rem var(--f-mono);color:var(--muted);display:block;overflow-wrap:anywhere}
+[id="09-lab-2"] .c9l2-op{display:flex;flex-wrap:wrap;gap:10px 18px;font:500 .86rem var(--f-display)}
+[id="09-lab-2"] .c9l2-op label{display:flex;gap:6px;align-items:center}
+</style>
+<div class="opciones">
+  <label>main.js importa «Estadísticas»
+    <select id="c9l2-est"><option value="din" selected>con import() (diferida)</option><option value="est">con import estático</option></select></label>
+  <label>main.js importa «Acerca de»
+    <select id="c9l2-ace"><option value="din" selected>con import() (diferida)</option><option value="est">con import estático</option></select></label>
+</div>
+<div class="c9l2-op">
+  <label><input type="checkbox" id="c9l2-ts" checked> Tree shaking (quitar las funciones que nadie importa)</label>
+  <label><input type="checkbox" id="c9l2-gr"> «Estadísticas» carga los gráficos con import() al dibujar</label>
+</div>
+<div class="c9l2-dos">
+  <div>
+    <span class="c9l2-rot">El grafo de módulos (toca uno)</span>
+    <svg id="c9l2-svg" viewBox="0 0 420 300" role="img" aria-label="Grafo de dependencias de la lista de tareas"></svg>
+    <div class="legend"><span><i style="background:var(--good)"></i>paquete inicial</span><span><i style="background:var(--c-fis)"></i>paquete aparte (chunk)</span><span>— estático · - - import()</span></div>
+  </div>
+  <div>
+    <span class="c9l2-rot">Lo que escribe el empaquetador</span>
+    <div id="c9l2-paqs" aria-live="polite"></div>
+  </div>
+</div>
+<div class="readout texto" id="c9l2-out" aria-live="polite"></div>
+<p class="hint">Los tamaños son de ejemplo, en KB comprimidos. El empaquetador del laboratorio es una simulación: pone en el paquete inicial todo lo que se alcanza desde <code>main.js</code> por imports estáticos, y abre un paquete aparte por cada <code>import()</code>.</p></div><div class="prose"><p>Cómo se configura hoy un empaquetador, con su cadena de transpilar, minificar y servir en desarrollo, está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>, capítulo 1, «El frontend moderno y su cadena de herramientas». Aquí importa el patrón que dejó: el grafo de dependencias se resuelve antes de llegar al navegador, y el resultado se puede cortar en piezas.</p></div></section>
+<section><h2>División de código y carga diferida (<i>lazy loading</i>) de rutas con <code>import()</code></h2><div class="prose"><p>Un paquete único resolvió el orden y los choques, pero creó otro problema: a medida que la aplicación crecía, el paquete también. Una aplicación con veinte pantallas obligaba a bajar y ejecutar el código de las veinte antes de mostrar la primera, aunque el lector nunca fuera a visitar la mayoría.</p><p>La salida es la <b>división de código</b> (<i>code splitting</i>): partir el paquete en trozos, los <b><i>chunks</b></i>, y bajar cada uno solo cuando hace falta. Cuando se hace por pantallas, se llama <b>carga diferida de rutas</b> (<i>lazy loading</i>, carga perezosa). La herramienta que la volvió estándar es <code>import()</code>, que llegó al lenguaje con ES2020: a diferencia del <code>import</code> del principio del archivo, es una función que se puede llamar en cualquier momento y que devuelve una promesa con el módulo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un restaurante no cocina toda la carta cuando abre a la mañana. Tiene listo lo que casi todos piden, y el resto lo prepara cuando alguien lo ordena. El primer cliente de la noche que pide el plato raro espera un poco más; todos los demás comen antes que si la cocina hubiera preparado todo de antemano.</p></div><div class="prose"><p>Así carga sus pantallas la versión con módulos de la lista de tareas, en <code>cap09-modulos/main.js</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import * as api from './api.js';</span>
+<span class="ln">import * as lista from './pantallas/lista.js';     // la primera pantalla: estática</span>
+<span class="ln"></span>
+<span class="ln">const RUTAS = {</span>
+<span class="ln">  lista: () =&gt; Promise.resolve(lista),                          // ya está cargada</span>
+<span class="ln">  estadisticas: () =&gt; import('./pantallas/estadisticas.js'),    // se baja al visitarla</span>
+<span class="ln">  acerca: () =&gt; import('./pantallas/acerca.js'),</span>
+<span class="ln">};</span>
+<span class="ln"></span>
+<span class="ln">async function mostrar() {</span>
+<span class="ln">  const nombre = location.hash.replace('#/', '') || 'lista';</span>
+<span class="ln">  const modulo = await (RUTAS[nombre] || RUTAS.lista)();</span>
+<span class="ln">  await modulo.mostrar(document.getElementById('pantalla'), api);</span>
+<span class="ln">}</span>
+<span class="ln">window.addEventListener('hashchange', mostrar);</span>
+<span class="ln">mostrar();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera vez que el lector va a «Estadísticas», <code>import()</code> pide <code>estadisticas.js</code> y la pantalla espera; la segunda vez, el navegador ya tiene el módulo y lo devuelve enseguida. Un empaquetador que ve ese <code>import()</code> hace lo mismo con paquetes: deja <code>estadisticas.js</code> y todo lo que solo ella usa en un <i>chunk</i> aparte, y escribe el código para bajarlo en ese momento.</p></div><figure class="fig fig-flujo" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 360" style="min-width:700px" role="img" aria-label="La cascada de descargas con y sin carga diferida, con el tiempo hacia la derecha. Arriba, un solo paquete: al abrir se baja todo el código y la lista aparece al final de una barra larga. Abajo, con import(): al abrir se bajan main.js, api.js y lista.js y la lista aparece mucho antes; al tocar Estadísticas se pide estadisticas.js y hay una espera corta; la segunda visita no baja nada. Una barra punteada muestra la opción de precargar estadisticas.js en segundo plano">
+<defs>
+<marker id="c9d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+
+<text x="20" y="22" class="t t-xs t-b t-m">EL TIEMPO CORRE HACIA LA DERECHA (RED LENTA, SEGUNDOS APROXIMADOS)</text>
+<path d="M150 44L780 44" class="ln" marker-end="url(#c9d5-m)"/>
+<g class="t t-xs t-m" text-anchor="middle"><text x="150" y="38">0 s</text><text x="350" y="38">1 s</text><text x="550" y="38">2 s</text><text x="750" y="38">3 s</text></g>
+
+<text x="20" y="80" class="t t-s t-b">Un solo paquete</text>
+<rect x="170" y="66" width="380" height="22" rx="4" class="c-red"/>
+<text x="180" y="81" class="t t-xs t-mono">app.js: las tres pantallas y todo lo demás</text>
+<path d="M550 60L550 100" class="ln s-enl" style="stroke-width:2.5"/>
+<text x="556" y="110" class="t t-xs k-enl">se ve la lista</text>
+<text x="660" y="81" class="t t-xs t-m" text-anchor="middle">los clics: nada que bajar</text>
+<line x1="20" y1="130" x2="780" y2="130" class="ln ln-d"/>
+
+<text x="20" y="160" class="t t-s t-b">Con import()</text>
+<text x="20" y="176" class="t t-xs t-m">carga diferida</text>
+<text x="160" y="150" class="t t-s"><tspan style="font-family:var(--f-display)">①</tspan></text>
+<rect x="170" y="152" width="80" height="20" rx="4" class="c-red"/><text x="176" y="166" class="t t-xs t-mono">main.js</text>
+<rect x="250" y="178" width="80" height="20" rx="4" class="c-red"/><text x="256" y="192" class="t t-xs t-mono">api.js</text>
+<rect x="250" y="202" width="80" height="20" rx="4" class="c-red"/><text x="256" y="216" class="t t-xs t-mono">lista.js</text>
+<path d="M330 146L330 232" class="ln s-enl" style="stroke-width:2.5"/>
+<text x="336" y="244" class="t t-xs k-enl">se ve la lista</text>
+<path d="M550 146L550 160" class="ln"/><text x="550" y="142" class="t t-xs" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> clic en Estadísticas</text>
+<rect x="550" y="166" width="112" height="20" rx="4" class="c-fis" style="stroke-width:2"/><text x="556" y="180" class="t t-xs t-mono k-fis">estadisticas.js</text>
+<path d="M662 160L662 196" class="ln s-enl" style="stroke-width:2.5"/>
+<text x="668" y="196" class="t t-xs k-enl">aparece</text>
+<text x="606" y="204" class="t t-xs k-fis" text-anchor="middle">espera corta</text>
+<path d="M750 146L750 212" class="ln"/><text x="770" y="226" class="t t-xs" text-anchor="end"><tspan style="font-family:var(--f-display)">③</tspan> otra visita:</text><text x="770" y="240" class="t t-xs" text-anchor="end">no baja nada</text>
+<line x1="20" y1="262" x2="780" y2="262" class="ln ln-d"/>
+
+<text x="20" y="292" class="t t-s t-b">Con precarga</text>
+<rect x="170" y="280" width="80" height="20" rx="4" class="c-red"/><text x="176" y="294" class="t t-xs t-mono">main.js</text>
+<rect x="250" y="304" width="80" height="20" rx="4" class="c-red"/><text x="256" y="318" class="t t-xs t-mono">api · lista</text>
+<path d="M330 276L330 332" class="ln s-enl" style="stroke-width:2.5"/>
+<rect x="340" y="304" width="112" height="20" rx="4" class="caja" style="stroke-dasharray:4 3"/><text x="346" y="318" class="t t-xs t-mono t-m">estadisticas.js</text>
+<text x="390" y="346" class="t t-xs t-m" text-anchor="middle">en segundo plano, con la red libre</text>
+<path d="M550 276L550 332" class="ln s-enl" style="stroke-width:2.5"/>
+<text x="556" y="300" class="t t-xs k-enl">clic: aparece al instante</text>
+</svg></div><figcaption><b>La cascada de descargas, con y sin carga diferida.</b> El tiempo corre hacia la derecha. Arriba, un solo paquete: al abrir la lista se baja todo el código, también el de «Estadísticas» y «Acerca de», y la primera pantalla aparece al final de una barra larga. Abajo, con <code>import()</code>: ① al abrir se bajan <code>main.js</code>, <code>api.js</code> y <code>lista.js</code>, y la lista aparece mucho antes (marca verde). ② Cuando el lector toca «Estadísticas», recién se pide <code>estadisticas.js</code> (ámbar) y se nota una espera corta. ③ La segunda visita a «Estadísticas» no baja nada. En la tercera fila, la opción intermedia: precargar en segundo plano, cuando la red está libre, la pantalla que probablemente se visite (la barra punteada), para que el clic ya no espere.</figcaption></figure><div class="prose"><p>Los frameworks convirtieron la carga diferida en una línea de configuración. Angular lo hace en su enrutador con <code>loadChildren</code> y, desde 2022, con <code>loadComponent: () =&gt; import('./estadisticas.component')</code>; React, con <code>React.lazy(() =&gt; import('./Estadisticas'))</code> y <code>&lt;Suspense&gt;</code>, desde su versión 16.6 (2018); Vue Router acepta <code>component: () =&gt; import('./Estadisticas.vue')</code>. El capítulo 11, sobre las aplicaciones de una sola página, vuelve sobre el enrutador.</p><p>La carga diferida tiene un costo que hay que medir: la espera se mueve al momento del clic. Por eso viene acompañada de la <b>precarga</b> (<i>prefetch</i>), que baja en segundo plano lo que probablemente se use después (<code>&lt;link rel="prefetch"&gt;</code>, o un comentario especial que Webpack entiende), y de <code>&lt;link rel="modulepreload"&gt;</code>, que adelanta la descarga de un módulo que se sabe que hará falta. La misma idea llegó al HTML para las imágenes: <code>&lt;img loading="lazy"&gt;</code> no baja una imagen hasta que está por entrar en la pantalla.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una aplicación que carga cada pantalla solo al visitarla, con la cascada de descargas a la vista</h3></div><p class="hint">Elige la estrategia (un solo paquete, carga diferida o carga diferida con precarga) y la velocidad de la red simulada, y navega entre las pantallas de la lista de tareas. Debajo, cada descarga aparece como una barra en la línea de tiempo, y la lectura dice cuánto tardó en verse la primera pantalla y cuánto esperaste en cada clic. Prueba la red «3G lenta»: ¿qué estrategia muestra antes la lista? ¿Cuál te hace esperar al tocar «Estadísticas»?</p><style>
+[id="09-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="09-lab-1"] .c9l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="09-lab-1"] .c9l1-app{border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+[id="09-lab-1"] .c9l1-barra{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:var(--paper);border-bottom:1px solid var(--line)}
+[id="09-lab-1"] .c9l1-barra button{padding:5px 10px}
+[id="09-lab-1"] .c9l1-pant{padding:12px;min-height:92px;font:500 .92rem var(--f-body)}
+[id="09-lab-1"] .c9l1-pant ul{margin:4px 0 0;padding-left:18px}
+[id="09-lab-1"] .c9l1-pant .c9l1-carga{color:var(--muted);font-style:italic}
+[id="09-lab-1"] .c9l1-pant .c9l1-blanco{color:var(--muted)}
+[id="09-lab-1"] .c9l1-tl{position:relative;display:grid;gap:3px;padding:8px 0 4px;border-top:1px solid var(--line)}
+[id="09-lab-1"] .c9l1-fila{position:relative;height:20px}
+[id="09-lab-1"] .c9l1-b{position:absolute;top:2px;height:16px;border-radius:4px;font:600 .68rem/16px var(--f-mono);padding:0 5px;white-space:nowrap;box-sizing:border-box;min-width:3px}
+[id="09-lab-1"] .c9l1-b.ini{background:var(--c-red-s);border:1.5px solid var(--c-red)}
+[id="09-lab-1"] .c9l1-b.dif{background:var(--c-fis-s);border:1.5px solid var(--c-fis)}
+[id="09-lab-1"] .c9l1-b.pre{background:var(--paper);border:1.5px dashed var(--muted);color:var(--muted)}
+[id="09-lab-1"] .c9l1-b.va{opacity:.75}
+[id="09-lab-1"] .c9l1-marca{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--good)}
+[id="09-lab-1"] .c9l1-marca span{position:absolute;top:-2px;left:3px;font:600 .66rem var(--f-display);color:var(--good);white-space:nowrap}
+[id="09-lab-1"] .c9l1-eje{display:flex;justify-content:space-between;font:500 .7rem var(--f-mono);color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Estrategia
+    <select id="c9l1-est">
+      <option value="uno">Un solo paquete con todo</option>
+      <option value="dif" selected>Paquete inicial + import() por pantalla</option>
+      <option value="pre">Igual, con precarga de «Estadísticas»</option>
+    </select></label>
+  <label>Red simulada
+    <select id="c9l1-red">
+      <option value="wifi">Wi-Fi rápida (20 ms, 20 Mbps)</option>
+      <option value="4g">4G (70 ms, 4 Mbps)</option>
+      <option value="3g" selected>3G lenta (400 ms, 400 kbps)</option>
+    </select></label>
+</div>
+<div class="c9l1-app">
+  <div class="c9l1-barra" role="toolbar" aria-label="Navegación de la aplicación simulada">
+    <button type="button" id="c9l1-rec" class="primary">Abrir la página</button>
+    <button type="button" data-p="lista">Lista</button>
+    <button type="button" data-p="estadisticas">Estadísticas</button>
+    <button type="button" data-p="acerca">Acerca de</button>
+  </div>
+  <div class="c9l1-pant" id="c9l1-pant" aria-live="polite"><span class="c9l1-blanco">Pulsa «Abrir la página».</span></div>
+</div>
+<div>
+  <span class="c9l1-rot">Cascada de descargas (simulada)</span>
+  <div class="c9l1-tl" id="c9l1-tl"></div>
+  <div class="c9l1-eje" id="c9l1-eje"></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--c-red)"></i>al abrir</span><span><i style="background:var(--c-fis)"></i>al visitar una pantalla</span><span><i style="background:var(--muted)"></i>precarga en segundo plano</span><span><i style="background:var(--good)"></i>momento en que se ve algo</span></div>
+</div>
+<div class="readout texto" id="c9l1-out" aria-live="polite"></div>
+<p class="hint">Tamaños comprimidos de ejemplo: el código común pesa 22 KB, «Estadísticas» 68 KB (porque trae una biblioteca de gráficos) y «Acerca de» 3 KB. Cada descarga tarda la ida y vuelta de la red más el tamaño dividido por la velocidad. El código de <code>cap09-modulos</code> no usa empaquetador: allí verás <code>main.js</code>, <code>api.js</code> y <code>lista.js</code> por separado.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>La carga diferida en la pestaña Red</h3></div><p>Con el servidor de <code>cap09-modulos</code> corriendo (como en la práctica anterior), vas a ver qué archivos baja la versión con ES Modules y cuándo.</p><ol class="steps"><li><span>Abre http://localhost:8000 y las DevTools en la pestaña <b>Red</b> (<i>Network</i>), con el filtro <b>JS</b>. Marca <b>Desactivar caché</b> (<i>Disable cache</i>) y recarga la página.</span></li><li><span>Anota qué archivos <code>.js</code> bajaron. Compara con el panel «Archivos .js descargados» de la página.</span></li><li><span>Toca «Estadísticas» y mira qué aparece en Red. Toca «Acerca de», vuelve a «Lista» y otra vez a «Estadísticas».</span></li><li><span>En Red, cambia «Sin limitación» (<i>No throttling</i>) por «3G lenta» (<i>Slow 3G</i>), recarga y repite el paso 3. Después vuelve a «Sin limitación», detén el servidor con Ctrl+C, arráncalo con <code>python servidor.py --retraso 1500</code> (en macOS y Linux, <code>python3</code>), que hace que cada respuesta de la API tarde un segundo y medio, y repite el paso 3.</span></li><li><span>Abre el panel <b>Cobertura</b> (<i>Coverage</i>): en las DevTools, Ctrl+Mayús+P (Cmd+Mayús+P en macOS), escribe «coverage» y elige «Show Coverage». Pulsa el botón de recargar del panel.</span></li></ol><p><b>Qué observar:</b> al cargar solo bajan <code>main.js</code>, <code>api.js</code> y <code>pantallas/lista.js</code>. <code>estadisticas.js</code> y <code>acerca.js</code> aparecen en Red recién al visitarlas, y una sola vez: la segunda visita no las vuelve a pedir. Con la red «3G lenta», la primera visita a cada pantalla muestra un momento el texto «Cargando…» que pone <code>main.js</code> mientras llega el módulo, y la segunda no. Con <code>--retraso 1500</code>, en cambio, los <code>.js</code> llegan enseguida y lo que tarda es la petición a <code>/api/v1/tareas</code>: dos esperas distintas, la del código y la de los datos, que conviene no confundir al medir. El panel Cobertura muestra, para cada archivo, qué parte del código llegó a ejecutarse: es la herramienta con que se decide qué conviene diferir en una aplicación grande.</p></div></section>
+<section><h2>CommonJS y ES Modules a fondo están en JavaScript, cap. 8 «Módulos: <code>import</code>, <code>export</code> y los dos sistemas de Node»</h2><div class="prose"><p>Esta historia terminó en el propio lenguaje. ES2015 definió los <b>ES Modules</b> (<i>ECMAScript Modules</i>, ESM), con <code>import</code> y <code>export</code>, y entre 2017 y 2018 los navegadores principales empezaron a entender <code>&lt;script type="module"&gt;</code>. Un módulo así tiene su propio alcance (nada queda en <code>window</code> sin pedirlo), corre en modo estricto, se ejecuta una sola vez aunque lo importen diez archivos y se carga diferido, como <code>defer</code>. Los <b>mapas de importación</b> (<i>import maps</i>), que llegaron a los navegadores entre 2021 y 2023, permiten escribir <code>import _ from 'lodash'</code> sin empaquetador, diciéndole al navegador en qué URL está cada nombre.</p><p>Las diferencias entre CommonJS y ES Modules (cuándo se resuelve cada uno, por qué <code>require</code> es síncrono e <code>import</code> no, cómo conviven los dos sistemas en Node y qué pasa con <code>package.json</code>) están en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulo 8, «Módulos: <code>import</code>, <code>export</code> y los dos sistemas de Node». Este capítulo se queda con el recorrido: del pizarrón compartido al patrón módulo, del patrón módulo a la lista de dependencias de AMD, de AMD al grafo que se resuelve antes de publicar, y del grafo a los trozos que se bajan cuando hacen falta.</p></div><div class="caso"><b>Un caso real</b><p>Hacia 2019, Evan You notó que en proyectos grandes de Vue el servidor de desarrollo tardaba cada vez más en arrancar y en reflejar cada cambio, porque el empaquetador rehacía el paquete completo, o una parte grande, con cada archivo guardado. La documentación de Vite, en su página «Why Vite», explica la salida que eligió. Separó el código en dos: las dependencias, que casi no cambian, se empaquetan una vez con esbuild; el código propio se entrega como ES Modules sueltos, y el navegador pide a medida que los necesita los de la pantalla que se está mirando. Cuando guardas un archivo, solo se reemplaza ese módulo. Para producción, en cambio, la página recomienda seguir empaquetando: aunque el navegador entienda <code>import</code>, un grafo de cientos de módulos sueltos cuesta muchas rondas de pedidos, el mismo límite que tenía AMD.</p></div><div class="ml"><b>En la práctica</b><p><b>Achicar el paquete inicial de una aplicación.</b> Si te piden que la aplicación «cargue más rápido», empieza por medir. Corre el análisis de tu empaquetador (por ejemplo <code>vite build</code> con un plugin de visualización, o <code>source-map-explorer</code> sobre el paquete) y mira qué módulos pesan más y en qué paquete están. Busca tres cosas. Pantallas que el lector no ve al entrar y viajan en el paquete inicial: pásalas a <code>import()</code> en el enrutador. Bibliotecas grandes importadas enteras (<code>import _ from 'lodash'</code>) cuando se usan dos funciones: impórtalas por nombre para que funcione el <i>tree shaking</i>. Y código que solo se usa en un clic poco frecuente, como un exportador a PDF: cárgalo con <code>import()</code> dentro del manejador de ese clic. Después vuelve a medir, con la red lenta de las DevTools, el tiempo hasta ver la primera pantalla.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>Cuando todos los archivos compartían el global y su orden era la única forma de expresar dependencias, el <b>patrón módulo</b> usó una función que se invoca sola para darle a cada pieza una parte privada y una interfaz revelada: el <b>encapsulamiento</b> que hoy da <code>export</code>. AMD escribió las dependencias como datos y cargó los archivos en el navegador; los empaquetadores tomaron ese grafo y lo resolvieron antes de publicar, quitando lo que nadie usa; y <code>import()</code> permitió cortar el resultado en trozos que se bajan solo cuando hacen falta. Angular, React y Vue convirtieron esa <b>carga diferida</b> de rutas en una línea de configuración. <b>Módulo (encapsulamiento) y carga diferida.</b></p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dos problemas tenía una página con muchas etiquetas <code>&lt;script&gt;</code> sueltas?</summary><p>Que todas compartían el espacio global (<code>window</code>), así que dos archivos podían pisarse una variable o función sin aviso, y que las dependencias entre archivos solo existían en el orden de las etiquetas: cambiar el orden rompía la página.</p></details><details><summary>En el módulo <code>Tareas.api</code>, ¿por qué <code>peticiones</code> sigue contando aunque nadie de afuera pueda leerla?</summary><p>Porque las funciones públicas (<code>enviar</code>, a través de <code>listar</code> y <code>agregar</code>, y <code>cuantas</code>) se crearon dentro de la IIFE y la recuerdan: es una clausura. La variable vive mientras alguna de esas funciones exista, pero no hay ninguna referencia a ella desde afuera.</p></details><details><summary>¿Qué agrega AMD al patrón módulo?</summary><p>Escribe las dependencias como una lista al principio (<code>define(['api', 'vista'], function (api, vista) {...})</code>) y deja que un cargador, como RequireJS, baje esos archivos y llame a la función del módulo cuando estén listos. La página ya no depende del orden de las etiquetas.</p></details><details><summary>¿Por qué el <code>require</code> de CommonJS sirve en Node pero no en el navegador, tal como es?</summary><p>Porque es síncrono: detiene el programa hasta tener el módulo. En el servidor, leer del disco es casi instantáneo; en el navegador, cada módulo es un pedido por la red, y detener la página mientras llega es inaceptable.</p></details><details><summary>¿Por qué un <code>import</code> estático permite el <i>tree shaking</i> y un <code>require</code> no tanto?</summary><p>Porque <code>import</code> está en el nivel superior del archivo y nombra qué importa, así que el empaquetador puede saber qué se usa sin ejecutar el código. Un <code>require</code> puede estar dentro de un <code>if</code> o recibir un nombre armado en tiempo de ejecución.</p></details><details><summary>¿Qué gana y qué pierde una aplicación con carga diferida de rutas?</summary><p>Gana un paquete inicial más chico, así que la primera pantalla aparece antes. Pierde tiempo en el primer clic a cada pantalla diferida, que tiene que esperar la descarga; la precarga en segundo plano compensa parte de esa espera.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el «modo estricto» (<code>'use strict'</code>) de JavaScript y qué errores convierte en excepciones?<small>Pista: busca «strict mode MDN».</small></li><li>¿Qué es un <i>source map</i> y cómo deja que las DevTools muestren tu código original aunque el navegador ejecute un paquete minificado?<small>Pista: busca «source map specification».</small></li><li>¿Qué cambió HTTP/2 en la discusión sobre juntar todo en un paquete o servir muchos archivos chicos?<small>Pista: busca «HTTP/2 multiplexing bundling still necessary».</small></li><li>¿Qué son los efectos secundarios (<i>side effects</i>) de un módulo y por qué el campo <code>"sideEffects"</code> de <code>package.json</code> le importa al <i>tree shaking</i>?<small>Pista: busca «webpack sideEffects package.json».</small></li><li>¿Qué es la federación de módulos (<i>Module Federation</i>) y qué relación tiene con los micro frontends?<small>Pista: busca «webpack Module Federation micro frontends».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://yuiblog.com/blog/2007/06/12/module-pattern/" target="_blank" rel="noopener">A JavaScript Module Pattern <small>el artículo de Eric Miraglia (2007) que popularizó el patrón módulo, en inglés</small></a><a class="vid" href="https://benalman.com/news/2010/11/immediately-invoked-function-expression/" target="_blank" rel="noopener">Immediately-Invoked Function Expression (IIFE) <small>el artículo de Ben Alman (2010) que le dio nombre a la IIFE, en inglés</small></a><a class="vid" href="https://requirejs.org/docs/whyamd.html" target="_blank" rel="noopener">Why AMD? <small>la explicación de RequireJS sobre por qué el navegador necesitaba otro formato que CommonJS, en inglés</small></a><a class="vid" href="https://vite.dev/guide/why" target="_blank" rel="noopener">Why Vite <small>los problemas de los empaquetadores en desarrollo y la solución con ES Modules nativos, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import" target="_blank" rel="noopener">import() <small>la referencia de MDN sobre la importación dinámica, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  /* Módulos: tamaño propio en KB; funciones exportadas con su tamaño (para el tree shaking). */
+  const M={
+    'main.js':{x:150,y:16,kb:2},
+    'api.js':{x:10,y:96,kb:4},
+    'lista.js':{x:140,y:96,kb:6},
+    'estadisticas.js':{x:262,y:96,w:134,kb:8},
+    'acerca.js':{x:292,y:16,kb:3},
+    'utilidades.js':{x:140,y:186,w:146,kb:0,fns:{formatear:2,ordenar:3,contar:4}},
+    'graficos.js':{x:296,y:186,kb:60},
+    'fechas.js':{x:10,y:186,kb:12}
+  };
+  function aristas(){const e=[
+    ['main.js','api.js','est'],['main.js','lista.js','est'],
+    ['main.js','estadisticas.js',q('#c9l2-est').value],['main.js','acerca.js',q('#c9l2-ace').value],
+    ['lista.js','utilidades.js','est',['formatear']],['estadisticas.js','utilidades.js','est',['contar']],
+    ['estadisticas.js','graficos.js',q('#c9l2-gr').checked?'din':'est'],['api.js','fechas.js','est']];return e;}
+  let sel=null;
+  function empaquetar(){
+    const A=aristas();const paqs=[];const asign={};
+    function alcanzar(desde,excluir){const vis=new Set([desde]);const pila=[desde];
+      while(pila.length){const m=pila.pop();A.filter(a=>a[0]===m&&a[2]==='est').forEach(a=>{if(!vis.has(a[1])&&!excluir.has(a[1])){vis.add(a[1]);pila.push(a[1]);}});}
+      return vis;}
+    const ini=alcanzar('main.js',new Set());paqs.push({nombre:'inicial.js',tipo:'ini',mods:ini});ini.forEach(m=>asign[m]='ini');
+    const cola=A.filter(a=>a[2]==='din'&&ini.has(a[0])).map(a=>a[1]);const hechos=new Set();
+    while(cola.length){const ent=cola.shift();if(hechos.has(ent)||asign[ent]==='ini')continue;hechos.add(ent);
+      const usados=new Set(Object.keys(asign).filter(k=>asign[k]==='ini'));
+      const mods=alcanzar(ent,usados);paqs.push({nombre:ent.replace('.js','')+'.chunk.js',tipo:'chk',mods});mods.forEach(m=>{if(!asign[m])asign[m]='chk';});
+      A.filter(a=>a[2]==='din'&&mods.has(a[0])).forEach(a=>cola.push(a[1]));}
+    /* Tree shaking: de utilidades.js entran solo las funciones importadas por algún módulo que se empaqueta. */
+    const ts=q('#c9l2-ts').checked;
+    const usadas=new Set();A.forEach(a=>{if(a[1]==='utilidades.js'&&a[3]&&asign[a[0]])a[3].forEach(f=>usadas.add(f));});
+    const kbMod=m=>{const d=M[m];if(!d.fns)return d.kb;return Object.entries(d.fns).reduce((s,[f,k])=>s+(!ts||usadas.has(f)?k:0),0);};
+    paqs.forEach(p=>{p.kb=Array.from(p.mods).reduce((s,m)=>s+kbMod(m),0);});
+    return {paqs,asign,A,kbMod,usadas,ts};
+  }
+  function dibujar(){
+    const r=empaquetar();const svg=q('#c9l2-svg');svg.textContent='';
+    const defs=document.createElementNS(NS,'defs');defs.innerHTML='<marker id="c9l2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>';svg.appendChild(defs);
+    const H=38;const ancho=m=>M[m].w||118;
+    r.A.forEach(a=>{const s=M[a[0]],t=M[a[1]];const Ws=ancho(a[0]),Wt=ancho(a[1]);const x1=s.x+Ws/2,y1=s.y+H,x2=t.x+Wt/2,y2=t.y;
+      const p=document.createElementNS(NS,'path');let d;
+      if(Math.abs(s.y-t.y)<5){const yy=s.y+H/2;d=s.x<t.x?`M${s.x+Ws} ${yy}L${t.x-3} ${yy}`:`M${s.x} ${yy}L${t.x+Wt+3} ${yy}`;}
+      else d=`M${x1} ${y1}L${x2} ${y2-3}`;
+      p.setAttribute('d',d);p.setAttribute('class','c9l2-ar'+(a[2]==='din'?' din':''));p.setAttribute('marker-end','url(#c9l2-m)');svg.appendChild(p);});
+    Object.keys(M).forEach(m=>{const d=M[m];const g=document.createElementNS(NS,'g');g.setAttribute('class','c9l2-nodo '+(r.asign[m]||'')+(sel===m?' sel':''));
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',m+', '+r.kbMod(m)+' KB');
+      const alto=d.fns?96:H;const W=ancho(m);
+      g.innerHTML=`<rect x="${d.x}" y="${d.y}" width="${W}" height="${alto}" rx="7"/><text x="${d.x+8}" y="${d.y+16}">${m}</text><text class="kb" x="${d.x+8}" y="${d.y+31}">${r.kbMod(m)} KB${r.asign[m]?'':' · no se usa'}</text>`;
+      if(d.fns){Object.entries(d.fns).forEach(([f,k],i)=>{const usada=r.usadas.has(f);const t=document.createElementNS(NS,'text');t.setAttribute('class','kb');t.setAttribute('x',d.x+8);t.setAttribute('y',d.y+48+i*15);
+          t.textContent=(usada?'✓ ':(r.ts?'✗ ':'· '))+f+' · '+k+' KB';if(!usada&&r.ts)t.setAttribute('text-decoration','line-through');g.appendChild(t);});}
+      const elegir=()=>{sel=sel===m?null:m;dibujar();};
+      g.addEventListener('click',elegir);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();elegir();}});
+      svg.appendChild(g);});
+    const cont=q('#c9l2-paqs');cont.textContent='';const max=Math.max(...r.paqs.map(p=>p.kb),1);
+    r.paqs.forEach(p=>{const d=document.createElement('div');d.className='c9l2-paq '+p.tipo;
+      d.innerHTML='<b>'+p.nombre+'</b> · '+p.kb+' KB '+(p.tipo==='ini'?'(se baja al abrir)':'(se baja al pedirlo)')+'<div class="barra" style="width:'+(p.kb/max*100)+'%"></div><small>'+Array.from(p.mods).join(' · ')+'</small>';cont.appendChild(d);});
+    const ini=r.paqs[0].kb,total=r.paqs.reduce((s,p)=>s+p.kb,0);
+    let t='Paquete inicial: <b>'+ini+' KB</b> de '+total+' KB en total, en '+r.paqs.length+' archivo'+(r.paqs.length===1?'':'s')+'. ';
+    if(sel){const dep=r.A.filter(a=>a[0]===sel).map(a=>a[1]+(a[2]==='din'?' (import())':''));const usan=r.A.filter(a=>a[1]===sel).map(a=>a[0]);
+      t+='<b>'+sel+'</b> depende de '+(dep.length?dep.join(', '):'nada')+' y lo importa'+(usan.length>1?'n ':' ')+(usan.length?usan.join(', '):'nadie (es la entrada)')+'. Va en '+(r.asign[sel]==='ini'?'el paquete inicial.':'un paquete aparte.')+' ';}
+    if(q('#c9l2-est').value==='est'&&!q('#c9l2-gr').checked)t+='<span class="warn">Con «Estadísticas» estática, los 60 KB de gráficos viajan en el paquete inicial</span>, aunque el lector nunca abra esa pantalla. ';
+    if(!r.ts)t+='Sin tree shaking, <code>utilidades.js</code> entra completa ('+Object.values(M['utilidades.js'].fns).reduce((a,b)=>a+b,0)+' KB) aunque solo se usen dos de sus tres funciones. ';
+    if(q('#c9l2-est').value==='din'&&q('#c9l2-ace').value==='din')t+='<code>contar</code> la usa solo «Estadísticas», pero como <code>utilidades.js</code> ya está en el inicial por <code>lista.js</code>, el empaquetador la deja ahí.';
+    q('#c9l2-out').innerHTML=t;
+  }
+  ['#c9l2-est','#c9l2-ace','#c9l2-ts','#c9l2-gr'].forEach(s=>q(s).addEventListener('change',dibujar));
+  dibujar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="09-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const RED={wifi:{rtt:20,kbps:20000},'4g':{rtt:70,kbps:4000},'3g':{rtt:400,kbps:400}};
+  const KB={comun:22,estadisticas:68,acerca:3};
+  const PANT={
+    lista:'<b>Lista</b><ul><li>Comprar pan</li><li><s>Pagar la luz</s></li><li>Llamar a la abuela</li></ul>',
+    estadisticas:'<b>Estadísticas</b><p style="margin:4px 0 0">3 tareas · 1 hecha · 33 % hecho</p>',
+    acerca:'<b>Acerca de</b><p style="margin:4px 0 0">La lista de tareas del curso, versión con módulos.</p>'};
+  let t0=null,descargas=[],marcas=[],cargado={},pendiente={},actual=null,timers=[],esperas=[],raf=null,primera=null;
+  const ahora=()=>t0===null?0:performance.now()-t0;
+  const dur=kb=>{const r=RED[q('#c9l1-red').value];return r.rtt+kb*8/r.kbps*1000;};
+  function bajar(nombre,kb,clase,listo){const ms=dur(kb);const d={nombre,kb,clase,ini:ahora(),fin:null,ms};descargas.push(d);
+    const p=new Promise(ok=>{timers.push(setTimeout(()=>{d.fin=d.ini+ms;ok();},ms));});
+    animar();const r=p.then(()=>{if(listo)listo();});r.d=d;return r;}
+  function cuerpo(html){q('#c9l1-pant').innerHTML=html;}
+  function reiniciar(){timers.forEach(clearTimeout);timers=[];descargas=[];marcas=[];cargado={};pendiente={};esperas=[];actual=null;primera=null;t0=performance.now();}
+  async function abrir(){
+    reiniciar();const est=q('#c9l1-est').value;
+    cuerpo('<span class="c9l1-blanco">(pantalla en blanco: esperando el JavaScript)</span>');
+    if(est==='uno'){await bajar('app.js · '+(KB.comun+KB.estadisticas+KB.acerca)+' KB',KB.comun+KB.estadisticas+KB.acerca,'');['comun','estadisticas','acerca'].forEach(k=>cargado[k]=true);}
+    else{await bajar('inicial.js · '+KB.comun+' KB',KB.comun,'ini');cargado.comun=true;}
+    primera=descargas[0].fin;marcas.push({t:primera,txt:'se ve la lista'});mostrar('lista',true);
+    if(est==='pre'&&!cargado.estadisticas&&!pendiente.estadisticas){timers.push(setTimeout(()=>{if(!cargado.estadisticas&&!pendiente.estadisticas){pendiente.estadisticas=bajar('estadisticas.js · '+KB.estadisticas+' KB (precarga)',KB.estadisticas,'pre',()=>{cargado.estadisticas=true;});}},300));}
+    resumen();
+  }
+  async function mostrar(p,inicial){
+    if(t0===null){cuerpo('<span class="c9l1-blanco">Primero abre la página.</span>');return;}
+    if(primera===null)return;
+    actual=p;const t1=ahora();let finDesc=null;
+    if(p!=='lista'&&!cargado[p]){
+      cuerpo('<span class="c9l1-carga">Cargando…</span>');
+      if(!pendiente[p])pendiente[p]=bajar(p+'.js · '+KB[p]+' KB',KB[p],'dif',()=>{cargado[p]=true;});
+      finDesc=pendiente[p].d;await pendiente[p];cargado[p]=true;
+    }
+    if(actual!==p)return;
+    const espera=finDesc?Math.max(0,finDesc.fin-t1):0;cuerpo(PANT[p]);
+    if(!inicial){esperas.push({p,ms:espera});marcas.push({t:t1+espera,txt:p==='estadisticas'?'Estadísticas':'Acerca de'});}
+    resumen();animar();
+  }
+  function animar(){if(raf)return;const paso=()=>{raf=null;dibujar();if(descargas.some(d=>d.fin===null))raf=requestAnimationFrame(paso);};raf=requestAnimationFrame(paso);}
+  function dibujar(){
+    const tl=q('#c9l1-tl');tl.textContent='';const tn=ahora();
+    let fin=Math.max(1000,tn+50);descargas.forEach(d=>{fin=Math.max(fin,(d.fin||tn)+100);});
+    descargas.forEach(d=>{const f=document.createElement('div');f.className='c9l1-fila';const b=document.createElement('div');
+      const de=d.fin===null?Math.min(tn,d.ini+d.ms):d.fin;b.className='c9l1-b '+(d.clase||'ini')+(d.fin===null?' va':'');
+      b.style.left=(d.ini/fin*100)+'%';b.style.width=Math.max(.5,(de-d.ini)/fin*100)+'%';b.textContent=d.nombre+' · '+Math.round(de-d.ini)+' ms';
+      if(d.ini/fin>.5){b.style.left='auto';b.style.right=(100-de/fin*100)+'%';}
+      f.appendChild(b);tl.appendChild(f);});
+    marcas.forEach((m,i)=>{const k=document.createElement('div');k.className='c9l1-marca';k.style.left=(m.t/fin*100)+'%';const s=document.createElement('span');s.textContent=m.txt;if(m.t/fin>.7){s.style.left='auto';s.style.right='3px';}s.style.top=(-2+12*(i%2))+'px';k.appendChild(s);tl.appendChild(k);});
+    const e=q('#c9l1-eje');e.innerHTML='<span>0 ms</span><span>'+Math.round(fin/2)+' ms</span><span>'+Math.round(fin)+' ms</span>';
+  }
+  function resumen(){
+    const kb=descargas.filter(d=>d.fin!==null||true).reduce((a,d)=>a+parseInt(d.nombre.split('· ')[1]),0);
+    let t='';
+    if(primera!==null)t+='La lista se vio a los <b>'+Math.round(primera)+' ms</b>. ';
+    t+='Descargado o en camino: '+kb+' KB. ';
+    if(esperas.length){const u=esperas[esperas.length-1];t+='Último clic («'+(u.p==='estadisticas'?'Estadísticas':'Acerca de')+'»): esperaste <b>'+Math.round(u.ms)+' ms</b>'+(u.ms<5?', nada: el código ya estaba.':'.')+' ';}
+    const est=q('#c9l1-est').value;
+    if(est==='uno')t+='Con un solo paquete, la primera pantalla espera a que llegue el código de todas; los clics después son instantáneos.';
+    else if(est==='dif')t+='Con import(), la primera pantalla solo espera el código común; cada pantalla nueva cuesta una espera la primera vez.';
+    else t+='Con precarga, el código de «Estadísticas» baja en segundo plano después de mostrar la lista: si tardas un poco en tocarla, el clic no espera.';
+    q('#c9l1-out').innerHTML=t;
+  }
+  q('#c9l1-rec').addEventListener('click',abrir);
+  raiz.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>mostrar(b.dataset.p,false)));
+  q('#c9l1-est').addEventListener('change',()=>{reiniciar();t0=null;cuerpo('<span class="c9l1-blanco">Estrategia cambiada: pulsa «Abrir la página».</span>');dibujar();q('#c9l1-out').textContent='';});
+  q('#c9l1-red').addEventListener('change',()=>{reiniciar();t0=null;cuerpo('<span class="c9l1-blanco">Red cambiada: pulsa «Abrir la página».</span>');dibujar();q('#c9l1-out').textContent='';});
+  dibujar();q('#c9l1-out').textContent='Elige la estrategia y la red, y pulsa «Abrir la página». Después navega entre las pantallas.';
+})();
+</script>
+</body>
+</html>

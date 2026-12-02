@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CGI · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="cgi">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 16</span><h1>CGI: un programa por petición (1993)</h1><p class="lede">Un servidor de archivos no puede recibir una tarea nueva: necesita un programa del otro lado. CGI fue el acuerdo de 1993 para que el servidor lance un programa en cada visita, le pase la petición en variables de entorno y devuelva lo que el programa imprime. Este capítulo arma la lista de tareas como un CGI en Perl y en C, y mide lo que cuesta un proceso por petición.</p></header>
+<section><h2>La idea de NCSA: que el servidor ejecute un programa</h2><div class="prose"><p>El capítulo 1 terminó con un formulario que nadie leía: el navegador mandaba <code>titulo=Regar+las+plantas</code> y el servidor de archivos no tenía a quién dárselo. La solución más directa es que el servidor, en lugar de buscar un archivo, <b>ejecute un programa</b> y devuelva lo que ese programa escriba. El programa puede leer los datos, guardarlos y armar una página nueva cada vez. La pregunta es cómo se hablan el servidor y el programa.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina la recepción de un estudio contable. La recepcionista no sabe de impuestos, pero sabe atender: anota en una ficha quién llegó, qué pide y qué trae, llama a un contador, le da la ficha y los papeles, espera a que el contador escriba la respuesta y se la entrega al cliente. Lo raro de este estudio es que contrata a un contador nuevo para cada cliente y lo despide apenas termina. La recepcionista es el servidor web; el contador de un solo cliente es el programa CGI; la ficha son las variables de entorno.</p></div><div class="prose"><p>En 1993 cada servidor web tenía su propia manera, o ninguna, de correr programas. El que más se usaba era el <b>NCSA HTTPd</b>, escrito por Rob McCool en el NCSA (<i>National Center for Supercomputing Applications</i>, centro nacional de aplicaciones de supercómputo) de la Universidad de Illinois, el mismo lugar donde nació el navegador Mosaic. En noviembre de 1993, McCool propuso en la lista de correo <code>www-talk</code>, donde se discutía la web, una forma común de llamar programas desde el servidor, y los autores de otros servidores la adoptaron. Se llamó <b>CGI</b> (<i>Common Gateway Interface</i>, interfaz común de pasarela): «común» porque cualquier servidor y cualquier lenguaje podían usarla, y «pasarela» porque el programa hacía de puerta entre la web y otro sistema, como una base de datos o un directorio telefónico.</p><p>La convención era simple. Los programas vivían en una carpeta especial del servidor, casi siempre llamada <code>cgi-bin</code>, y una URL como <code>/cgi-bin/tareas.pl</code> no pedía un archivo para leer sino un programa para ejecutar. CGI se usó una década entera sin documento oficial; la versión 1.1 recién quedó escrita como el <a href="https://www.rfc-editor.org/rfc/rfc3875" target="_blank" rel="noopener">RFC 3875</a> en octubre de 2004, cuando ya había reemplazos por todos lados. En 1995, un grupo de administradores que mantenía parches para el NCSA HTTPd los juntó en un servidor nuevo, Apache, que heredó CGI y lo llevó a millones de sitios.</p></div><figure class="fig fig-flujo" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 440" style="min-width:660px" role="img" aria-label="Diagrama de secuencia de una petición CGI con tres participantes: navegador, servidor web y programa. El navegador manda POST /cgi-bin/tareas.pl con la tarea en el cuerpo; el servidor crea un proceso nuevo y le pasa la petición en variables de entorno y stdin; el programa lee y escribe el archivo tareas.txt; imprime por stdout la cabecera, una línea vacía y el HTML; el proceso termina; el servidor completa la respuesta 200 OK y se la manda al navegador. La vida del proceso cabe dentro de una sola petición.">
+<defs>
+<marker id="w2d1-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="w2d1-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+<marker id="w2d1-mut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<rect x="30" y="14" width="180" height="50" rx="12" class="d-casa"/>
+<text x="120" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<text x="120" y="54" class="t t-s" text-anchor="middle">envía el formulario</text>
+<rect x="310" y="14" width="180" height="50" rx="12" class="d-sis"/>
+<text x="400" y="36" class="t t-xs t-b k-sis" text-anchor="middle">SERVIDOR WEB</text>
+<text x="400" y="54" class="t t-s" text-anchor="middle">NCSA HTTPd, Apache</text>
+<rect x="580" y="14" width="180" height="50" rx="12" class="c-tra"/>
+<text x="670" y="36" class="t t-xs t-b k-tra" text-anchor="middle">PROGRAMA CGI</text>
+<text x="670" y="54" class="t t-s" text-anchor="middle">cgi-bin/tareas.pl</text>
+<path d="M120 64V400M400 64V400" class="vida"/>
+<path d="M670 64V142M670 330V400" class="vida" style="opacity:.5"/>
+<rect x="663" y="142" width="14" height="188" rx="3" class="c-tra"/>
+<path d="M122 100H396" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w2d1-apl)"/>
+<text x="260" y="88" class="t t-s t-b k-apl" text-anchor="middle">① POST /cgi-bin/tareas.pl</text>
+<text x="260" y="116" class="t t-s t-mono t-m" text-anchor="middle">titulo=Regar+las+plantas</text>
+<path d="M402 150H660" class="ln" style="stroke:var(--c-tra);stroke-width:2" marker-end="url(#w2d1-tra)"/>
+<text x="530" y="138" class="t t-s t-b k-tra" text-anchor="middle">② crea un proceso nuevo</text>
+<text x="530" y="168" class="t t-s t-m" text-anchor="middle">variables de entorno + cuerpo por stdin</text>
+<rect x="760" y="186" width="90" height="36" rx="6" class="caja"/>
+<text x="805" y="208" class="t t-s t-mono" text-anchor="middle">tareas.txt</text>
+<path d="M680 198H756M756 212H680" class="ln" marker-end="url(#w2d1-mut)"/>
+<text x="718" y="242" class="t t-s t-m" text-anchor="middle">③ lee y escribe</text>
+<path d="M660 266H404" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w2d1-apl)"/>
+<text x="530" y="254" class="t t-s t-b k-apl" text-anchor="middle">④ stdout: cabecera, línea vacía, HTML</text>
+<text x="530" y="284" class="t t-s t-mono t-m" text-anchor="middle">Content-Type: text/html</text>
+<path d="M662 322L678 338M678 322L662 338" class="ln" style="stroke:var(--warm);stroke-width:2.5"/>
+<text x="690" y="334" class="t t-s t-b">⑤ el proceso termina</text>
+<text x="690" y="350" class="t t-s t-m">y olvida todo</text>
+<path d="M398 376H124" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w2d1-apl)"/>
+<text x="260" y="364" class="t t-s t-b k-apl" text-anchor="middle">⑥ HTTP/1.1 200 OK + el HTML</text>
+<text x="654" y="214" class="t t-xs t-b k-tra" text-anchor="end">VIDA DEL PROCESO</text>
+<text x="30" y="428" class="t t-s t-m">El tiempo corre hacia abajo. El proceso (barra morada) nace en ② y muere en ⑤: dura lo que dura una petición, y la siguiente lanza otro.</text>
+</svg></div><figcaption><b>Una petición CGI, paso a paso.</b> Tres participantes: el navegador, el servidor web y el programa, con el tiempo hacia abajo. ① El navegador manda <code>POST /cgi-bin/tareas.pl</code> con la tarea en el cuerpo. ② El servidor crea un proceso nuevo y le pasa la petición: los datos de la cabecera en variables de entorno y el cuerpo por la entrada estándar. ③ El programa lee el archivo de tareas, agrega la nueva y lo vuelve a escribir. ④ Imprime en su salida estándar las cabeceras, una línea vacía y el HTML. ⑤ El proceso termina. ⑥ El servidor completa la respuesta y se la manda al navegador. La barra de la derecha marca la vida del proceso: nace y muere dentro de una sola petición.</figcaption></figure><div class="prose"><p>Fíjate en el paso ⑤. El programa no se queda esperando la próxima visita: termina, y con él desaparece todo lo que tenía en memoria. La próxima petición lanzará otro proceso desde cero. Esa decisión hizo a CGI fácil de entender y de programar, y también es la fuente de casi todos sus problemas.</p></div></section>
+<section><h2>La interfaz: variables de entorno, <code>stdin</code> y <code>stdout</code></h2><div class="prose"><p>Lo genial de CGI es que no inventó nada. Usó los tres canales que cualquier programa de Unix ya tenía, desde los años setenta, para hablar con quien lo lanza:</p><ul><li>Las <b>variables de entorno</b> (<i>environment variables</i>): pares nombre=valor que un proceso recibe al nacer, como <code>PATH</code> o <code>HOME</code>. CGI agrega las suyas con todo lo que dice la cabecera de la petición.</li><li>La <b>entrada estándar</b> (<i>standard input</i>, <code>stdin</code>): un flujo de bytes que el programa puede leer. Por ahí llega el cuerpo de un POST.</li><li>La <b>salida estándar</b> (<i>standard output</i>, <code>stdout</code>): lo que el programa escribe con <code>print</code> o <code>printf</code>. Por ahí sale la respuesta.</li></ul><p>Como todos los lenguajes saben leer variables de entorno y escribir en la salida, se podía escribir un CGI en C, en Perl, en Tcl, en un script de shell o en cualquier otra cosa. Las variables más importantes son estas:</p><div class="tbl"><table><thead><tr><th>Variable</th><th>Qué trae</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>REQUEST_METHOD</code></td><td>el método</td><td><code>POST</code></td></tr><tr><td><code>QUERY_STRING</code></td><td>lo que viene después del <code>?</code> en la URL</td><td><code>titulo=Regar+las+plantas</code></td></tr><tr><td><code>CONTENT_LENGTH</code></td><td>cuántos bytes leer de <code>stdin</code></td><td><code>24</code></td></tr><tr><td><code>CONTENT_TYPE</code></td><td>el formato del cuerpo</td><td><code>application/x-www-form-urlencoded</code></td></tr><tr><td><code>SCRIPT_NAME</code></td><td>la ruta del programa</td><td><code>/cgi-bin/tareas.pl</code></td></tr><tr><td><code>PATH_INFO</code></td><td>lo que sigue a la ruta del programa</td><td><code>/1</code> en <code>/cgi-bin/tareas.pl/1</code></td></tr><tr><td><code>REMOTE_ADDR</code></td><td>la dirección IP del navegador</td><td><code>127.0.0.1</code></td></tr><tr><td><code>HTTP_USER_AGENT</code>, <code>HTTP_COOKIE</code>…</td><td>cada cabecera de la petición, con el prefijo <code>HTTP_</code></td><td><code>Mozilla/5.0</code></td></tr></tbody></table></div><p>La salida tiene una forma fija: unas líneas de cabecera para el servidor, una línea vacía y el documento. Lo mínimo es <code>Content-Type: text/html</code>. Con <code>Status: 404 Not Found</code> el programa elige el código de estado, y con <code>Location: /otra/url</code> le pide al servidor una redirección. El servidor completa lo que falta (la línea de estado, la fecha, el largo) y lo manda al navegador.</p></div><figure class="fig fig-esquema" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 380" style="min-width:680px" role="img" aria-label="Los tres canales de CGI. A la izquierda, arriba, las variables de entorno que el servidor le da al proceso con la cabecera de la petición: REQUEST_METHOD=POST, SCRIPT_NAME, QUERY_STRING vacía, CONTENT_LENGTH=24, HTTP_USER_AGENT y HTTP_HOST. Abajo, por stdin, el cuerpo: titulo=Regar+las+plantas, exactamente 24 bytes. En el centro, el proceso tareas.pl. A la derecha, lo que el proceso escribe por stdout: la cabecera Content-Type, una línea vacía y el HTML de la lista. Debajo, de qué parte de la petición HTTP sale cada canal.">
+<defs>
+<marker id="w2d2-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+<marker id="w2d2-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="w2d2-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker>
+</defs>
+<rect x="20" y="20" width="290" height="160" rx="10" class="c-red"/>
+<text x="34" y="40" class="t t-xs t-b k-red">VARIABLES DE ENTORNO</text>
+<g class="t t-mono t-s">
+<text x="34" y="64">REQUEST_METHOD=POST</text>
+<text x="34" y="82">SCRIPT_NAME=/cgi-bin/tareas.pl</text>
+<text x="34" y="100">QUERY_STRING=</text>
+<text x="34" y="118">CONTENT_LENGTH=24</text>
+<text x="34" y="136">HTTP_USER_AGENT=Mozilla/5.0</text>
+<text x="34" y="154">HTTP_HOST=localhost:8000</text>
+</g>
+<text x="34" y="172" class="t t-s t-m">… y una HTTP_ por cada cabecera</text>
+<rect x="20" y="200" width="290" height="80" rx="10" class="c-fis"/>
+<text x="34" y="220" class="t t-xs t-b k-fis">STDIN: EL CUERPO</text>
+<text x="34" y="246" class="t t-mono t-s">titulo=Regar+las+plantas</text>
+<text x="34" y="266" class="t t-s t-m">exactamente 24 bytes, ni uno más</text>
+<rect x="350" y="110" width="170" height="80" rx="12" class="c-tra" style="stroke-width:2"/>
+<text x="435" y="140" class="t t-xs t-b k-tra" text-anchor="middle">EL PROCESO</text>
+<text x="435" y="160" class="t t-s t-mono" text-anchor="middle">perl tareas.pl</text>
+<text x="435" y="178" class="t t-s t-m" text-anchor="middle">nace con la petición</text>
+<path d="M312 120L346 138" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#w2d2-tra)"/>
+<path d="M312 236L346 176" class="ln" style="stroke:var(--c-fis);stroke-width:2" marker-end="url(#w2d2-fis)"/>
+<path d="M522 150H556" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w2d2-apl)"/>
+<rect x="560" y="40" width="284" height="220" rx="10" class="c-apl"/>
+<text x="574" y="60" class="t t-xs t-b k-apl">STDOUT: LO QUE IMPRIME</text>
+<g class="t t-mono t-s">
+<text x="574" y="86" style="font-weight:700">Content-Type: text/html</text>
+<text x="574" y="104" class="t-m">(línea vacía)</text>
+<text x="574" y="126">&lt;h1&gt;Mis tareas&lt;/h1&gt;</text>
+<text x="574" y="144">&lt;ul&gt;</text>
+<text x="586" y="162">&lt;li&gt;[ ] Comprar pan&lt;/li&gt;</text>
+<text x="586" y="180">&lt;li&gt;[x] Pagar la luz&lt;/li&gt;</text>
+<text x="586" y="198">&lt;li&gt;[ ] Llamar a la abuela…</text>
+<text x="586" y="216">&lt;li&gt;[ ] Regar las plantas…</text>
+<text x="574" y="234">&lt;/ul&gt;</text>
+</g>
+<rect x="20" y="300" width="824" height="66" rx="10" class="caja"/>
+<text x="34" y="320" class="t t-xs t-b t-m">DE DÓNDE SALE CADA CANAL</text>
+<text x="34" y="340" class="t t-s"><tspan class="k-red t-b">variables</tspan> ← la línea de petición y las cabeceras · <tspan class="k-fis t-b">stdin</tspan> ← el cuerpo, después de la línea vacía</text>
+<text x="34" y="358" class="t t-s"><tspan class="k-apl t-b">stdout</tspan> → el servidor le agrega la línea de estado (HTTP/1.1 200 OK) y las cabeceras que faltan, y lo manda al navegador</text>
+</svg></div><figcaption><b>Los tres canales de CGI.</b> En el centro, el proceso del programa. A la izquierda, lo que le da el servidor al lanzarlo: arriba, las variables de entorno con la cabecera de la petición (<code>REQUEST_METHOD</code>, <code>QUERY_STRING</code>, <code>CONTENT_LENGTH</code>, <code>HTTP_USER_AGENT</code> y las demás); abajo, por <code>stdin</code>, el cuerpo del POST, exactamente <code>CONTENT_LENGTH</code> bytes. A la derecha, lo que el programa devuelve por <code>stdout</code>: cabeceras como <code>Content-Type</code>, una línea vacía y el HTML. Debajo, de qué parte de la petición HTTP sale cada canal.</figcaption></figure><div class="prose"><p>Un detalle que causó muchos errores: el programa tiene que leer <b>exactamente</b> <code>CONTENT_LENGTH</code> bytes de <code>stdin</code>. Si lee menos, pierde datos; si intenta leer hasta el final, puede quedarse esperando para siempre, porque el servidor no siempre cierra la entrada.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un CGI de juguete: llena las variables de entorno y mira lo que recibe el programa</h3></div><p class="hint">Arma una petición (método, URL, cuerpo y navegador) y mira cómo el servidor la reparte en variables de entorno y <code>stdin</code>, qué hace con eso el programa <code>tareas.pl</code> y qué imprime por <code>stdout</code>. Prueba un GET con datos en la URL, un POST con datos en el cuerpo y el modo «búsqueda insegura».</p><style>
+[id="02-lab-2"] .w2l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="02-lab-2"] .w2l2-form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font:500 .86rem var(--f-display)}
+[id="02-lab-2"] .w2l2-form input,[id="02-lab-2"] .w2l2-form select{font:500 .85rem var(--f-mono);padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+@media (max-width:520px){[id="02-lab-2"] .w2l2-form{grid-template-columns:minmax(0,1fr)}}
+[id="02-lab-2"] .w2l2-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:720px){[id="02-lab-2"] .w2l2-dos{grid-template-columns:minmax(0,1fr)}}
+[id="02-lab-2"] table.w2l2-env{border-collapse:collapse;width:100%;font:500 .78rem var(--f-mono)}
+[id="02-lab-2"] table.w2l2-env td{border-bottom:1px solid var(--line);padding:3px 6px;vertical-align:top;overflow-wrap:anywhere}
+[id="02-lab-2"] table.w2l2-env td:first-child{color:var(--c-tra);white-space:nowrap;font-weight:700}
+[id="02-lab-2"] pre.w2l2-pre{font-variant-ligatures:none;margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="02-lab-2"] .w2l2-cab{color:var(--c-tra);font-weight:700}
+[id="02-lab-2"] .w2l2-mal{color:var(--warm);font-weight:700;text-decoration:underline wavy}
+[id="02-lab-2"] .w2l2-bien{color:var(--good);font-weight:700}
+[id="02-lab-2"] .w2l2-env-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+</style>
+<span class="w2l2-rot">Peticiones de ejemplo</span>
+<div class="btns" id="w2l2-pre" role="group" aria-label="Peticiones de ejemplo">
+  <button type="button" data-p="get">GET con datos en la URL</button>
+  <button type="button" data-p="post">POST: agregar</button>
+  <button type="button" data-p="alternar">POST: marcar la 1</button>
+  <button type="button" data-p="buscar">Búsqueda insegura: pan</button>
+  <button type="button" data-p="inyectar">Búsqueda insegura: pan; cat /etc/passwd</button>
+</div>
+<span class="w2l2-rot">La petición que llega al servidor</span>
+<div class="w2l2-form">
+  <label for="w2l2-met">Método</label><select id="w2l2-met"><option>GET</option><option>POST</option></select>
+  <label for="w2l2-url">URL</label><input id="w2l2-url" type="text" autocomplete="off" spellcheck="false">
+  <label for="w2l2-cuerpo">Cuerpo</label><input id="w2l2-cuerpo" type="text" autocomplete="off" spellcheck="false">
+  <label for="w2l2-ua">Navegador</label><select id="w2l2-ua"><option>Mozilla/5.0 (Windows NT 10.0)</option><option>NCSA_Mosaic/2.0 (X11; Linux)</option><option>curl/8.18.0</option></select>
+</div>
+<div class="btns" style="margin-top:8px"><button type="button" class="primary" id="w2l2-env">Enviar la petición</button><button type="button" id="w2l2-reset">Volver a las tres tareas</button></div>
+<div class="w2l2-dos">
+  <div>
+    <span class="w2l2-rot">① Variables de entorno del proceso</span>
+    <div class="w2l2-env-wrap"><table class="w2l2-env" id="w2l2-tabla"></table></div>
+    <span class="w2l2-rot">② stdin (el cuerpo)</span>
+    <pre class="w2l2-pre" id="w2l2-stdin"></pre>
+    <span class="w2l2-rot">El archivo de tareas (id|hecha|titulo)</span>
+    <pre class="w2l2-pre" id="w2l2-arch"></pre>
+  </div>
+  <div>
+    <span class="w2l2-rot">③ Lo que hace tareas.pl</span>
+    <ol class="steps" id="w2l2-pasos" style="margin:0"></ol>
+    <span class="w2l2-rot">④ stdout (lo que imprime el programa)</span>
+    <pre class="w2l2-pre" id="w2l2-stdout" aria-live="polite"></pre>
+  </div>
+</div>
+<div class="readout texto" id="w2l2-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un proceso nuevo en cada visita</h3></div><p>Vas a correr el servidor CGI del código de ejemplo, que imita a un servidor de 1993: por cada petición a <code>/cgi-bin/</code> lanza un proceso nuevo y muestra en la terminal su número de proceso (PID) y cuánto tardó. Si no tienes el código, descárgalo como en la práctica del capítulo 1.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\tareas-ejemplo\cap02-cgi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor_cgi.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/tareas-ejemplo/cap02-cgi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor_cgi.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000/cgi-bin/entorno.py?titulo=Regar+las+plantas</code>. Es un CGI que imprime todo lo que recibió: busca <code>REQUEST_METHOD</code>, <code>QUERY_STRING</code> y las variables <code>HTTP_</code>.</span></li><li><span>Recarga la página tres veces y mira la terminal.</span></li><li><span>Abre <code>http://localhost:8000/cgi-bin/tareas.pl</code>, agrega «Regar las plantas» con el formulario y después abre <code>http://localhost:8000/cgi-bin/tareas.py</code>.</span></li><li><span>Detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> <code>QUERY_STRING</code> trae <code>titulo=Regar+las+plantas</code> tal como viaja, sin decodificar, y <code>stdin</code> está vacío porque la petición es un GET. En la terminal, cada recarga muestra un proceso con otro PID y su tiempo: en una computadora actual, entre unas decenas y unos cientos de milisegundos, casi todo en arrancar el intérprete (en Windows suele ser más lento). La tarea que agregaste con Perl aparece en la versión de Python: los dos programas no comparten memoria, comparten un archivo de texto. Si al agregar recargas con F5, el navegador vuelve a mandar el POST y la tarea queda repetida; el capítulo 3 lo arregla.</p></div></section>
+<section><h2>Un script de CGI en Perl y en C, línea por línea</h2><div class="prose"><p>En la web de los noventa, el lenguaje de los CGI fue <b>Perl</b>, que Larry Wall había publicado en 1987 para procesar texto en Unix. Un CGI es casi todo procesamiento de texto (partir la consulta, decodificar, armar HTML), y Perl lo hacía en pocas líneas, sin compilar. El corazón de <code>cgi-bin/tareas.pl</code>, el CGI de la lista de tareas, es este (simplificado; el archivo completo trae además la acción para marcar una tarea como hecha):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># 1. Los parámetros: de QUERY_STRING en un GET, de STDIN en un POST.</span>
+<span class="ln">my $metodo = $ENV{REQUEST_METHOD} || 'GET';</span>
+<span class="ln">my $crudo  = $ENV{QUERY_STRING} || '';</span>
+<span class="ln">if ($metodo eq 'POST') {</span>
+<span class="ln">    read(STDIN, $crudo, $ENV{CONTENT_LENGTH} || 0);</span>
+<span class="ln">}</span>
+<span class="ln">my %param;</span>
+<span class="ln">for my $par (split /&amp;/, $crudo) {</span>
+<span class="ln">    my ($k, $v) = split /=/, $par, 2;</span>
+<span class="ln">    $param{decodificar($k)} = decodificar($v);   # «Regar+las+plantas» -&gt; «Regar las plantas»</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"># 2. El estado vive en un archivo: se lee entero y se vuelve a escribir.</span>
+<span class="ln">my @tareas = leer_tareas();</span>
+<span class="ln">if ($metodo eq 'POST' &amp;&amp; length $param{titulo}) {</span>
+<span class="ln">    push @tareas, { id =&gt; scalar(@tareas) + 1, hecha =&gt; 0, titulo =&gt; $param{titulo} };</span>
+<span class="ln">    escribir_tareas(@tareas);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"># 3. La respuesta: cabecera, línea vacía y HTML, todo con print.</span>
+<span class="ln">print "Content-Type: text/html; charset=utf-8\r\n\r\n";</span>
+<span class="ln">print "&lt;h1&gt;Mis tareas&lt;/h1&gt;&lt;ul&gt;\n";</span>
+<span class="ln">for my $t (@tareas) {</span>
+<span class="ln">    my $marca = $t-&gt;{hecha} ? '[x]' : '[ ]';</span>
+<span class="ln">    print "&lt;li&gt;$marca ", escapar($t-&gt;{titulo}), "&lt;/li&gt;\n";</span>
+<span class="ln">}</span>
+<span class="ln">print "&lt;/ul&gt;\n";</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 27 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las tres partes son las mismas en cualquier CGI. En la primera, el programa junta los parámetros. <code>%ENV</code> es el diccionario de variables de entorno de Perl; si la petición es un POST, lee del canal <code>STDIN</code> exactamente <code>CONTENT_LENGTH</code> bytes. Después parte el texto por <code>&amp;</code> y por <code>=</code> y deshace la codificación del formulario. Esa decodificación se escribía a mano en cada programa, y cada uno la escribía con sus propios errores, hasta que en 1995 Lincoln Stein publicó <b>CGI.pm</b>, un módulo que lo hacía bien y que durante casi dos décadas formó parte de la instalación estándar de Perl.</p><p>En la segunda parte aparece el estado. Como el proceso nace sin recuerdos, la lista tiene que estar en algún lado fuera de él: aquí, un archivo de texto con una tarea por línea (<code>1|0|Comprar pan</code>). Cada petición lo lee entero y, si cambió algo, lo vuelve a escribir entero.</p><p>La tercera parte es la respuesta, y es solo <code>print</code>. La primera línea es la cabecera para el servidor; los dos <code>\r\n</code> la cierran con la línea vacía obligatoria. El resto es HTML escrito como cadenas de texto.</p><p>La misma lista en C, el lenguaje en que estaba escrito el propio servidor, se ve así (es <code>cgi-bin/tareas.c</code>, simplificado):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">int main(void) {</span>
+<span class="ln">    const char *metodo = getenv("REQUEST_METHOD");       /* una variable de entorno */</span>
+<span class="ln">    char datos[1024] = "", titulo[201];</span>
+<span class="ln"></span>
+<span class="ln">    leer_tareas();</span>
+<span class="ln">    if (metodo &amp;&amp; strcmp(metodo, "POST") == 0) {</span>
+<span class="ln">        size_t largo = atoi(getenv("CONTENT_LENGTH"));</span>
+<span class="ln">        if (largo &gt;= sizeof datos) largo = sizeof datos - 1;   /* sin esta línea, un desbordamiento */</span>
+<span class="ln">        datos[fread(datos, 1, largo, stdin)] = 0;               /* el cuerpo, desde stdin */</span>
+<span class="ln">        parametro(datos, "titulo", titulo, sizeof titulo);</span>
+<span class="ln">        agregar(titulo);</span>
+<span class="ln">        escribir_tareas();</span>
+<span class="ln">    }</span>
+<span class="ln">    printf("Content-Type: text/html; charset=utf-8\r\n\r\n");  /* la respuesta, a stdout */</span>
+<span class="ln">    printf("&lt;h1&gt;Mis tareas&lt;/h1&gt;\n&lt;ul&gt;\n");</span>
+<span class="ln">    for (int i = 0; i &lt; n_tareas; i++) {</span>
+<span class="ln">        printf("&lt;li&gt;%s ", tareas[i].hecha ? "[x]" : "[ ]");</span>
+<span class="ln">        imprimir_escapado(tareas[i].titulo);</span>
+<span class="ln">        printf("&lt;/li&gt;\n");</span>
+<span class="ln">    }</span>
+<span class="ln">    printf("&lt;/ul&gt;\n");</span>
+<span class="ln">    return 0;</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 23 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las mismas tres partes, con <code>getenv</code> en lugar de <code>%ENV</code>, <code>fread</code> de <code>stdin</code> y <code>printf</code>. La diferencia está en la línea que el comentario marca: en C, cada texto vive en un espacio de memoria de tamaño fijo, y si el navegador manda un cuerpo de 5.000 bytes a un espacio de 1.024, los bytes de más se escriben encima de otras variables. Ese <b>desbordamiento de búfer</b> (<i>buffer overflow</i>) era una manera de tomar control de un servidor; cómo se explota está en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>, cap. 3 «Errores de memoria: desbordamientos, uso tras liberar y compañía». Por eso C se usaba para los CGI que necesitaban velocidad, y Perl para casi todo lo demás.</p><p>El tercer lenguaje del código de ejemplo es Python: <code>cgi-bin/tareas.py</code> lee las variables de entorno a mano, sin el módulo <code>cgi</code> de la biblioteca estándar, que Python marcó como obsoleto en la versión 3.11 y quitó en la 3.13 (2024), junto con otros «módulos muertos».</p></div></section>
+<section><h2>HTML armado con <code>print</code></h2><div class="prose"><p>Mira otra vez la tercera parte del programa en Perl. La página entera es una sucesión de cadenas: <code>"&lt;h1&gt;Mis tareas&lt;/h1&gt;&lt;ul&gt;\n"</code>, <code>"&lt;li&gt;$marca "</code>, <code>"&lt;/li&gt;\n"</code>. El HTML no existe como archivo en ningún lado; lo arma el programa, pedazo a pedazo, entre una línea de lógica y otra.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es como escribir una carta dictándosela a alguien que no ve el papel: «pon Querida abuela, coma, salto de línea; ahora, si hoy es domingo, pon que voy a almorzar; si no, pon que llamo el martes; cierra el párrafo». Funciona para una carta corta. Si la carta tiene veinte páginas y quieres cambiar el tipo de letra del encabezado, tienes que releer todo el dictado buscando dónde dijiste «encabezado».</p></div><div class="prose"><p>Con tres tareas, no molesta. Con una aplicación real aparecen tres problemas. El primero es de <b>oficio</b>: quien diseña la página sabe HTML y CSS, no Perl, y no puede tocar el diseño sin tocar el programa. El segundo es de <b>mantenimiento</b>: cambiar el aspecto de la lista exige encontrar cada <code>print</code> que la compone, y un <code>"&lt;/ul&gt;"</code> olvidado rompe la página sin que el programa se queje. El tercero es de <b>seguridad</b>: cada dato del usuario que se imprime tiene que pasar por una función como <code>escapar</code>, que convierte <code>&lt;</code> en <code>&amp;lt;</code>. Si alguien agrega la tarea <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> y el programa la imprime sin escapar, el navegador de cada visitante ejecuta ese código: es la inyección de scripts (<i>cross-site scripting</i>, XSS), que se ve desde el lado del atacante en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>, cap. 7 «Ataques web: inyección, XSS, CSRF y SSRF desde el lado del atacante».</p></div><figure class="fig fig-comparacion" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 340" style="min-width:680px" role="img" aria-label="Lógica y presentación mezcladas. A la izquierda, nueve líneas del final de tareas.pl, cada una marcada con un color: morado para la lógica (el bucle y la decisión de la marca), rosa para la presentación (las etiquetas HTML dentro de las cadenas) y ámbar para el dato del usuario que hay que escapar. Los colores se alternan línea por línea. A la derecha, la alternativa del capítulo 3: una plantilla HTML con huecos, separada de un programa de dos líneas que solo prepara los datos, y el escape lo hace la plantilla.">
+<defs><marker id="w2d3-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b">CGI DE 1995: TODO EN EL MISMO ARCHIVO</text>
+<rect x="20" y="32" width="450" height="240" rx="10" class="caja"/>
+<g class="t t-mono t-s">
+<rect x="30" y="46" width="6" height="18" rx="2" class="c-apl"/><text x="46" y="60">print "Content-Type: text/html\r\n\r\n";</text>
+<rect x="30" y="70" width="6" height="18" rx="2" class="c-apl"/><text x="46" y="84">print "&lt;h1&gt;Mis tareas&lt;/h1&gt;&lt;ul&gt;\n";</text>
+<rect x="30" y="94" width="6" height="18" rx="2" class="c-tra"/><text x="46" y="108">for my $t (@tareas) {</text>
+<rect x="30" y="118" width="6" height="18" rx="2" class="c-tra"/><text x="46" y="132">  my $marca = $t-&gt;{hecha} ? '[x]' : '[ ]';</text>
+<rect x="30" y="142" width="6" height="18" rx="2" class="c-apl"/><text x="46" y="156">  print "&lt;li&gt;$marca ",</text>
+<rect x="30" y="166" width="6" height="18" rx="2" class="c-fis"/><text x="46" y="180">        escapar($t-&gt;{titulo}),</text>
+<rect x="30" y="190" width="6" height="18" rx="2" class="c-apl"/><text x="46" y="204">        "&lt;/li&gt;\n";</text>
+<rect x="30" y="214" width="6" height="18" rx="2" class="c-tra"/><text x="46" y="228">}</text>
+<rect x="30" y="238" width="6" height="18" rx="2" class="c-apl"/><text x="46" y="252">print "&lt;/ul&gt;\n";</text>
+</g>
+<path d="M480 150H516" class="ln" style="stroke-width:2" marker-end="url(#w2d3-fl)"/>
+<text x="530" y="22" class="t t-xs t-b">CAPÍTULO 3: SEPARADOS</text>
+<rect x="530" y="32" width="310" height="134" rx="10" class="c-apl"/>
+<text x="544" y="52" class="t t-xs t-b k-apl">PLANTILLA: lista.html</text>
+<g class="t t-mono t-s">
+<text x="544" y="76">&lt;h1&gt;Mis tareas&lt;/h1&gt;</text>
+<text x="544" y="94">&lt;ul&gt;</text>
+<text x="556" y="112">&lt;li&gt;<tspan class="k-tra">$marca</tspan> <tspan class="k-fis" style="font-weight:700">$titulo</tspan>&lt;/li&gt;</text>
+<text x="544" y="130">&lt;/ul&gt;</text>
+</g>
+<text x="544" y="154" class="t t-s t-m">la escribe quien diseña; los huecos se escapan solos</text>
+<rect x="530" y="180" width="310" height="92" rx="10" class="c-tra"/>
+<text x="544" y="200" class="t t-xs t-b k-tra">PROGRAMA: SOLO LA LÓGICA</text>
+<g class="t t-mono t-s">
+<text x="544" y="224">tareas = leer_tareas()</text>
+<text x="544" y="242">return llenar("lista.html", tareas)</text>
+</g>
+<text x="544" y="262" class="t t-s t-m">no sabe nada de etiquetas HTML</text>
+<g class="t t-s">
+<rect x="20" y="294" width="14" height="14" rx="3" class="c-tra"/><text x="40" y="306">lógica</text>
+<rect x="110" y="294" width="14" height="14" rx="3" class="c-apl"/><text x="130" y="306">presentación (HTML en cadenas)</text>
+<rect x="330" y="294" width="14" height="14" rx="3" class="c-fis"/><text x="350" y="306">dato del usuario: hay que escaparlo</text>
+</g>
+<text x="20" y="330" class="t t-s t-m">A la izquierda, cambiar el diseño exige leer el programa; a la derecha, el diseño y el programa se cambian por separado.</text>
+</svg></div><figcaption><b>Lógica y presentación mezcladas.</b> A la izquierda, la tercera parte de <code>tareas.pl</code> con cada línea coloreada según lo que hace: en morado, la lógica (recorrer las tareas, decidir la marca); en rosa, la presentación (las etiquetas HTML dentro de las cadenas); en ámbar, los datos del usuario que hay que escapar. Los tres colores se alternan línea por línea. A la derecha, lo que el capítulo 3 hará con eso: la presentación pasa a una plantilla de HTML con huecos, la lógica queda en el programa y el escape lo hace la plantilla sola.</figcaption></figure><div class="prose"><p>La salida que se encontró fue dar vuelta el archivo: en lugar de un programa con HTML adentro, un HTML con pedacitos de programa adentro. Es la idea de PHP y de las plantillas, y es el tema del capítulo 3.</p></div></section>
+<section><h2>Los problemas: un proceso por petición, nada se recuerda, lógica y presentación mezcladas</h2><div class="prose"><p>CGI funcionó tan bien que la web dinámica entera nació con él: buscadores, libros de visitas, contadores de visitas, las primeras tiendas. Pero a medida que los sitios crecieron, el diseño de «un proceso por petición» empezó a doler.</p><p><b>Crear un proceso cuesta.</b> En Unix, el servidor tiene que <b>bifurcarse</b> (<i>fork</i>, crear una copia de sí mismo) y <b>reemplazar</b> esa copia por el programa (<i>exec</i>). Si el programa es un script, además arranca un intérprete entero: Perl tiene que cargarse en memoria, leer el script, compilarlo a su forma interna y recién entonces ejecutarlo. Si el programa se conecta a una base de datos, abre una conexión nueva en cada visita, con su saludo y su autenticación, para cerrarla unos milisegundos después. Todo ese trabajo se repite idéntico miles de veces por minuto, para tirarlo a la basura al final de cada petición.</p><p><b>La memoria se multiplica.</b> Cada proceso vivo ocupa su propia memoria: el intérprete, el script, los datos. Si cien personas piden la lista al mismo tiempo, hay cien copias de Perl en memoria. Una regla práctica ayuda a calcular cuántas: <b>procesos al mismo tiempo ≈ peticiones por segundo × segundos que dura cada una</b>. Con 50 peticiones por segundo y 0,2 segundos por proceso, hay unos 10 vivos a la vez; si el servidor se pone lento y cada uno tarda 2 segundos, son 100, y la memoria no alcanza. Cuando la memoria se agota, el sistema empieza a usar el disco como memoria y todo se vuelve más lento, lo que alarga cada proceso y suma más procesos: un círculo vicioso.</p></div><figure class="fig fig-comparacion" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 446" style="min-width:680px" role="img" aria-label="Cien peticiones en un segundo. Arriba, con CGI: cada marca es una petición y debajo hay una barra por proceso, con el arranque del intérprete en gris, 120 milisegundos, y el trabajo en morado, 40; llegan a estar vivos unos veinte procesos a la vez. Abajo, la misma carga con ocho procesos que no mueren: el arranque se pagó una sola vez antes de empezar y cada petición es solo un tramo morado de 40 milisegundos.">
+<text x="20" y="20" class="t t-xs t-b k-tra">CGI: UN PROCESO POR PETICIÓN (120 MS DE ARRANQUE + 40 MS DE TRABAJO)</text>
+<path d="M86.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M97.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M98.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M104.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M112.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M113.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M113.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M114.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M115.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M121.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M122.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M128.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M136.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M155.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M156.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M156.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M160.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M164.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M175.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M192.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M201.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M220.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M233.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M248.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M250.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M273.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M277.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M280.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M281.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M288.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M295.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M299.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M299.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M306.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M331.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M337.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M341.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M351.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M355.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M359.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M373.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M375.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M379.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M382.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M386.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M397.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M400.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M403.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M407.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M416.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M426.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M440.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M453.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M461.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M469.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M471.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M488.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M489.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M491.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M493.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M494.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M497.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M503.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M528.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M536.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M542.4 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M545.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M554.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M557.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M558.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M566.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M577.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M580.3 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M582.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M602.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M622.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M628.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M630.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M649.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M665.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M668.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M670.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M673.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M683.2 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M696.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M700.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M706.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M708.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M709.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M714.9 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M715.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M759.6 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M761.8 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M769.1 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M782.7 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M785.5 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M795.0 30V40" class="ln" style="stroke:var(--c-apl)"/>
+<text x="808" y="40" class="t t-s t-m">peticiones</text>
+<rect x="86.5" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="174.1" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="97.4" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="185.0" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="98.6" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="186.2" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="104.0" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="191.6" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="112.3" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="199.9" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="113.0" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="200.6" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="113.5" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="201.1" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="114.3" y="97" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="201.9" y="97" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="115.8" y="104" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="203.4" y="104" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="121.0" y="111" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="208.6" y="111" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="122.9" y="118" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="210.5" y="118" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="128.8" y="125" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="216.4" y="125" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="136.2" y="132" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="223.8" y="132" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="155.5" y="139" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="243.1" y="139" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="156.0" y="146" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="243.6" y="146" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="156.2" y="153" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="243.8" y="153" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="160.4" y="160" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="248.0" y="160" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="164.4" y="167" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="252.0" y="167" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="175.3" y="174" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="262.9" y="174" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="180.1" y="181" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="267.7" y="181" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="180.2" y="188" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="267.8" y="188" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="180.9" y="195" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="268.5" y="195" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="192.7" y="202" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="280.3" y="202" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="201.9" y="209" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="289.5" y="209" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="220.3" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="307.9" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="233.0" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="320.6" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="248.2" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="335.8" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="250.8" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="338.4" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="273.2" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="360.8" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="277.8" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="365.4" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="280.2" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="367.8" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="281.4" y="97" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="369.0" y="97" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="288.8" y="104" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="376.4" y="104" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="295.2" y="111" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="382.8" y="111" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="299.0" y="118" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="386.6" y="118" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="299.3" y="125" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="386.9" y="125" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="306.4" y="132" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="394.0" y="132" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="331.9" y="139" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="419.5" y="139" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="337.0" y="146" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="424.6" y="146" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="341.9" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="429.5" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="351.6" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="439.2" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="355.4" y="153" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="443.0" y="153" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="359.6" y="160" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="447.2" y="160" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="373.2" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="460.8" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="375.2" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="462.8" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="379.9" y="167" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="467.5" y="167" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="382.1" y="174" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="469.7" y="174" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="386.6" y="181" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="474.2" y="181" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="397.9" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="485.5" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="400.8" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="488.4" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="403.0" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="490.6" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="407.0" y="97" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="494.6" y="97" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="416.1" y="104" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="503.7" y="104" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="426.9" y="111" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="514.5" y="111" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="440.4" y="118" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="528.0" y="118" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="453.4" y="125" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="541.0" y="125" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="461.2" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="548.8" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="469.9" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="557.5" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="471.1" y="132" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="558.7" y="132" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="488.3" y="139" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="575.9" y="139" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="489.3" y="146" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="576.9" y="146" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="491.3" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="578.9" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="493.3" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="580.9" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="494.6" y="153" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="582.2" y="153" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="497.5" y="160" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="585.1" y="160" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="503.9" y="167" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="591.5" y="167" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="528.0" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="615.6" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="536.4" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="624.0" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="542.4" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="630.0" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="545.2" y="97" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="632.8" y="97" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="554.8" y="104" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="642.4" y="104" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="557.8" y="111" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="645.4" y="111" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="558.1" y="118" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="645.7" y="118" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="566.7" y="174" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="654.3" y="174" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="577.6" y="125" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="665.2" y="125" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="580.3" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="667.9" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="582.1" y="181" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="669.7" y="181" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="602.5" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="690.1" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="622.7" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="710.3" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="628.1" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="715.7" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="630.8" y="132" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="718.4" y="132" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="649.9" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="737.5" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="665.8" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="753.4" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="668.1" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="755.7" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="670.0" y="97" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="757.6" y="97" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="673.6" y="104" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="761.2" y="104" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="683.2" y="111" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="770.8" y="111" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="696.7" y="118" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="784.3" y="118" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="700.7" y="48" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="788.3" y="48" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="706.1" y="125" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="793.7" y="125" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="708.9" y="139" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="796.5" y="139" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="709.1" y="146" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="796.7" y="146" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="714.9" y="153" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="802.5" y="153" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="715.5" y="160" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="803.1" y="160" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="759.6" y="55" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="847.2" y="55" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="761.8" y="62" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="849.4" y="62" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="769.1" y="69" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="856.7" y="69" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="782.7" y="76" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="870.3" y="76" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="785.5" y="83" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="873.1" y="83" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<rect x="795.0" y="90" width="87.6" height="5" rx="1" style="fill:var(--muted);opacity:.5"/>
+<rect x="882.6" y="90" width="29.2" height="5" rx="1" style="fill:var(--c-tra)"/>
+<text x="808" y="132" class="t t-s t-b">hasta 24</text>
+<text x="808" y="146" class="t t-s t-m">vivos a</text>
+<text x="808" y="160" class="t t-s t-m">la vez</text>
+<path d="M70 224H800" class="ln"/>
+<text x="70.0" y="238" class="t t-s t-m" text-anchor="middle">0 s</text>
+<text x="252.5" y="238" class="t t-s t-m" text-anchor="middle">0,25 s</text>
+<text x="435.0" y="238" class="t t-s t-m" text-anchor="middle">0,5 s</text>
+<text x="617.5" y="238" class="t t-s t-m" text-anchor="middle">0,75 s</text>
+<text x="800.0" y="238" class="t t-s t-m" text-anchor="middle">1 s</text>
+<text x="20" y="268" class="t t-xs t-b k-enl">8 PROCESOS QUE NO MUEREN (CAPÍTULO 3): SOLO QUEDAN LOS 40 MS DE TRABAJO</text>
+<path d="M86.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M97.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M98.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M104.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M112.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M113.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M113.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M114.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M115.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M121.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M122.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M128.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M136.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M155.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M156.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M156.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M160.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M164.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M175.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M180.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M192.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M201.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M220.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M233.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M248.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M250.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M273.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M277.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M280.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M281.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M288.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M295.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M299.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M299.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M306.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M331.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M337.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M341.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M351.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M355.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M359.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M373.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M375.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M379.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M382.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M386.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M397.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M400.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M403.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M407.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M416.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M426.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M440.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M453.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M461.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M469.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M471.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M488.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M489.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M491.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M493.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M494.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M497.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M503.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M528.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M536.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M542.4 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M545.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M554.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M557.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M558.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M566.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M577.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M580.3 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M582.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M602.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M622.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M628.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M630.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M649.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M665.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M668.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M670.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M673.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M683.2 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M696.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M700.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M706.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M708.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M709.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M714.9 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M715.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M759.6 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M761.8 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M769.1 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M782.7 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M785.5 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<path d="M795.0 278V288" class="ln" style="stroke:var(--c-apl)"/>
+<rect x="70" y="298" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="306" class="t t-s t-m" text-anchor="end">p1</text>
+<rect x="70" y="311" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="319" class="t t-s t-m" text-anchor="end">p2</text>
+<rect x="70" y="324" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="332" class="t t-s t-m" text-anchor="end">p3</text>
+<rect x="70" y="337" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="345" class="t t-s t-m" text-anchor="end">p4</text>
+<rect x="70" y="350" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="358" class="t t-s t-m" text-anchor="end">p5</text>
+<rect x="70" y="363" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="371" class="t t-s t-m" text-anchor="end">p6</text>
+<rect x="70" y="376" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="384" class="t t-s t-m" text-anchor="end">p7</text>
+<rect x="70" y="389" width="730" height="8" rx="2" class="caja" style="stroke-dasharray:2 2"/>
+<text x="64" y="397" class="t t-s t-m" text-anchor="end">p8</text>
+<rect x="86.5" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="97.4" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="98.6" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="104.0" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="112.3" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="113.0" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="113.5" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="114.3" y="389" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="115.8" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="126.6" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="127.8" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="133.2" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="141.5" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="155.5" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="156.0" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="156.2" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="160.4" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="164.4" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="175.3" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="180.1" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="180.2" y="389" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="184.7" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="192.7" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="201.9" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="220.3" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="233.0" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="248.2" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="250.8" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="273.2" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="277.8" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="280.2" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="281.4" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="288.8" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="295.2" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="299.0" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="299.3" y="389" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="306.4" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="331.9" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="337.0" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="341.9" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="351.6" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="355.4" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="359.6" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="373.2" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="375.2" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="379.9" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="382.1" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="386.6" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="397.9" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="400.8" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="403.0" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="407.0" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="416.1" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="426.9" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="440.4" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="453.4" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="461.2" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="469.9" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="471.1" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="488.3" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="489.3" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="491.3" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="493.3" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="494.6" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="497.5" y="389" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="503.9" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="528.0" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="536.4" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="542.4" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="545.2" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="554.8" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="557.8" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="558.1" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="566.7" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="577.6" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="580.3" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="582.1" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="602.5" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="622.7" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="628.1" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="630.8" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="649.9" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="665.8" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="668.1" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="670.0" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="673.6" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="683.2" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="696.7" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="700.7" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="706.1" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="708.9" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="709.1" y="363" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="714.9" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="715.5" y="376" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="759.6" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="761.8" y="311" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="769.1" y="324" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="782.7" y="337" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="785.5" y="350" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<rect x="795.0" y="298" width="29.2" height="8" rx="1" style="fill:var(--c-tra)"/>
+<path d="M70 406H800" class="ln"/>
+<text x="70.0" y="420" class="t t-s t-m" text-anchor="middle">0 s</text>
+<text x="252.5" y="420" class="t t-s t-m" text-anchor="middle">0,25 s</text>
+<text x="435.0" y="420" class="t t-s t-m" text-anchor="middle">0,5 s</text>
+<text x="617.5" y="420" class="t t-s t-m" text-anchor="middle">0,75 s</text>
+<text x="800.0" y="420" class="t t-s t-m" text-anchor="middle">1 s</text>
+<text x="808" y="338" class="t t-s t-b">arrancaron</text>
+<text x="808" y="352" class="t t-s t-m">una vez,</text>
+<text x="808" y="366" class="t t-s t-m">antes</text>
+<text x="20" y="438" class="t t-s t-m">Cada marca rosa es una petición; gris: arrancar el intérprete; morado: el trabajo útil. Los tiempos son de ejemplo.</text>
+</svg></div><figcaption><b>Cien peticiones, cien procesos.</b> Arriba, una línea de tiempo de un segundo con las peticiones que llegan (cada marca es una) y, debajo, una barra por proceso CGI: cada uno nace con su petición, pasa la mayor parte de su vida arrancando el intérprete (gris) y una parte pequeña haciendo el trabajo (morado), y muere. Al costado, cuántos llegan a estar vivos al mismo tiempo: 24, con 100 peticiones en un segundo. Abajo, la misma carga con un proceso que sigue vivo entre peticiones, la idea del capítulo 3: el arranque se paga una sola vez y solo queda el trabajo.</figcaption></figure><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Simulador: 100 usuarios contra CGI, cuántos procesos y cuánta memoria</h3></div><p class="hint">Mueve los controles: cuántos usuarios, cada cuánto hace clic cada uno, cuánto tarda en arrancar el intérprete, cuánto trabaja el programa y cuánta memoria ocupa cada proceso. El servidor y la carga son simulados. Mira cuántos procesos llegan a estar vivos al mismo tiempo, cuánta memoria usan y en qué punto el servidor se queda sin memoria. Después compara con un proceso que no muere.</p><style>
+[id="02-lab-1"] .w2l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="02-lab-1"] canvas{width:100%;display:block;border-radius:8px;background:var(--paper)}
+[id="02-lab-1"] .w2l1-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
+[id="02-lab-1"] .w2l1-cifras div{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);text-align:center}
+[id="02-lab-1"] .w2l1-cifras b{display:block;font:700 1.25rem var(--f-display)}
+[id="02-lab-1"] .w2l1-cifras span{font:600 .72rem var(--f-display);color:var(--muted)}
+</style>
+<span class="w2l1-rot">Cómo atiende el servidor</span>
+<div class="btns" id="w2l1-modo" role="group" aria-label="Modelo del servidor"><button type="button" data-m="cgi" aria-pressed="true">CGI: un proceso por petición</button><button type="button" data-m="vivo" aria-pressed="false">8 procesos que no mueren (cap. 3)</button></div>
+<div class="ctls" style="margin-top:10px">
+  <label class="ctl">Usuarios conectados <output id="w2l1-o-u"></output><input type="range" id="w2l1-u" min="10" max="500" step="10" value="100"></label>
+  <label class="ctl">Clics por minuto de cada uno <output id="w2l1-o-c"></output><input type="range" id="w2l1-c" min="1" max="30" step="1" value="6"></label>
+  <label class="ctl">Arranque del intérprete (ms) <output id="w2l1-o-a"></output><input type="range" id="w2l1-a" min="5" max="400" step="5" value="120"></label>
+  <label class="ctl">Trabajo del programa (ms) <output id="w2l1-o-t"></output><input type="range" id="w2l1-t" min="5" max="400" step="5" value="40"></label>
+  <label class="ctl">Memoria de cada proceso (MB) <output id="w2l1-o-m"></output><input type="range" id="w2l1-m" min="2" max="50" step="1" value="10"></label>
+  <label class="ctl">Memoria del servidor (MB) <output id="w2l1-o-r"></output><input type="range" id="w2l1-r" min="64" max="1024" step="64" value="128"></label>
+</div>
+<span class="w2l1-rot">Diez segundos de carga (simulada)</span>
+<canvas id="w2l1-cv" height="330" aria-label="Arriba, las barras de los procesos de los dos primeros segundos, con el arranque en gris y el trabajo en morado. Abajo, cuántos procesos hay vivos en cada instante durante diez segundos, con el límite de memoria marcado."></canvas>
+<div class="w2l1-cifras" aria-live="polite">
+  <div><b id="w2l1-k-l">—</b><span>peticiones por segundo</span></div>
+  <div><b id="w2l1-k-p">—</b><span>procesos vivos (promedio / máximo)</span></div>
+  <div><b id="w2l1-k-mem">—</b><span>memoria pico</span></div>
+  <div><b id="w2l1-k-lat">—</b><span>tiempo de respuesta promedio</span></div>
+</div>
+<div class="readout texto" id="w2l1-out" aria-live="polite"></div></div><div class="prose"><p>Para medir la diferencia en tu computadora no hace falta un simulador: el código de ejemplo trae la misma lista como CGI (capítulo 2) y como un proceso que no muere (capítulo 3).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mide cuánto cuesta un proceso por petición</h3></div><p>Vas a pedir la lista diez veces al servidor CGI y diez veces al servidor del capítulo 3, que atiende con un proceso vivo, y a comparar el tiempo de cada respuesta. Necesitas tres terminales: dos para los servidores y una para medir.</p><ol class="steps"><li><span>En la primera terminal, levanta el servidor CGI:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\tareas-ejemplo\cap02-cgi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor_cgi.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/tareas-ejemplo/cap02-cgi</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor_cgi.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>En la segunda terminal, levanta el del capítulo 3 en otro puerto:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\tareas-ejemplo\cap03-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py --puerto 8001</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/tareas-ejemplo/cap03-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py --puerto 8001</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Abre una tercera terminal y mide diez peticiones a cada uno:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>1..10 | ForEach-Object { curl.exe -s -o NUL -w "%{time_total}`n" http://127.0.0.1:8000/cgi-bin/tareas.py }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>1..10 | ForEach-Object { curl.exe -s -o NUL -w "%{time_total}`n" http://127.0.0.1:8001/tareas }</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>for i in $(seq 10); do curl -s -o /dev/null -w "%{time_total}\n" http://127.0.0.1:8000/cgi-bin/tareas.py; done</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>for i in $(seq 10); do curl -s -o /dev/null -w "%{time_total}\n" http://127.0.0.1:8001/tareas; done</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="4" style="counter-reset:st 3"><li><span>Detén los dos servidores con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> cada número es el tiempo total de una respuesta, en segundos. En una computadora con Windows, el CGI tarda alrededor de una décima de segundo por petición y el proceso vivo, unos pocos milisegundos: entre 20 y 30 veces menos, para la misma lista. En macOS y Linux crear procesos es más barato y la diferencia se achica, pero no desaparece. Casi todo el tiempo del CGI es arrancar Python en cada petición; la terminal del servidor CGI muestra un PID distinto en cada línea. Se usa <code>127.0.0.1</code> en lugar de <code>localhost</code> porque en algunas máquinas <code>localhost</code> prueba primero la dirección IPv6 y suma un retraso que no tiene que ver con el servidor.</p></div><div class="prose"><p><b>Nada se recuerda.</b> Como el proceso muere, la lista de tareas tiene que vivir en un archivo o en una base de datos, y cada petición la vuelve a leer. Eso trae un problema sutil: si dos personas agregan una tarea en el mismo instante, dos procesos leen el archivo con tres tareas, cada uno agrega la suya y cada uno escribe un archivo con cuatro. El segundo en escribir borra la tarea del primero. Es una <b>condición de carrera</b> (<i>race condition</i>), y para evitarla hay que bloquear el archivo mientras se usa, otra cosa que cada CGI resolvía a su manera. Y sigue sin resolverse lo del capítulo 1: el programa no sabe si la petición viene de alguien que ya estuvo. Recordar a cada visitante necesita cookies, del capítulo 3.</p><p><b>Lógica y presentación mezcladas</b>, como viste en la sección anterior: el HTML vive dentro de los <code>print</code>.</p><p>Los tres problemas tienen una solución en la década siguiente: mantener el proceso vivo (FastCGI, mod_perl, PHP dentro del servidor), recordar con cookies y sesiones, y separar con plantillas y con el patrón MVC. El capítulo 3 los recorre uno por uno.</p></div></section>
+<section><h2>Seguridad: la inyección de comandos en los scripts de CGI</h2><div class="prose"><p>Un CGI corre en el servidor con los permisos del servidor y recibe texto escrito por cualquier persona de Internet. Esa combinación produjo la primera familia de ataques web. Imagina que la lista tiene una búsqueda, y que el programador, apurado, la resuelve llamando a <code>grep</code>, el buscador de texto de Unix:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">my $q = $param{q};</span>
+<span class="ln">system("grep -i $q tareas.txt");     # ¡NO!</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>system</code> no ejecuta <code>grep</code> directamente: le pasa la línea entera a un <b>intérprete de comandos</b> (<i>shell</i>), el mismo que usas en una terminal. Para el shell, algunos caracteres son especiales: <code>;</code> separa dos comandos, <code>|</code> conecta la salida de uno con la entrada de otro, <code>$( )</code> ejecuta lo que hay adentro. Si alguien busca <code>pan</code>, el shell recibe <code>grep -i pan tareas.txt</code> y todo va bien. Si alguien busca <code>pan; cat /etc/passwd</code>, el shell recibe <code>grep -i pan; cat /etc/passwd tareas.txt</code> y ejecuta <b>dos</b> comandos: el segundo muestra la lista de usuarios del sistema. En lugar de <code>cat</code>, podría haber cualquier cosa. Es la <b>inyección de comandos</b> (<i>command injection</i>): datos del usuario que terminan interpretados como órdenes.</p></div><figure class="fig fig-esquema" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:680px" role="img" aria-label="Cómo un dato se vuelve una orden. Arriba, lo que escribe el visitante en la búsqueda: pan; cat /etc/passwd. En el medio, la línea que arma el programa al pegarlo dentro del comando: grep -i pan; cat /etc/passwd tareas.txt. Abajo, lo que entiende el shell: el punto y coma corta la línea en dos comandos, el grep que quería el programador y un cat que nadie escribió. A la derecha, la versión segura: grep se llama con una lista de argumentos, sin shell, y el texto entero es solo la palabra a buscar.">
+<defs>
+<marker id="w2d5-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">① LO QUE ESCRIBE EL VISITANTE EN LA BÚSQUEDA</text>
+<rect x="20" y="30" width="250" height="34" rx="6" class="c-fis"/>
+<text x="34" y="52" class="t t-mono" style="font-size:13px">pan; cat /etc/passwd</text>
+<path d="M140 66V96" class="ln" marker-end="url(#w2d5-fl)"/>
+<text x="20" y="112" class="t t-xs t-b t-m">② LA LÍNEA QUE ARMA EL PROGRAMA: system("grep -i $q tareas.txt")</text>
+<rect x="20" y="120" width="540" height="34" rx="6" class="caja"/>
+<text x="34" y="142" class="t t-mono" style="font-size:13px">grep -i <tspan class="k-fis" style="font-weight:700">pan; cat /etc/passwd</tspan> tareas.txt</text>
+<path d="M140 156V186" class="ln" marker-end="url(#w2d5-fl)"/>
+<text x="20" y="202" class="t t-xs t-b t-m">③ LO QUE ENTIENDE EL SHELL: DOS COMANDOS</text>
+<rect x="20" y="210" width="196" height="44" rx="8" class="c-enl"/>
+<text x="34" y="230" class="t t-mono t-s">grep -i pan</text>
+<text x="34" y="246" class="t t-s k-enl">el que quería el programador</text>
+<text x="224" y="240" class="t t-b" style="font-size:20px;fill:var(--warm)">;</text>
+<rect x="240" y="210" width="270" height="44" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="254" y="230" class="t t-mono t-s">cat /etc/passwd tareas.txt</text>
+<text x="254" y="246" class="t t-s t-b" style="fill:var(--warm)">nadie lo escribió en el programa</text>
+<text x="20" y="284" class="t t-s t-m">El ; separa comandos; también | (encadena), $( ) (ejecuta) y el salto de línea, el que olvidó phf en 1996.</text>
+<rect x="596" y="30" width="248" height="224" rx="10" class="c-enl"/>
+<text x="610" y="50" class="t t-xs t-b k-enl">LA VERSIÓN SEGURA: SIN SHELL</text>
+<g class="t t-mono t-s">
+<text x="610" y="76">system('grep', '-i',</text>
+<text x="610" y="92">       $q, 'tareas.txt');</text>
+</g>
+<text x="610" y="120" class="t t-s t-b">grep recibe 4 argumentos:</text>
+<g class="t t-mono t-s">
+<text x="616" y="140">1  grep</text>
+<text x="616" y="156">2  -i</text>
+<text x="616" y="172">3  <tspan class="k-fis" style="font-weight:700">pan; cat /etc/passwd</tspan></text>
+<text x="616" y="188">4  tareas.txt</text>
+</g>
+<text x="610" y="214" class="t t-s">El texto entero, con su ;, es solo</text>
+<text x="610" y="230" class="t t-s">la frase a buscar: no hay a quién</text>
+<text x="610" y="246" class="t t-s">engañar.</text>
+<text x="20" y="318" class="t t-s t-m">Simplificado: en la práctica, lo más seguro es buscar dentro del propio programa, sin llamar a programas externos.</text>
+</svg></div><figcaption><b>Cómo un dato se vuelve una orden.</b> Tres filas. Arriba, lo que escribe el usuario en la búsqueda: <code>pan; cat /etc/passwd</code>. En el medio, la línea que arma el programa al pegar ese texto dentro del comando: <code>grep -i pan; cat /etc/passwd tareas.txt</code>. Abajo, lo que entiende el shell: el <code>;</code> corta la línea en dos comandos, el <code>grep</code> que el programador quería (verde) y un <code>cat</code> que nadie escribió en el programa (rojo). A la derecha, la versión segura: el programa llama a <code>grep</code> con una lista de argumentos, sin shell, y el texto entero, con su <code>;</code>, es solo una palabra a buscar.</figcaption></figure><div class="prose"><p>No era una amenaza teórica. Uno de los programas de ejemplo que venían con los servidores NCSA y Apache, <code>phf</code>, una agenda telefónica, intentaba limpiar la entrada antes de pasarla a un shell, pero se olvidaba del carácter de salto de línea. Como el ejemplo venía instalado, miles de servidores lo tenían sin saberlo, y a comienzos de 1996 los ataques fueron tan comunes que motivaron avisos de seguridad del CERT, el centro de respuesta a incidentes de la Universidad Carnegie Mellon.</p><p>Las defensas salieron de esos años y siguen vigentes:</p><ul><li><b>No pasar nunca datos del usuario a un shell.</b> Si hay que ejecutar un programa, se lo llama con una lista de argumentos: en Perl, <code>system('grep', '-i', $q, 'tareas.txt')</code>; en Python, <code>subprocess.run(['grep', '-i', q, 'tareas.txt'])</code>. Así no hay shell que interprete el <code>;</code>. Mejor aún: hacer la búsqueda en el propio lenguaje, sin programas externos, como hace el <code>tareas.pl</code> del código de ejemplo.</li><li><b>Validar con una lista de lo permitido</b>, no de lo prohibido: aceptar solo letras, números y espacios es más seguro que intentar quitar todos los caracteres peligrosos, porque siempre hay uno que se olvida, como le pasó a <code>phf</code>.</li><li><b>Marcar los datos sospechosos.</b> Perl tiene un <b>modo de contaminación</b> (<i>taint mode</i>, la opción <code>-T</code>) que marca como «contaminado» todo lo que viene de afuera y detiene el programa si un dato contaminado llega a <code>system</code> sin haber pasado por una validación explícita.</li><li><b>Escapar todo lo que se imprime</b> en el HTML, para que un dato no se vuelva código en el navegador.</li></ul></div><div class="caso"><b>Un caso real</b><p>En septiembre de 2014 se publicó <b>Shellshock</b>, una falla de Bash, el shell más usado en Linux y macOS, que llevaba unos 25 años en su código. Bash permite pasar funciones a otro proceso dentro de variables de entorno, y por un error ejecutaba también cualquier comando escrito después de la definición de la función. ¿Quién llena variables de entorno con texto que viene de Internet? CGI: la cabecera <code>User-Agent</code> de cualquier petición termina en <code>HTTP_USER_AGENT</code>. Bastaba mandar a un servidor con un CGI en Bash (o que llamara a Bash) una petición con un <code>User-Agent</code> armado para ejecutar comandos en él. En pocas horas había ataques automatizados contra servidores, enrutadores y dispositivos que todavía usaban CGI, y la falla recibió la máxima gravedad en la base de vulnerabilidades del gobierno de Estados Unidos (CVE-2014-6271). Veinte años después de <code>phf</code>, el mismo mecanismo de 1993 volvía a ser la puerta.</p></div><div class="ml"><b>En la práctica</b><p><b>CGI no murió del todo.</b> Casi nadie escribe hoy una aplicación nueva como CGI, pero el mecanismo sigue en lugares inesperados. La interfaz de administración de OpenWrt, el sistema libre para enrutadores, se llama LuCI y se abre en una dirección como <code>http://192.168.1.1/cgi-bin/luci</code>. Git trae <code>git-http-backend</code>, un programa CGI para servir repositorios por HTTP. Muchos equipos embebidos (cámaras, impresoras, enrutadores) usan servidores web mínimos que corren CGI porque no tienen memoria para nada más. Si te toca mantener uno de estos sistemas, las reglas de este capítulo valen tal cual: nada de datos del usuario en un shell, validar con una lista de lo permitido y escapar la salida. Y el patrón sigue vivo con otro nombre en las funciones <i>serverless</i>, como verás abajo.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Un programa que recibe una petición y devuelve una página.</b> El problema era que el servidor solo sabía entregar archivos y nadie leía los formularios. La solución de CGI fue tratar cada petición como la entrada de un programa y cada respuesta como su salida: los datos entran por variables de entorno y <code>stdin</code>, la página sale por <code>stdout</code>. En el código de la época se ve en <code>$ENV{REQUEST_METHOD}</code>, <code>read(STDIN, ...)</code> y <code>print "Content-Type: text/html\r\n\r\n"</code>. Es el antecesor de cada <b>controlador</b> (<i>controller</i>) de los frameworks: una función que recibe una petición y devuelve una respuesta. Sigue vivo casi literalmente en WSGI, la interfaz de Python entre servidores y aplicaciones, cuyo diccionario <code>environ</code> usa los mismos nombres de CGI (<code>REQUEST_METHOD</code>, <code>QUERY_STRING</code>), en Rack de Ruby y en las funciones <i>serverless</i>, que reciben un evento, devuelven una respuesta y pueden arrancar un proceso nuevo para atenderlo: el mismo costo de arranque de CGI, que ahora se llama «arranque en frío» (<i>cold start</i>). Cómo se comparan esos modelos de ejecución (un proceso por petición, hilos, <i>event loop</i>) se estudia a fondo en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, cap. 3 «Modelos de ejecución y de concurrencia».</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué CGI usa variables de entorno, <code>stdin</code> y <code>stdout</code> en lugar de un formato propio?</summary><p>Porque cualquier programa de Unix, en cualquier lenguaje, ya sabía leer variables de entorno y su entrada estándar y escribir en su salida estándar. Así, un CGI se podía escribir en C, Perl, shell o lo que fuera, sin bibliotecas especiales.</p></details><details><summary>Una petición <code>GET /cgi-bin/tareas.pl?titulo=Regar+las+plantas</code> llega al servidor. ¿Qué valen <code>REQUEST_METHOD</code>, <code>QUERY_STRING</code> y <code>CONTENT_LENGTH</code>?</summary><p><code>REQUEST_METHOD</code> vale <code>GET</code>, <code>QUERY_STRING</code> vale <code>titulo=Regar+las+plantas</code> (sin decodificar) y <code>CONTENT_LENGTH</code> está vacía, porque un GET no trae cuerpo.</p></details><details><summary>¿Qué tiene que imprimir como mínimo un programa CGI antes del HTML?</summary><p>Una cabecera para el servidor, al menos <code>Content-Type: text/html</code>, seguida de una línea vacía que la separa del documento.</p></details><details><summary>Si cada petición tarda 0,5 segundos y llegan 40 por segundo, ¿cuántos procesos CGI hay vivos al mismo tiempo, más o menos?</summary><p>Unos 20: procesos simultáneos ≈ peticiones por segundo × duración de cada una = 40 × 0,5.</p></details><details><summary>¿Por qué dos POST que llegan a la vez pueden hacer que se pierda una tarea?</summary><p>Porque los dos procesos leen el mismo archivo con tres tareas, cada uno agrega la suya y escribe un archivo de cuatro; el que escribe último pisa la tarea del otro. Es una condición de carrera.</p></details><details><summary>¿Por qué <code>system('grep', '-i', $q, 'tareas.txt')</code> es seguro y <code>system("grep -i $q tareas.txt")</code> no?</summary><p>Porque la versión con lista de argumentos ejecuta <code>grep</code> directamente, sin shell, y <code>$q</code> llega entero como un solo argumento; la versión con una sola cadena se la pasa a un shell, que interpreta <code>;</code>, <code>|</code> y otros caracteres como órdenes.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué hacen exactamente las llamadas al sistema <code>fork</code> y <code>exec</code> en Unix, y por qué Windows crea procesos de otra manera?<small>Pista: busca «fork exec CreateProcess diferencias».</small></li><li>¿Qué eran los scripts «NPH» (<i>non-parsed headers</i>) de CGI y para qué servían?<small>Pista: busca «nph- CGI non-parsed headers».</small></li><li>¿Qué fue Matt's Script Archive y por qué su FormMail se volvió famoso entre los que mandaban correo basura?<small>Pista: busca «Matt's Script Archive FormMail spam».</small></li><li>¿Qué es SSI (<i>Server Side Includes</i>) y en qué se parecía y en qué no a CGI?<small>Pista: busca «Server Side Includes NCSA exec cmd».</small></li><li>¿Qué es <code>suEXEC</code> de Apache y qué problema de los servidores compartidos resolvía?<small>Pista: busca «Apache suEXEC shared hosting CGI».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.rfc-editor.org/rfc/rfc3875" target="_blank" rel="noopener">RFC 3875: The Common Gateway Interface (CGI) Version 1.1 <small>la especificación, con todas las variables de entorno, en inglés</small></a><a class="vid" href="https://owasp.org/www-community/attacks/Command_Injection" target="_blank" rel="noopener">Command Injection <small>la descripción de la inyección de comandos de OWASP, con ejemplos y defensas, en inglés</small></a><a class="vid" href="https://nvd.nist.gov/vuln/detail/CVE-2014-6271" target="_blank" rel="noopener">CVE-2014-6271 (Shellshock) <small>la ficha de la falla en la base de vulnerabilidades del NIST, en inglés</small></a><a class="vid" href="https://peps.python.org/pep-0594/" target="_blank" rel="noopener">PEP 594: Removing dead batteries from the standard library <small>por qué Python quitó el módulo <code>cgi</code> en la versión 3.13, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const INICIALES=[[1,0,'Comprar pan'],[2,1,'Pagar la luz'],[3,0,'Llamar a la abuela']];
+  let tareas=INICIALES.map(t=>t.slice());
+  let pid=4100;
+  const PRE={
+    get:['GET','/cgi-bin/tareas.pl?titulo=Regar+las+plantas',''],
+    post:['POST','/cgi-bin/tareas.pl','titulo=Regar+las+plantas'],
+    alternar:['POST','/cgi-bin/tareas.pl','accion=alternar&id=1'],
+    buscar:['GET','/cgi-bin/buscar.pl?q=pan',''],
+    inyectar:['GET','/cgi-bin/buscar.pl?q=pan%3B+cat+%2Fetc%2Fpasswd','']
+  };
+  function poner(k){const p=PRE[k];$('#w2l2-met').value=p[0];$('#w2l2-url').value=p[1];$('#w2l2-cuerpo').value=p[2];enviar();}
+  function decodificar(s){
+    s=s.replace(/\+/g,' ');
+    try{const b=[];for(let i=0;i<s.length;i++){if(s[i]==='%'&&/^[0-9a-f]{2}$/i.test(s.substr(i+1,2))){b.push(parseInt(s.substr(i+1,2),16));i+=2;}else{for(const x of new TextEncoder().encode(s[i]))b.push(x);}}return new TextDecoder().decode(new Uint8Array(b));}catch(e){return s;}
+  }
+  function params(crudo){const o={};crudo.split('&').filter(Boolean).forEach(par=>{const i=par.indexOf('=');const k=i<0?par:par.slice(0,i),v=i<0?'':par.slice(i+1);o[decodificar(k)]=decodificar(v);});return o;}
+  const largo=s=>new TextEncoder().encode(s).length;
+
+  function archivo(){$('#w2l2-arch').textContent=tareas.map(t=>t.join('|')).join('\n');}
+
+  function enviar(){
+    pid+=1+Math.floor(Math.random()*40);
+    const metodo=$('#w2l2-met').value;
+    $('#w2l2-cuerpo').disabled=metodo!=='POST';
+    const url=$('#w2l2-url').value.trim()||'/';
+    const cuerpo=metodo==='POST'?$('#w2l2-cuerpo').value:'';
+    const q=url.indexOf('?');
+    const ruta=q<0?url:url.slice(0,q),consulta=q<0?'':url.slice(q+1);
+    const m=ruta.match(/^(\/cgi-bin\/[^\/]+)(\/.*)?$/);
+    const script=m?m[1]:ruta,pathInfo=m&&m[2]?m[2]:'';
+    const env=[['GATEWAY_INTERFACE','CGI/1.1'],['SERVER_SOFTWARE','NCSA-de-juguete/1.0'],['REQUEST_METHOD',metodo],['SCRIPT_NAME',script],['PATH_INFO',pathInfo],['QUERY_STRING',consulta],
+      ['CONTENT_TYPE',metodo==='POST'?'application/x-www-form-urlencoded':''],['CONTENT_LENGTH',metodo==='POST'?String(largo(cuerpo)):''],['REMOTE_ADDR','127.0.0.1'],['HTTP_HOST','localhost:8000'],['HTTP_USER_AGENT',$('#w2l2-ua').value]];
+    $('#w2l2-tabla').innerHTML=env.map(([k,v])=>'<tr><td>'+k+'</td><td>'+(v?esc(v):'<span style="color:var(--muted)">(vacía)</span>')+'</td></tr>').join('');
+    $('#w2l2-stdin').textContent=cuerpo?cuerpo:'(vacío: un GET no trae cuerpo)';
+    const pasos=[];let salida='',lectura='';
+    if(!m){
+      pasos.push('La ruta no está en <code>/cgi-bin/</code>: el servidor busca un archivo, no lanza ningún programa.');
+      salida='(no hay programa: el servidor responde 404 si el archivo no existe)';
+      lectura='Sin <code>/cgi-bin/</code> no hay CGI: solo un servidor de archivos, como en el capítulo 1.';
+    }else if(/buscar/.test(script)){
+      const p=params(consulta);const qv=p.q||'';
+      const cmd='grep -i '+qv+' tareas.txt';
+      const partes=cmd.split(/(;|\|\||&&|\||\n)/);
+      let html='',n=0;partes.forEach(x=>{if(/^(;|\|\||&&|\||\n)$/.test(x)){html+='<span class="w2l2-mal">'+esc(x)+'</span>';}else{n++;html+=n===1?'<span class="w2l2-bien">'+esc(x)+'</span>':'<span class="w2l2-mal">'+esc(x)+'</span>';}});
+      pasos.push('Lee <code>$ENV{QUERY_STRING}</code> y decodifica <code>q</code>: <code>'+esc(qv)+'</code>.');
+      pasos.push('Pega ese texto dentro de una orden y llama a <code>system("grep -i $q tareas.txt")</code>, que se la pasa a un shell.');
+      pasos.push('El shell recibe la línea: '+html+'.');
+      if(n>1){pasos.push('<span class="w2l2-mal">El shell ve '+n+' comandos, no uno.</span> El segundo no lo escribió el programador: lo escribió el visitante. (Simulado: aquí no se ejecuta nada.)');
+        salida='<span class="w2l2-cab">Content-Type: text/plain</span>\n\n<span class="w2l2-mal">root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n…</span>';
+        lectura='<b>Inyección de comandos.</b> El <code>;</code> que viajó como <code>%3B</code> en la URL llegó decodificado al shell y partió la línea en '+n+' comandos. La versión segura llama a <code>system(\'grep\', \'-i\', $q, \'tareas.txt\')</code>, sin shell: el texto entero, con su <code>;</code>, sería solo la palabra a buscar.';
+      }else{
+        const hall=tareas.filter(t=>t[2].toLowerCase().includes(qv.toLowerCase()));
+        salida='<span class="w2l2-cab">Content-Type: text/plain</span>\n\n'+esc(hall.map(t=>t.join('|')).join('\n')||'(sin coincidencias)');
+        lectura='Con una palabra normal, el shell ejecuta un solo comando y la búsqueda funciona. El peligro no se ve hasta que alguien escribe un carácter que el shell interpreta. Prueba el último ejemplo.';
+      }
+    }else{
+      const crudo=metodo==='POST'?cuerpo:consulta;
+      const p=params(crudo);
+      pasos.push('Lee los parámetros '+(metodo==='POST'?'de <code>STDIN</code>: exactamente <code>CONTENT_LENGTH</code> = '+largo(cuerpo)+' bytes':'de <code>$ENV{QUERY_STRING}</code>')+' y los decodifica: '+(Object.keys(p).length?Object.entries(p).map(([k,v])=>'<code>'+esc(k)+'</code> = «'+esc(v)+'»').join(', '):'ninguno')+'.');
+      pasos.push('Lee el archivo de tareas: el proceso nació sin recuerdos, así que la lista está en el disco ('+tareas.length+' tareas).');
+      let msg='';
+      if(metodo==='POST'&&p.accion==='alternar'){
+        const t=tareas.find(x=>x[0]===Number(p.id));
+        if(t){t[1]=t[1]?0:1;pasos.push('Cambia la tarea '+t[0]+' a '+(t[1]?'hecha':'pendiente')+' y escribe el archivo entero otra vez.');}
+        else pasos.push('No hay tarea con id '+esc(p.id||'')+'; no cambia nada.');
+      }else if(metodo==='POST'&&(p.titulo||'').trim()){
+        const tit=p.titulo.trim().replace(/[|\r\n]/g,' ');
+        const id=Math.max(0,...tareas.map(x=>x[0]))+1;tareas.push([id,0,tit]);msg='Agregada: '+tit;
+        pasos.push('Agrega la tarea '+id+' «'+esc(tit)+'» y escribe el archivo entero otra vez.');
+      }else if(metodo==='GET'&&p.titulo){
+        pasos.push('Es un GET: <code>tareas.pl</code> solo agrega con POST, así que ignora <code>titulo</code>.');
+      }
+      pasos.push('Imprime la cabecera, la línea vacía y el HTML con <code>print</code>. Termina: el proceso '+pid+' muere.');
+      let html='<span class="w2l2-cab">Content-Type: text/html; charset=utf-8</span>\n\n&lt;h1&gt;Mis tareas&lt;/h1&gt;&lt;p&gt;Respondió el proceso '+pid+' (Perl).&lt;/p&gt;\n';
+      if(msg)html+='&lt;p&gt;&lt;b&gt;'+esc(esc(msg))+'&lt;/b&gt;&lt;/p&gt;\n';
+      html+='&lt;ul&gt;\n'+tareas.map(t=>'&lt;li&gt;'+(t[1]?'[x]':'[ ]')+' '+esc(esc(t[2]))+' …&lt;/li&gt;').join('\n')+'\n&lt;/ul&gt;';
+      salida=html;
+      lectura=metodo==='POST'
+        ?'El cuerpo llegó por <code>stdin</code> y su largo por <code>CONTENT_LENGTH</code>. El programa leyó el archivo, lo cambió, lo volvió a escribir e imprimió la página. Todo lo que sabía (las tareas, los parámetros) murió con el proceso '+pid+'; lo único que queda es el archivo.'
+        :'En un GET los datos llegan en <code>QUERY_STRING</code>, sin decodificar, y <code>stdin</code> está vacío. Cada vez que envías, el número de proceso cambia: es un programa nuevo cada vez.';
+      if(/[<>]/.test(p.titulo||''))lectura+=' Fíjate en la salida: el título con <code>&lt;</code> se imprimió como <code>&amp;lt;</code> porque <code>escapar()</code> lo convirtió; sin eso, el navegador lo ejecutaría.';
+    }
+    $('#w2l2-pasos').innerHTML=pasos.map(x=>'<li><span>'+x+'</span></li>').join('');
+    $('#w2l2-stdout').innerHTML=salida;
+    archivo();
+    $('#w2l2-out').innerHTML='<span>'+lectura+'</span>';
+  }
+  $('#w2l2-env').addEventListener('click',enviar);
+  $('#w2l2-reset').addEventListener('click',()=>{tareas=INICIALES.map(t=>t.slice());enviar();});
+  $('#w2l2-met').addEventListener('change',()=>{$('#w2l2-cuerpo').disabled=$('#w2l2-met').value!=='POST';});
+  raiz.querySelectorAll('#w2l2-pre button').forEach(b=>b.addEventListener('click',()=>poner(b.dataset.p)));
+  $('#w2l2-met').value='GET';$('#w2l2-url').value=PRE.get[1];$('#w2l2-cuerpo').value='';
+  enviar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="02-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const cv=$('#w2l1-cv');
+  const tok=n=>getComputedStyle(raiz).getPropertyValue(n).trim()||'#888';
+  const nf=(n,d=0)=>{const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (n<0?'−':'')+s.join(',');};
+  let modo='cgi',res=null;
+  const POOL=8,DT=5,DUR=10000;
+
+  function rnd(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function poisson(l,r){if(l>30){const g=Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*Math.PI*r());return Math.max(0,Math.round(l+Math.sqrt(l)*g));}let L=Math.exp(-l),k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;}
+
+  function simular(o){
+    const r=rnd(42),lam=o.u*o.c/60;          // peticiones por segundo
+    const vivos=[],serie=[],gantt=[],cola=[];
+    let fin=0,latSum=0,rech=0,memPico=0,sumVivos=0,maxVivos=0,lento=0;
+    const ocupados=[];                        // modo vivo: procesos del grupo ocupados
+    for(let i=0;i<POOL;i++)ocupados.push(null);
+    for(let k=0;k*DT<DUR;k++){
+      const t=k*DT;
+      const n=poisson(lam*DT/1000,r);
+      for(let i=0;i<n;i++){
+        const p={llega:t,resto:modo==='cgi'?o.a+o.t:o.t,arranque:modo==='cgi'?o.a:0,hecho:0};
+        if(modo==='cgi'){if(vivos.length>=3000){rech++;continue;}vivos.push(p);}
+        else cola.push(p);
+        if(t<2000&&gantt.length<400)gantt.push(p);
+      }
+      if(modo==='vivo'){for(let i=0;i<POOL;i++)if(!ocupados[i]&&cola.length){const p=cola.shift();p.inicio=t;ocupados[i]=p;}}
+      const activos=modo==='cgi'?vivos.length:POOL;
+      const mem=activos*o.m;
+      memPico=Math.max(memPico,mem);
+      const vel=mem<=o.r?1:Math.max(0.05,0.3*o.r/mem);   // sin memoria: el sistema pagina al disco y todo va más lento
+      if(vel<1)lento++;
+      const enUso=modo==='cgi'?vivos:ocupados.filter(Boolean);
+      for(const p of enUso){p.resto-=DT*vel;p.hecho+=DT*vel;if(p.inicio===undefined)p.inicio=p.llega;}
+      for(let i=enUso.length-1;i>=0;i--){const p=enUso[i];if(p.resto<=0){p.sale=t+DT;fin++;latSum+=p.sale-p.llega;
+        if(modo==='cgi')vivos.splice(vivos.indexOf(p),1);else ocupados[ocupados.indexOf(p)]=null;}}
+      const v=modo==='cgi'?vivos.length:ocupados.filter(Boolean).length+cola.length;
+      serie.push(v);sumVivos+=v;maxVivos=Math.max(maxVivos,v);
+    }
+    return {lam,serie,gantt,fin,lat:fin?latSum/fin:NaN,rech,memPico,prom:sumVivos/serie.length,max:maxVivos,lento:lento*DT/DUR,enCola:cola.length};
+  }
+
+  function dibujar(o){
+    const dpr=window.devicePixelRatio||1,W=cv.clientWidth||600,H=330;
+    cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    const ink=tok('--ink'),mut=tok('--muted'),lin=tok('--line'),tra=tok('--c-tra'),warm=tok('--warm'),acc=tok('--accent');
+    g.font='600 11px '+(tok('--f-display')||'sans-serif');
+    // Gantt de los dos primeros segundos
+    const L=44,Rm=12,top=18,gh=104;
+    g.fillStyle=mut;g.textBaseline='alphabetic';const tit1='Procesos de los primeros 2 s (gris: arrancar; morado: trabajar)';g.fillText(g.measureText(tit1).width<W-L-Rm?tit1:'Primeros 2 s: gris arranca, morado trabaja',L,12);
+    const filas=[],X=t=>L+(W-L-Rm)*t/2000;
+    const altoFila=Math.max(2,Math.min(8,gh/Math.max(1,Math.min(26,res.gantt.length))));
+    const nFilas=Math.floor(gh/altoFila);
+    for(const p of res.gantt){
+      if(p.sale===undefined)p.sale=DUR;
+      let f=filas.findIndex(x=>x<=p.llega);if(f<0){f=filas.length;filas.push(0);}filas[f]=p.sale;
+      if(f>=nFilas)continue;
+      const y=top+f*altoFila,h=Math.max(1.5,altoFila-1.5);
+      const ini=p.inicio??p.llega,dur=p.sale-ini,fA=p.arranque/(p.arranque+(modo==='cgi'?o.t:o.t))||0;
+      if(modo==='vivo'&&ini>p.llega){g.fillStyle=lin;g.fillRect(X(p.llega),y,Math.max(1,X(ini)-X(p.llega)),h);}
+      g.fillStyle=mut;g.globalAlpha=.55;g.fillRect(X(ini),y,Math.max(1,(X(p.sale)-X(ini))*fA),h);g.globalAlpha=1;
+      g.fillStyle=tra;g.fillRect(X(ini)+(X(p.sale)-X(ini))*fA,y,Math.max(1,(X(p.sale)-X(ini))*(1-fA)),h);
+    }
+    if(filas.length>nFilas){g.fillStyle=warm;g.fillText('+'+(filas.length-nFilas)+' filas más que no caben',W-Rm-170,12);}
+    g.strokeStyle=lin;g.beginPath();g.moveTo(L,top+gh+4);g.lineTo(W-Rm,top+gh+4);g.stroke();
+    g.fillStyle=mut;g.textAlign='center';[0,0.5,1,1.5,2].forEach(s=>g.fillText(String(s).replace('.',',')+' s',X(s*1000),top+gh+18));g.textAlign='left';
+    // Serie de procesos vivos en 10 s
+    const t2=top+gh+40,h2=H-t2-24;
+    const lim=Math.floor(o.r/o.m);
+    const maxY=Math.max(10,res.max,modo==='cgi'?lim:POOL)*1.15;
+    const X2=i=>L+(W-L-Rm)*i/res.serie.length,Y2=v=>t2+h2-h2*v/maxY;
+    g.fillStyle=mut;g.fillText(modo==='cgi'?'Procesos vivos en cada instante (10 s)':'Peticiones en curso o esperando (10 s)',L,t2-8);
+    g.strokeStyle=lin;g.strokeRect(L,t2,W-L-Rm,h2);
+    g.textAlign='right';[0,0.5,1].forEach(f=>{const v=Math.round(maxY*f/1.15);g.fillText(nf(v),L-4,Y2(v)+4);});g.textAlign='left';
+    g.beginPath();g.moveTo(X2(0),Y2(0));res.serie.forEach((v,i)=>g.lineTo(X2(i),Y2(v)));g.lineTo(X2(res.serie.length),Y2(0));g.closePath();
+    g.globalAlpha=.18;g.fillStyle=acc;g.fill();g.globalAlpha=1;
+    g.beginPath();res.serie.forEach((v,i)=>i?g.lineTo(X2(i),Y2(v)):g.moveTo(X2(i),Y2(v)));g.strokeStyle=acc;g.lineWidth=1.5;g.stroke();g.lineWidth=1;
+    if(modo==='cgi'&&lim<maxY){g.setLineDash([6,4]);g.strokeStyle=warm;g.beginPath();g.moveTo(L,Y2(lim));g.lineTo(W-Rm,Y2(lim));g.stroke();g.setLineDash([]);
+      g.fillStyle=warm;g.fillText('límite de memoria: '+nf(lim)+' procesos',L+6,Y2(lim)-5);}
+    g.fillStyle=mut;g.textAlign='center';[0,2,4,6,8,10].forEach(s=>g.fillText(s+' s',L+(W-L-Rm)*s/10,H-6));g.textAlign='left';
+    g.fillStyle=ink;
+  }
+
+  function leer(){
+    const o={u:+$('#w2l1-u').value,c:+$('#w2l1-c').value,a:+$('#w2l1-a').value,t:+$('#w2l1-t').value,m:+$('#w2l1-m').value,r:+$('#w2l1-r').value};
+    $('#w2l1-o-u').textContent=o.u;$('#w2l1-o-c').textContent=o.c;$('#w2l1-o-a').textContent=o.a;$('#w2l1-o-t').textContent=o.t;$('#w2l1-o-m').textContent=o.m;$('#w2l1-o-r').textContent=nf(o.r);
+    $('#w2l1-a').disabled=modo!=='cgi';
+    res=simular(o);dibujar(o);
+    $('#w2l1-k-l').textContent=nf(res.lam,1);
+    $('#w2l1-k-p').textContent=nf(res.prom,1)+' / '+nf(res.max);
+    const memMostrar=modo==='cgi'?res.memPico:POOL*o.m;
+    $('#w2l1-k-mem').textContent=nf(memMostrar)+' MB';$('#w2l1-k-mem').style.color=memMostrar>o.r?'var(--warm)':'';
+    $('#w2l1-k-lat').textContent=isFinite(res.lat)?nf(res.lat)+' ms':'—';$('#w2l1-k-lat').style.color=res.lat>2*(o.a+o.t)?'var(--warm)':'';
+    let txt='';
+    if(modo==='cgi'){
+      const esperado=res.lam*(o.a+o.t)/1000;
+      txt='Llegan '+nf(res.lam,1)+' peticiones por segundo y cada proceso vive '+nf(o.a+o.t)+' ms, así que la regla da unos <b>'+nf(esperado,1)+' procesos vivos</b> a la vez (peticiones por segundo × segundos de cada una). ';
+      txt+='De cada proceso, el '+nf(100*o.a/(o.a+o.t))+' % del tiempo se va en arrancar el intérprete, trabajo que se tira al terminar. ';
+      if(res.lento>0.02)txt+='<b style="color:var(--warm)">La memoria no alcanza</b>: '+nf(res.memPico)+' MB pedidos contra '+nf(o.r)+' MB. El sistema pagina al disco, cada proceso tarda más, se acumulan más procesos y el tiempo de respuesta sube a '+nf(res.lat)+' ms: el círculo vicioso.'+(res.rech?' Se rechazaron '+nf(res.rech)+' peticiones.':'');
+      else txt+='La memoria alcanza: el pico fue de '+nf(res.memPico)+' MB de '+nf(o.r)+' MB. Sube los usuarios o el arranque hasta cruzar la línea roja.';
+    }else{
+      txt='Ocho procesos arrancaron una sola vez y atienden una petición tras otra, así que solo queda el trabajo: '+nf(o.t)+' ms por petición. La memoria es fija: 8 × '+nf(o.m)+' MB = '+nf(POOL*o.m)+' MB, vengan los usuarios que vengan. ';
+      const cap=POOL*1000/o.t;
+      if(res.lam>cap*0.98)txt+='<b style="color:var(--warm)">Pero 8 procesos atienden como mucho '+nf(cap,1)+' peticiones por segundo</b> y llegan '+nf(res.lam,1)+': las peticiones hacen fila y la espera crece ('+nf(res.enCola)+' esperando al final). Con procesos vivos, el límite es cuántos hay, no la memoria.';
+      else txt+='Pueden atender hasta '+nf(cap,1)+' peticiones por segundo y llegan '+nf(res.lam,1)+': sobra capacidad, y el tiempo de respuesta es casi solo el trabajo.';
+    }
+    $('#w2l1-out').innerHTML='<span>'+txt+'</span>';
+  }
+  raiz.querySelectorAll('input[type=range]').forEach(i=>i.addEventListener('input',leer));
+  raiz.querySelectorAll('#w2l1-modo button').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.m;raiz.querySelectorAll('#w2l1-modo button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));leer();}));
+  let ancho=0;window.addEventListener('resize',()=>{if(cv.clientWidth!==ancho){ancho=cv.clientWidth;leer();}});
+  new MutationObserver(leer).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',leer);
+  leer();
+})();
+</script>
+</body>
+</html>

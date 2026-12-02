@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MVC en el cliente y Angular · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="mvc-en-el-cliente">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 16</span><h1>MVC en el cliente y Angular (2010-2016)</h1><p class="lede">Hacia 2010 la lista de tareas ya vive casi entera en el navegador: pide JSON, pinta filas, reacciona a clics. El código que la sostiene se volvió un enredo de manejadores que tocan el DOM por todos lados. Este capítulo cuenta cómo Backbone, Knockout, Ember y AngularJS trajeron al cliente la separación entre datos y pantalla, cómo AngularJS inventó el enlace bidireccional y llevó al navegador la inyección de dependencias, y cómo Angular se reescribió en TypeScript hasta llegar a las señales.</p></header>
+<section><h2>Backbone: modelos, vistas, colecciones y eventos</h2><div class="prose"><p>Al final del capítulo 5 quedó un problema abierto: mantener la pantalla igual a los datos. Con Ajax (capítulo 6) y jQuery (capítulo 7) la lista de tareas ya guardaba sin recargar, pero el código tenía una forma reconocible: un manejador de clic que cambia un arreglo, después busca el <code>&lt;li&gt;</code> correcto, le cambia la clase, actualiza el contador «Pendientes: 2» de arriba, el del título de la pestaña y el del pie. Si alguien agrega un cuarto lugar donde se muestra el contador y se olvida de tocarlo en uno de los manejadores, la pantalla miente.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una oficina donde cada vez que cambia un precio alguien tiene que correr a cambiar el cartel de la vitrina, la lista del mostrador y la pizarra del pasillo. Si la persona se olvida de la pizarra, el cliente ve dos precios. La solución de siempre es separar el dato del cartel: el precio vive en un solo lugar y cada cartel, cuando el precio cambia, se entera y se corrige solo.</p></div><div class="prose"><p>Esa separación tiene nombre desde 1979: <b>MVC</b> (<i>Model-View-Controller</i>, modelo, vista y controlador), que Trygve Reenskaug propuso en el Xerox PARC para las interfaces de Smalltalk. El <b>modelo</b> guarda los datos y las reglas; la <b>vista</b> los dibuja; el <b>controlador</b> recibe lo que hace el usuario y se lo traduce al modelo. Lo esencial es que el modelo no sabe nada de la pantalla: avisa que cambió y las vistas que lo observan se redibujan. Es el patrón Observer del capítulo 5, pero entre datos y pantalla en lugar de entre el DOM y tus funciones. En el servidor, el capítulo 3 ya contó cómo Struts y Rails adaptaron MVC a la petición y la respuesta; aquí vuelve a su forma original, con objetos que viven mientras la página está abierta.</p><p>El 13 de octubre de 2010 Jeremy Ashkenas, autor también de Underscore (capítulo 8) y de CoffeeScript, publicó <b>Backbone.js</b>: unos pocos kilobytes que le daban a una página cuatro piezas.</p><ul><li><b>Modelos</b> (<code>Backbone.Model</code>): un objeto con atributos que se leen con <code>get</code> y se cambian con <code>set</code>. Cada cambio dispara un evento <code>change</code>.</li><li><b>Colecciones</b> (<code>Backbone.Collection</code>): una lista ordenada de modelos, con los métodos de Underscore (<code>filter</code>, <code>where</code>, <code>sortBy</code>) y eventos <code>add</code>, <code>remove</code> y <code>reset</code>.</li><li><b>Vistas</b> (<code>Backbone.View</code>): un objeto que tiene un elemento del DOM (<code>el</code>), una tabla de eventos delegados y un método <code>render</code>. La vista escucha a su modelo y se redibuja cuando cambia.</li><li><b>Eventos</b> (<code>Backbone.Events</code>): un pequeño sistema de publicar y suscribir que se mezcla en todo lo demás.</li></ul><p>La lista de tareas en Backbone se ve así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const Tarea = Backbone.Model.extend({ defaults: { titulo: '', hecha: false } });</span>
+<span class="ln"></span>
+<span class="ln">const Tareas = Backbone.Collection.extend({</span>
+<span class="ln">  model: Tarea,</span>
+<span class="ln">  url: '/api/v1/tareas',</span>
+<span class="ln">  parse: respuesta =&gt; respuesta.data          // la API envuelve la lista en { "data": [...] }</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">const VistaTarea = Backbone.View.extend({</span>
+<span class="ln">  tagName: 'li',</span>
+<span class="ln">  events: { 'change input': 'alternar' },      // delegación de eventos, como en el capítulo 5</span>
+<span class="ln">  initialize() { this.listenTo(this.model, 'change', this.render); },</span>
+<span class="ln">  alternar() { this.model.save({ hecha: !this.model.get('hecha') }, { patch: true }); },</span>
+<span class="ln">  render() {</span>
+<span class="ln">    const t = this.model.toJSON();</span>
+<span class="ln">    this.$el.toggleClass('hecha', t.hecha)</span>
+<span class="ln">      .html(`&lt;input type="checkbox" ${t.hecha ? 'checked' : ''}&gt; ${_.escape(t.titulo)}`);</span>
+<span class="ln">    return this;</span>
+<span class="ln">  }</span>
+<span class="ln">});</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El manejador <code>alternar</code> ya no toca el DOM: cambia el modelo y lo guarda. <code>save</code> con <code>patch: true</code> envía <code>PATCH /api/v1/tareas/2</code> con el atributo cambiado, porque Backbone arma la URL de cada modelo con la de su colección y el <code>id</code>. Cuando el modelo cambia, la vista se entera por el evento y se redibuja. Si mañana el contador «Pendientes» también escucha a la colección, nadie tiene que acordarse de actualizarlo a mano.</p></div><figure class="fig fig-flujo" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 462" style="min-width:640px" role="img" aria-label="Diagrama de secuencia del ciclo de Backbone al marcar Pagar la luz: el usuario marca la casilla, la vista llama a save en el modelo, el modelo cambia y dispara el evento change, la vista que lo escucha vuelve a dibujarse junto con el contador, y en paralelo el modelo envía PATCH /api/v1/tareas/2 a la API, que responde 200 con la tarea dentro de data">
+<defs>
+<marker id="m10d1-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="m10d1-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m10d1-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="m10d1-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="m10d1-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="m10d1-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="m10d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">BACKBONE: EL MODELO AVISA, LA VISTA SE REDIBUJA</text>
+<rect x="30" y="46" width="120" height="44" rx="8" class="caja"/>
+<text x="90" y="65" class="t t-s t-b" text-anchor="middle">Usuario</text>
+<line x1="90" y1="90" x2="90" y2="396" class="vida"/>
+<rect x="210" y="46" width="120" height="44" rx="8" class="caja"/>
+<text x="270" y="65" class="t t-s t-b" text-anchor="middle">VistaTarea</text>
+<text x="270" y="81" class="t t-xs t-m t-mono" text-anchor="middle">Backbone.View</text>
+<line x1="270" y1="90" x2="270" y2="396" class="vida"/>
+<rect x="406" y="46" width="128" height="44" rx="8" class="caja"/>
+<text x="470" y="65" class="t t-s t-b" text-anchor="middle">Tarea</text>
+<text x="470" y="81" class="t t-xs t-m t-mono" text-anchor="middle">Backbone.Model</text>
+<line x1="470" y1="90" x2="470" y2="396" class="vida"/>
+<rect x="606" y="46" width="128" height="44" rx="8" class="caja"/>
+<text x="670" y="65" class="t t-s t-b" text-anchor="middle">API</text>
+<text x="670" y="81" class="t t-xs t-m t-mono" text-anchor="middle">/api/v1/tareas</text>
+<line x1="670" y1="90" x2="670" y2="396" class="vida"/>
+<line x1="94" y1="124" x2="264" y2="124" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m10d1-apl)"/>
+<text x="180" y="117" class="t t-s k-apl" text-anchor="middle">① marca la casilla</text>
+<text x="180" y="138" class="t t-xs t-m" text-anchor="middle">evento change, delegado</text>
+<line x1="274" y1="170" x2="464" y2="170" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m10d1-tra)"/>
+<text x="370" y="163" class="t t-s k-tra" text-anchor="middle">② save({hecha: true})</text>
+<text x="370" y="184" class="t t-xs t-m" text-anchor="middle">con patch: true</text>
+<path d="M470 208h34v16h-30" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m10d1-tra)"/>
+<text x="512" y="214" class="t t-s k-tra">③ set: dispara «change»</text>
+<line x1="466" y1="262" x2="276" y2="262" class="ln s-tra ln-d" style="stroke-width:1.6" marker-end="url(#m10d1-tra)"/>
+<text x="370" y="255" class="t t-s k-tra" text-anchor="middle">④ aviso «change» → render()</text>
+<text x="370" y="276" class="t t-xs t-m" text-anchor="middle">también el contador, que escucha la colección</text>
+<line x1="474" y1="308" x2="664" y2="308" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m10d1-red)"/>
+<text x="570" y="301" class="t t-s k-red" text-anchor="middle">⑤ PATCH /api/v1/tareas/2</text>
+<text x="570" y="322" class="t t-xs t-m" text-anchor="middle">{&quot;hecha&quot;: true}</text>
+<line x1="666" y1="354" x2="476" y2="354" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#m10d1-red)"/>
+<text x="570" y="347" class="t t-s k-red" text-anchor="middle">⑥ 200 {&quot;data&quot;: {…}}</text>
+<line x1="20" y1="404" x2="740" y2="404" class="ln" style="stroke:var(--line);stroke-width:1"/><text x="20" y="428" class="t t-s"><tspan class="t-b">La regla:</tspan> la vista nunca se actualiza a sí misma; cambia el modelo y espera su aviso.</text><text x="20" y="448" class="t t-xs t-m">Colores: rosa, lo que hace el usuario · violeta, los eventos del modelo · azul, la red</text>
+</svg></div><figcaption><b>El ciclo de Backbone al marcar «Pagar la luz».</b> Cuatro participantes: el usuario, la vista de la tarea, el modelo y la API. ① El usuario marca la casilla y la vista recibe el evento delegado. ② La vista llama a <code>model.save({hecha: …})</code>. ③ El modelo cambia su atributo y dispara <code>change</code>. ④ La vista, que lo escuchaba, vuelve a ejecutar <code>render</code>, y también el contador, que escucha a la colección. ⑤ En paralelo, el modelo envía <code>PATCH /api/v1/tareas/2</code> y ⑥ la API responde 200 con la tarea dentro de <code>data</code>. Abajo, la regla: la vista nunca se actualiza a sí misma, espera a que el modelo avise.</figcaption></figure><div class="prose"><p>Backbone era deliberadamente poco: no decía cómo armar el HTML (cada quien usaba plantillas de Underscore, Mustache o Handlebars, como en el capítulo 5), ni cómo anidar vistas, ni cuándo destruirlas. Las vistas que se olvidaban de dejar de escuchar a su modelo seguían vivas en memoria, las famosas «vistas zombis». Pero fijó el vocabulario: modelo, colección, vista, evento, sincronización con una API REST. También traía un enrutador (<code>Backbone.Router</code>) con el hash y la History API, el tema del capítulo 11.</p></div></section>
+<section><h2>Knockout: MVVM y observables</h2><div class="prose"><p>En 2005 John Gossman, arquitecto de Microsoft, publicó en su blog un patrón que usaba su equipo para las interfaces de WPF: <b>MVVM</b> (<i>Model-View-ViewModel</i>, modelo, vista y modelo de la vista). La idea es meter entre el modelo y la vista un objeto intermedio, el <b>modelo de la vista</b> (<i>view model</i>), que tiene exactamente lo que la pantalla muestra (el texto del campo, la lista filtrada, el número de pendientes) y nada que dependa del DOM. La vista se <i>enlaza</i> declarativamente a ese objeto y un mecanismo genérico mantiene los dos sincronizados.</p><p>El 5 de julio de 2010, tres meses antes que Backbone, Steve Sanderson publicó <b>Knockout.js</b>, una implementación de MVVM para el navegador. Su pieza central es el <b>observable</b> (<i>observable</i>): una función que guarda un valor, lo devuelve al llamarla sin argumentos y lo cambia al llamarla con uno, y que avisa a quien la lea cuando cambia.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;input data-bind="value: nueva, valueUpdate: 'input'"&gt; &lt;button data-bind="click: agregar"&gt;Agregar&lt;/button&gt;</span>
+<span class="ln">&lt;ul data-bind="foreach: tareas"&gt;</span>
+<span class="ln">  &lt;li&gt;&lt;input type="checkbox" data-bind="checked: hecha"&gt; &lt;span data-bind="text: titulo"&gt;&lt;/span&gt;&lt;/li&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;p&gt;Pendientes: &lt;b data-bind="text: pendientes"&gt;&lt;/b&gt;&lt;/p&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function Tarea(t) { this.titulo = ko.observable(t.titulo); this.hecha = ko.observable(t.hecha); }</span>
+<span class="ln"></span>
+<span class="ln">function ListaVM() {</span>
+<span class="ln">  this.tareas = ko.observableArray([</span>
+<span class="ln">    new Tarea({ titulo: 'Comprar pan', hecha: false }),</span>
+<span class="ln">    new Tarea({ titulo: 'Pagar la luz', hecha: true }),</span>
+<span class="ln">    new Tarea({ titulo: 'Llamar a la abuela', hecha: false })</span>
+<span class="ln">  ]);</span>
+<span class="ln">  this.nueva = ko.observable('');</span>
+<span class="ln">  this.pendientes = ko.computed(() =&gt; this.tareas().filter(t =&gt; !t.hecha()).length);</span>
+<span class="ln">  this.agregar = () =&gt; { this.tareas.push(new Tarea({ titulo: this.nueva(), hecha: false })); this.nueva(''); };</span>
+<span class="ln">}</span>
+<span class="ln">ko.applyBindings(new ListaVM());</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>No hay un solo <code>getElementById</code>. Los atributos <code>data-bind</code> son <b>enlaces de datos</b> (<i>data binding</i>): «el texto de este <code>&lt;b&gt;</code> es <code>pendientes</code>», «esta casilla está marcada si <code>hecha</code> es verdadero». El enlace <code>checked</code> va en las dos direcciones: si el usuario marca la casilla, cambia el observable; si el código cambia el observable, la casilla se marca sola. Eso es el <b>enlace bidireccional</b> (<i>two-way binding</i>).</p><p>Lo más ingenioso es <code>ko.computed</code>. Al crearlo, Knockout ejecuta la función y anota qué observables se leyeron durante esa ejecución: <code>tareas</code> y el <code>hecha</code> de cada tarea. Esas son sus dependencias. Cuando cualquiera de ellas cambia, recalcula <code>pendientes</code>, y el <code>&lt;b&gt;</code> enlazado se actualiza. Nadie declaró las dependencias: se descubrieron solas al leer. Guarda esta idea, el <b>seguimiento automático de dependencias</b> (<i>dependency tracking</i>), porque vuelve al final de este capítulo con otro nombre, señales, y es el corazón del capítulo 13.</p></div><figure class="fig fig-comparacion" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:640px" role="img" aria-label="Comparación de MVC, MVP y MVVM en tres columnas con la vista arriba, la pieza del medio y el modelo abajo. En MVC, el controlador recibe la entrada y cambia el modelo, y la vista observa al modelo. En MVP, la vista pasa los eventos al presentador y él le da órdenes a la vista; la vista y el modelo no se conocen. En MVVM, la vista se enlaza en las dos direcciones al modelo de la vista mediante un mecanismo genérico. Abajo, ejemplos en el navegador: Backbone y Ember; GWT y la vista pasiva; Knockout, AngularJS y Vue">
+<defs>
+<marker id="m10d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m10d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m10d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">TRES MANERAS DE SEPARAR LOS DATOS DE LA PANTALLA</text>
+<text x="130" y="58" class="t t-b" text-anchor="middle">MVC (1979)</text>
+<rect x="50" y="76" width="160" height="44" rx="8" class="c-apl"/><text x="130" y="103" class="t t-s t-b k-apl" text-anchor="middle">Vista</text>
+<rect x="50" y="176" width="160" height="44" rx="8" class="caja"/><text x="130" y="203" class="t t-s t-b" text-anchor="middle">Controlador</text>
+<rect x="50" y="276" width="160" height="44" rx="8" class="c-enl"/><text x="130" y="303" class="t t-s t-b k-enl" text-anchor="middle">Modelo</text>
+<line x1="8" y1="236" x2="70" y2="222" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m10d2-a)"/><text x="8" y="252" class="t t-xs k-apl">entrada</text>
+<line x1="110" y1="222" x2="110" y2="272" class="ln" style="stroke-width:1.6" marker-end="url(#m10d2)"/><text x="104" y="252" class="t t-xs t-m" text-anchor="end">cambia</text>
+<path d="M212 298C252 298 252 98 214 98" class="ln ln-d s-tra" style="stroke-width:1.6" marker-end="url(#m10d2-t)"/><text x="258" y="200" class="t t-xs k-tra" text-anchor="middle" transform="rotate(-90 258 200)">avisa (Observer)</text>
+<text x="380" y="58" class="t t-b" text-anchor="middle">MVP (años noventa)</text>
+<rect x="300" y="76" width="160" height="44" rx="8" class="c-apl"/><text x="380" y="98" class="t t-s t-b k-apl" text-anchor="middle">Vista</text><text x="380" y="113" class="t t-xs t-m" text-anchor="middle">pasiva: sin lógica</text>
+<rect x="300" y="176" width="160" height="44" rx="8" class="caja"/><text x="380" y="203" class="t t-s t-b" text-anchor="middle">Presentador</text>
+<rect x="300" y="276" width="160" height="44" rx="8" class="c-enl"/><text x="380" y="303" class="t t-s t-b k-enl" text-anchor="middle">Modelo</text>
+<line x1="350" y1="122" x2="350" y2="172" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m10d2-a)"/><text x="344" y="152" class="t t-xs k-apl" text-anchor="end">eventos</text>
+<line x1="410" y1="174" x2="410" y2="124" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m10d2-t)"/><text x="416" y="152" class="t t-xs k-tra">órdenes</text>
+<line x1="380" y1="224" x2="380" y2="272" class="ln" style="stroke-width:1.6" marker-start="url(#m10d2)" marker-end="url(#m10d2)"/>
+<text x="392" y="246" class="t t-xs t-m">vista y modelo</text><text x="392" y="259" class="t t-xs t-m">no se conocen</text>
+<text x="630" y="58" class="t t-b" text-anchor="middle">MVVM (2005)</text>
+<rect x="550" y="76" width="160" height="44" rx="8" class="c-apl"/><text x="630" y="98" class="t t-s t-b k-apl" text-anchor="middle">Vista</text><text x="630" y="113" class="t t-xs t-m t-mono" text-anchor="middle">data-bind, ng-model</text>
+<rect x="550" y="176" width="160" height="44" rx="8" class="c-tra"/><text x="630" y="198" class="t t-s t-b k-tra" text-anchor="middle">Modelo de la vista</text><text x="630" y="213" class="t t-xs t-m" text-anchor="middle">lo que la pantalla muestra</text>
+<rect x="550" y="276" width="160" height="44" rx="8" class="c-enl"/><text x="630" y="303" class="t t-s t-b k-enl" text-anchor="middle">Modelo</text>
+<line x1="600" y1="126" x2="600" y2="170" class="ln s-tra" style="stroke-width:3" marker-start="url(#m10d2-t)" marker-end="url(#m10d2-t)"/><text x="620" y="144" class="t t-xs k-tra">enlace de datos</text><text x="620" y="157" class="t t-xs t-m">en las dos direcciones</text>
+<line x1="630" y1="222" x2="630" y2="272" class="ln" style="stroke-width:1.6" marker-end="url(#m10d2)"/>
+<line x1="20" y1="344" x2="740" y2="344" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="364" class="t t-xs t-b t-m">EN EL NAVEGADOR</text>
+<g class="t t-s"><text x="130" y="390" text-anchor="middle">Backbone, Ember</text>
+<text x="380" y="390" text-anchor="middle">GWT, presentadores con Backbone</text>
+<text x="630" y="390" text-anchor="middle">Knockout, AngularJS, Vue</text></g>
+<g class="t t-xs t-m"><text x="130" y="406" text-anchor="middle">la vista escucha al modelo</text>
+<text x="380" y="406" text-anchor="middle">se prueba con una vista falsa</text>
+<text x="630" y="406" text-anchor="middle">un mecanismo copia los valores</text></g>
+</svg></div><figcaption><b>MVC, MVP y MVVM, lado a lado.</b> Tres columnas con las mismas tres cajas de abajo hacia arriba: el modelo, la pieza del medio y la vista. En MVC, el controlador recibe la entrada, cambia el modelo y la vista observa al modelo directamente. En MVP, el presentador (<i>presenter</i>) está en el medio de todo: la vista le pasa los eventos y él le dice a la vista qué mostrar; la vista y el modelo no se conocen. En MVVM, la vista se enlaza al modelo de la vista con enlaces declarativos en las dos direcciones y un mecanismo genérico (el <i>binder</i>) hace el trabajo de copiar valores. Abajo, el ejemplo de cada uno en el navegador: Backbone, una vista pasiva probada sin DOM y Knockout o AngularJS.</figcaption></figure><div class="prose"><p>Entre MVC y MVVM hay un tercer pariente. <b>MVP</b> (<i>Model-View-Presenter</i>, modelo, vista y presentador) nació en los años noventa en Taligent, una empresa de Apple e IBM, y Martin Fowler lo popularizó en 2006 en dos variantes. En la más estricta, la <b>vista pasiva</b> (<i>passive view</i>), la vista no tiene lógica: solo avisa «hicieron clic en Agregar» y obedece órdenes como «muestra este texto». Toda la lógica vive en el presentador, que se puede probar sin navegador pasándole una vista falsa. Varios equipos usaron MVP con Backbone y con GWT (el kit de Google que compilaba Java a JavaScript) justamente por eso: las pruebas.</p><div class="tbl"><table><thead><tr><th></th><th>MVC</th><th>MVP</th><th>MVVM</th></tr></thead><tbody><tr><td>Pieza del medio</td><td>Controlador</td><td>Presentador</td><td>Modelo de la vista</td></tr><tr><td>Quién actualiza la vista</td><td>La vista, observando al modelo</td><td>El presentador, con órdenes explícitas</td><td>El enlace de datos, solo</td></tr><tr><td>La vista conoce al modelo</td><td>Sí</td><td>No</td><td>No (conoce al modelo de la vista)</td></tr><tr><td>En el navegador</td><td>Backbone, Ember</td><td>GWT, Backbone con presentadores</td><td>Knockout, AngularJS, Vue</td></tr></tbody></table></div></div></section>
+<section><h2>Ember: convenciones sobre configuración</h2><div class="prose"><p>Backbone dejaba casi todo a criterio de cada equipo, y cada equipo inventaba su propia estructura. <b>Ember.js</b> tomó el camino opuesto. Nació como SproutCore 2.0, de un equipo que incluía a Yehuda Katz (del núcleo de jQuery y de Ruby on Rails) y a Tom Dale, y en diciembre de 2011 cambió de nombre a Ember.</p><p>Su principio venía de Rails: <b>convención sobre configuración</b> (<i>convention over configuration</i>). Si declaras una ruta llamada <code>tareas</code>, Ember busca solo el archivo de ruta <code>app/routes/tareas.js</code>, que carga los datos, la plantilla <code>app/templates/tareas.hbs</code>, que los dibuja, y el modelo <code>tarea</code> de Ember Data, que sabe hablar con <code>/tareas</code> en la API. No hay que registrar ni conectar nada: el nombre basta.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// app/router.js: la URL es el centro de la aplicación</span>
+<span class="ln">Router.map(function () {</span>
+<span class="ln">  this.route('tareas', function () {</span>
+<span class="ln">    this.route('detalle', { path: '/:tarea_id' });     // /tareas/2</span>
+<span class="ln">  });</span>
+<span class="ln">});</span>
+<span class="ln"></span>
+<span class="ln">// app/routes/tareas.js: de dónde salen los datos de esa pantalla</span>
+<span class="ln">export default class TareasRoute extends Route {</span>
+<span class="ln">  @service store;</span>
+<span class="ln">  model() { return this.store.findAll('tarea'); }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ember puso la URL en el centro: cada pantalla es una ruta y cada ruta sabe cargar sus datos. Esa idea, y su herramienta de línea de comandos (Ember CLI, que generaba la estructura, compilaba y servía la aplicación), anticiparon lo que hoy hacen Angular CLI o los enrutadores por carpetas de Next.js y SvelteKit (capítulo 14). El precio era una curva de aprendizaje empinada: había que conocer las convenciones antes de escribir la primera línea.</p></div></section>
+<section><h2>AngularJS: directivas, enlace bidireccional y <i>dirty checking</i></h2><div class="prose"><p>En 2009 Miško Hevery y Adam Abrons empezaron un proyecto para que diseñadores sin mucha experiencia pudieran hacer formularios dinámicos escribiendo solo HTML. Hevery lo llevó a Google, donde trabajaba, y lo usó para reescribir una aplicación interna: según contó él mismo, 17.000 líneas se volvieron 1.500. <b>AngularJS</b> apareció en octubre de 2010 y su versión 1.0 salió en junio de 2012.</p><p>La promesa era «HTML extendido para aplicaciones»: en lugar de escribir JavaScript que busca elementos, se agregan atributos nuevos al HTML.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;div ng-app="tareasApp" ng-controller="ListaCtrl as lista"&gt;</span>
+<span class="ln">  &lt;input ng-model="lista.nueva"&gt; &lt;button ng-click="lista.agregar()"&gt;Agregar&lt;/button&gt;</span>
+<span class="ln">  &lt;ul&gt;</span>
+<span class="ln">    &lt;li ng-repeat="t in lista.tareas" ng-class="{hecha: t.hecha}"&gt;</span>
+<span class="ln">      &lt;input type="checkbox" ng-model="t.hecha"&gt; {{ t.titulo }}</span>
+<span class="ln">    &lt;/li&gt;</span>
+<span class="ln">  &lt;/ul&gt;</span>
+<span class="ln">  &lt;p&gt;Pendientes: {{ lista.pendientes() }}&lt;/p&gt;</span>
+<span class="ln">&lt;/div&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada <code>ng-algo</code> es una <b>directiva</b> (<i>directive</i>): un comportamiento que AngularJS le pega a un elemento. <code>ng-repeat</code> repite el <code>&lt;li&gt;</code> por cada tarea (la plantilla del capítulo 5, pero viva), <code>ng-model</code> enlaza el campo en las dos direcciones, <code>ng-click</code> reemplaza al manejador de eventos y las llaves dobles <code>{{ }}</code> insertan un valor que se mantiene al día. Un equipo podía escribir sus propias directivas, como <code>&lt;lista-de-tareas&gt;</code>, que era la manera de AngularJS de hacer componentes.</p><p>Lo sorprendente era que el controlador trabajaba con objetos JavaScript comunes: <code>lista.tareas</code> era un arreglo normal, sin observables como los de Knockout. ¿Cómo se enteraba AngularJS de que algo cambió? No se enteraba: <b>revisaba</b>. A eso se le llama <b>revisión de cambios sucios</b> (<i>dirty checking</i>).</p><p>Por cada expresión enlazada en la plantilla, AngularJS registra un <b>vigilante</b> (<i>watcher</i>) que guarda el último valor que vio. Cuando ocurre algo que puede haber cambiado los datos (un clic atendido por <code>ng-click</code>, una tecla en un <code>ng-model</code>, la respuesta de <code>$http</code>, un <code>$timeout</code>), AngularJS corre el <b>ciclo de digestión</b> (<i>digest cycle</i>): recorre todos los vigilantes, calcula cada expresión y la compara con el valor guardado. Si alguno cambió, actualiza el DOM de ese vínculo y, como esa actualización pudo cambiar otros datos, vuelve a recorrer todos los vigilantes. Se detiene cuando una vuelta completa no encuentra nada sucio. Si después de diez vueltas sigue encontrando cambios, se rinde con un error famoso: <code>10 $digest() iterations reached. Aborting!</code>.</p></div><figure class="fig fig-flujo" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 470" style="min-width:640px" role="img" aria-label="El ciclo de digestión de AngularJS. Lo disparan un clic con ng-click, una tecla en ng-model o la respuesta de $http, envueltos en $apply. Luego un bucle: recorrer todos los vigilantes, calcular cada expresión y compararla con el último valor, si cambió guardar el valor y ejecutar su función que actualiza el DOM, y si en la vuelta hubo algún cambio repetir la vuelta entera; cuando una vuelta sale limpia, termina. Si sigue habiendo cambios después de 10 vueltas, AngularJS lanza un error. Con 3 tareas hay 8 vigilantes y un clic cuesta al menos 2 vueltas, 16 comparaciones">
+<defs>
+<marker id="m10d3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m10d3-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m10d3-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">EL CICLO DE DIGESTIÓN DE ANGULARJS</text>
+<rect x="60" y="40" width="130" height="34" rx="7" class="c-apl"/><text x="125" y="61" class="t t-s k-apl t-mono" text-anchor="middle">clic: ng-click</text>
+<rect x="200" y="40" width="140" height="34" rx="7" class="c-apl"/><text x="270" y="61" class="t t-s k-apl t-mono" text-anchor="middle">tecla: ng-model</text>
+<rect x="350" y="40" width="160" height="34" rx="7" class="c-red"/><text x="430" y="61" class="t t-s k-red t-mono" text-anchor="middle">respuesta de $http</text>
+<line x1="280" y1="76" x2="280" y2="98" class="ln" style="stroke-width:1.6" marker-end="url(#m10d3)"/>
+<rect x="160" y="100" width="240" height="34" rx="7" class="caja"/><text x="280" y="122" class="t t-s t-b t-mono" text-anchor="middle">$apply() → $digest()</text>
+<line x1="280" y1="136" x2="280" y2="156" class="ln" style="stroke-width:1.6" marker-end="url(#m10d3)"/>
+<rect x="110" y="158" width="340" height="40" rx="8" class="c-tra"/><text x="128" y="183" class="t t-s t-b k-tra">① Recorrer todos los vigilantes ($watch)</text>
+<line x1="280" y1="200" x2="280" y2="216" class="ln" style="stroke-width:1.6" marker-end="url(#m10d3)"/>
+<rect x="110" y="218" width="340" height="48" rx="8" class="c-tra"/><text x="128" y="238" class="t t-s t-b k-tra">② Calcular cada expresión y compararla</text><text x="128" y="255" class="t t-xs t-m">con el último valor que vio ese vigilante</text>
+<line x1="280" y1="268" x2="280" y2="284" class="ln" style="stroke-width:1.6" marker-end="url(#m10d3)"/>
+<rect x="110" y="286" width="340" height="48" rx="8" class="c-tra"/><text x="128" y="306" class="t t-s t-b k-tra">③ Si cambió: guardar el valor nuevo y</text><text x="128" y="323" class="t t-xs t-m">ejecutar su función, que actualiza el DOM</text>
+<line x1="280" y1="336" x2="280" y2="352" class="ln" style="stroke-width:1.6" marker-end="url(#m10d3)"/>
+<rect x="110" y="354" width="340" height="40" rx="8" class="caja"/><text x="128" y="379" class="t t-s t-b">④ ¿Hubo algún cambio en esta vuelta?</text>
+<path d="M108 374H70V178H106" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#m10d3-t)"/>
+<text x="60" y="276" class="t t-xs t-b k-tra" text-anchor="middle" transform="rotate(-90 60 276)">sí: otra vuelta entera</text>
+<line x1="452" y1="374" x2="508" y2="374" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#m10d3-e)"/><text x="480" y="366" class="t t-xs t-b k-enl" text-anchor="middle">no</text>
+<rect x="510" y="352" width="230" height="44" rx="8" class="c-enl"/><text x="524" y="371" class="t t-s t-b k-enl">⑤ Vuelta limpia: se termina</text><text x="524" y="387" class="t t-xs t-m">la pantalla está al día</text>
+<rect x="510" y="158" width="230" height="108" rx="8" class="caja" style="stroke:var(--warm)"/>
+<text x="524" y="180" class="t t-s t-b k-warm">Límite: 10 vueltas</text>
+<text x="524" y="200" class="t t-xs t-m">si después de 10 vueltas sigue</text>
+<text x="524" y="214" class="t t-xs t-m">encontrando cambios, se rinde:</text>
+<text x="524" y="236" class="t t-xs t-mono k-warm">10 $digest() iterations</text>
+<text x="524" y="250" class="t t-xs t-mono k-warm">reached. Aborting!</text>
+<line x1="20" y1="414" x2="740" y2="414" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="436" class="t t-s"><tspan class="t-b">Con 3 tareas:</tspan> 2 vigilantes por fila + el campo nuevo + el contador = 8 vigilantes; un clic, 2 vueltas: 16 comparaciones.</text>
+<text x="20" y="456" class="t t-s"><tspan class="t-b">Con 2.000 tareas:</tspan> 4.002 vigilantes; cada tecla en el campo nuevo, al menos 8.004 comparaciones.</text>
+</svg></div><figcaption><b>El ciclo de digestión de AngularJS.</b> Arriba, lo que lo dispara: un clic con <code>ng-click</code>, una tecla en <code>ng-model</code> o la respuesta de <code>$http</code>, todos envueltos en <code>$apply</code>. En el centro, el bucle: ① recorrer todos los vigilantes, ② calcular cada expresión y compararla con el último valor, ③ si cambió, guardar el valor nuevo y ejecutar su función, que actualiza el DOM, ④ si en la vuelta hubo al menos un cambio, repetir la vuelta entera. ⑤ Cuando una vuelta sale limpia, se termina. A la derecha, el límite: si hay cambios después de 10 vueltas, AngularJS lanza el error de iteraciones. Abajo, la cuenta: con 3 tareas hay 8 vigilantes y un clic cuesta al menos 2 vueltas, 16 comparaciones.</figcaption></figure><div class="prose"><p>El método es fuerte y sencillo: funciona con objetos comunes y nunca se pierde un cambio. Pero su costo crece con el número de vínculos, no con lo que cambió. En la lista de tareas hay dos vigilantes por fila (la casilla y el título), uno para el campo nuevo y uno para el contador: con 3 tareas, 8 vigilantes. Con 2.000 tareas, 4.002, y cada tecla en el campo de la tarea nueva los recorre todos, dos veces como mínimo. Hevery sugería no pasar de unos 2.000 vigilantes por página.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Enlace bidireccional frente a actualización a mano</h3></div><p class="hint">A la izquierda, la lista de tareas actualizada a mano: cada cambio llama a funciones que tocan el DOM, y puedes «olvidarte» de alguna línea apagando su casilla. A la derecha, la misma lista con un enlace de datos mínimo. Marca tareas, agrega «Regar las plantas» o usa «Marcar todas desde el código» y mira cuántos lugares de cada pantalla quedan desactualizados.</p><style>
+[id="10-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="10-lab-1"] .a10l1-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+[id="10-lab-1"] .a10l1-col{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--card);min-width:0}
+[id="10-lab-1"] .a10l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+[id="10-lab-1"] .a10l1-app{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:10px;display:grid;gap:8px}
+[id="10-lab-1"] .a10l1-pest{font:600 .78rem var(--f-mono);background:var(--card);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:4px 8px;justify-self:start}
+[id="10-lab-1"] .a10l1-app h4{margin:0;font:700 .95rem var(--f-display)}
+[id="10-lab-1"] .a10l1-app ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+[id="10-lab-1"] .a10l1-app li{display:flex;gap:8px;align-items:center;font:500 .9rem var(--f-body)}
+[id="10-lab-1"] .a10l1-app li.hecha span{text-decoration:line-through;color:var(--muted)}
+[id="10-lab-1"] .a10l1-pie{font:500 .85rem var(--f-display);color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+[id="10-lab-1"] .a10l1-nueva{display:flex;gap:6px}
+[id="10-lab-1"] .a10l1-nueva input{flex:1;min-width:0;font:500 .9rem var(--f-body);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="10-lab-1"] .a10l1-mal{outline:2px solid var(--warm);outline-offset:2px;border-radius:4px}
+[id="10-lab-1"] .a10l1-lineas{display:grid;gap:4px;font:500 .82rem var(--f-display)}
+[id="10-lab-1"] .a10l1-lineas label{display:flex;gap:6px;align-items:flex-start}
+[id="10-lab-1"] pre{margin:0;font:.76rem/1.45 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:pre}
+[id="10-lab-1"] pre .a10l1-off{opacity:.4;text-decoration:line-through}
+[id="10-lab-1"] .a10l1-estado{font:600 .82rem var(--f-display)}
+[id="10-lab-1"] .a10l1-ok{color:var(--good)}
+[id="10-lab-1"] .a10l1-ko{color:var(--warm)}
+</style>
+<div class="btns">
+  <button type="button" id="a10l1-todas">Marcar todas desde el código</button>
+  <button type="button" id="a10l1-reiniciar">Reiniciar</button>
+</div>
+<div class="a10l1-dos">
+  <div class="a10l1-col">
+    <span class="a10l1-rot">A mano: cada manejador toca el DOM</span>
+    <div class="a10l1-lineas" role="group" aria-label="Líneas de actualización del código a mano">
+      <label><input type="checkbox" id="a10l1-l1" checked> actualizar la fila de la tarea</label>
+      <label><input type="checkbox" id="a10l1-l2" checked> actualizar el título de la pestaña</label>
+      <label><input type="checkbox" id="a10l1-l3"> actualizar el pie «Pendientes»</label>
+    </div>
+    <pre id="a10l1-codigo" aria-label="Código del manejador a mano"></pre>
+    <div class="a10l1-app" id="a10l1-manual"></div>
+    <div class="a10l1-estado" id="a10l1-em" aria-live="polite"></div>
+  </div>
+  <div class="a10l1-col">
+    <span class="a10l1-rot">Con enlace de datos: la vista declara qué muestra</span>
+    <pre aria-label="Plantilla con enlaces de datos">&lt;title data-bind="text: 'Tareas (' + pendientes() + ')'"&gt;
+&lt;li data-bind="foreach: tareas"&gt;
+  &lt;input type="checkbox" data-bind="checked: hecha"&gt;
+&lt;p&gt;Pendientes: &lt;b data-bind="text: pendientes"&gt;
+pendientes = computed(() =&gt;
+  tareas().filter(t =&gt; !t.hecha()).length)</pre>
+    <div class="a10l1-app" id="a10l1-enlace"></div>
+    <div class="a10l1-estado" id="a10l1-ee" aria-live="polite"></div>
+  </div>
+</div>
+<div class="readout texto" id="a10l1-out" aria-live="polite"></div></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3><i>Dirty checking</i>: cuántas veces se revisa cada vínculo en un ciclo</h3></div><p class="hint">Elige cuántas tareas hay y qué evento ocurre, y avanza el ciclo de digestión vuelta por vuelta: cada vigilante se ilumina al revisarse y se marca si estaba sucio. Activa el contador que depende de otro valor para ver por qué hace falta una segunda vuelta, y el vigilante que se cambia a sí mismo para llegar al error de las diez vueltas.</p><style>
+[id="10-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="10-lab-2"] .a10l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="10-lab-2"] .a10l2-opc{display:grid;gap:6px;font:500 .85rem var(--f-display)}
+[id="10-lab-2"] .a10l2-opc label{display:flex;gap:8px;align-items:flex-start}
+[id="10-lab-2"] canvas{width:100%;display:block;border-radius:8px}
+[id="10-lab-2"] .a10l2-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .8rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="10-lab-2"] .a10l2-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+[id="10-lab-2"] .a10l2-vueltas{display:flex;flex-wrap:wrap;gap:6px}
+[id="10-lab-2"] .a10l2-vueltas span{font:600 .78rem var(--f-mono);padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper)}
+[id="10-lab-2"] .a10l2-vueltas span.sucia{border-color:var(--warm);color:var(--warm)}
+[id="10-lab-2"] .a10l2-vueltas span.limpia{border-color:var(--good);color:var(--good)}
+[id="10-lab-2"] .a10l2-vueltas span.error{background:var(--warm);color:var(--card);border-color:var(--warm)}
+</style>
+<div class="opciones">
+  <label>Tareas en la lista
+    <select id="a10l2-n"><option value="3" selected>3 tareas (8 vigilantes)</option><option value="10">10 tareas</option><option value="100">100 tareas</option><option value="500">500 tareas</option><option value="2000">2.000 tareas</option></select></label>
+  <label>Lo que pasa
+    <select id="a10l2-ev"><option value="marcar" selected>Marcas «Pagar la luz» como pendiente</option><option value="tecla">Escribes una letra en el campo nuevo</option><option value="http">Llega por $http «Regar las plantas»</option></select></label>
+</div>
+<div class="a10l2-opc">
+  <label><input type="checkbox" id="a10l2-dep"> El contador se guarda en una variable que actualiza la función de otro vigilante (y su vigilante está antes en la lista)</label>
+  <label><input type="checkbox" id="a10l2-loop"> Una expresión de la plantilla devuelve un arreglo nuevo en cada llamada (<code>{{ lista.filtrar() }}</code>)</label>
+</div>
+<div class="btns">
+  <button type="button" id="a10l2-paso" class="primary">Siguiente vuelta</button>
+  <button type="button" id="a10l2-todo">Toda la digestión</button>
+  <button type="button" id="a10l2-re">Reiniciar</button>
+</div>
+<div><span class="a10l2-rot">Los vigilantes de la página, en el orden en que se revisan</span>
+<canvas id="a10l2-c" role="img" aria-label="Cuadrícula con un cuadro por vigilante: gris sin revisar, azul revisado y limpio, rojo revisado y sucio en la vuelta actual"></canvas>
+<div class="a10l2-ley"><span><i style="background:var(--line)"></i>sin revisar en esta vuelta</span><span><i style="background:var(--accent)"></i>revisado: igual que antes</span><span><i style="background:var(--warm)"></i>revisado: cambió (sucio)</span></div></div>
+<div><span class="a10l2-rot">Vueltas del ciclo</span><div class="a10l2-vueltas" id="a10l2-v" aria-live="polite"></div></div>
+<div class="readout texto" id="a10l2-out" aria-live="polite"></div></div><div class="prose"><p>AngularJS fue enorme. Fue el framework con el que muchísimos equipos hicieron su primera aplicación de una sola página, y también donde aprendieron los límites del <i>dirty checking</i>: aplicaciones que se volvían lentas con tablas grandes, vigilantes que se disparaban unos a otros, <code>$scope.$apply()</code> llamado a mano cuando un cambio venía de fuera de AngularJS (un <code>setTimeout</code> común, una biblioteca de mapas) y la pantalla no se enteraba. Google terminó el soporte de AngularJS el 31 de diciembre de 2021.</p></div></section>
+<section><h2>Servicios e inyección de dependencias: una idea del mundo Java llega al navegador</h2><div class="prose"><p>La otra gran idea de AngularJS no tenía que ver con la pantalla. Un controlador necesita cosas: un cliente HTTP, un servicio que hable con <code>/api/v1/tareas</code>, un registro de errores. La forma ingenua es que las cree él mismo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function ListaCtrl() {</span>
+<span class="ln">  const http = new ClienteHttp('http://localhost:8000');   // el controlador decide qué cliente usar</span>
+<span class="ln">  const api = new ApiTareas(http);</span>
+<span class="ln">  api.listar().then(tareas =&gt; this.tareas = tareas);</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Así el controlador queda atado a esas clases concretas. Para probarlo sin servidor habría que cambiar su código. La alternativa es que el controlador <i>declare</i> lo que necesita y alguien de afuera se lo entregue ya armado. Ese alguien es un <b>inyector</b> o <b>contenedor de dependencias</b> (<i>dependency injection container</i>), y el patrón se llama <b>inyección de dependencias</b> (<i>dependency injection</i>, DI). Martin Fowler le dio ese nombre en un artículo de enero de 2004, cuando los contenedores de Java como Spring y PicoContainer la estaban haciendo popular en el servidor. El patrón general está explicado en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software, cap. 6 «Patrones de comportamiento e inyección de dependencias»</a>; aquí interesa cómo llegó al navegador.</p><p>AngularJS fue el primer framework popular de JavaScript con un inyector incorporado. Los servicios se registraban con un nombre y el controlador los pedía como parámetros:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">angular.module('tareasApp', [])</span>
+<span class="ln">  .factory('apiTareas', ['$http', function ($http) {</span>
+<span class="ln">    return { listar: () =&gt; $http.get('/api/v1/tareas').then(r =&gt; r.data.data) };</span>
+<span class="ln">  }])</span>
+<span class="ln">  .controller('ListaCtrl', ['apiTareas', function (apiTareas) {</span>
+<span class="ln">    apiTareas.listar().then(tareas =&gt; this.tareas = tareas);</span>
+<span class="ln">  }]);</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El inyector lee la lista <code>['apiTareas', …]</code>, ve que <code>apiTareas</code> necesita <code>$http</code>, crea primero <code>$http</code>, después <code>apiTareas</code>, y recién entonces llama al controlador con todo armado. Cada servicio se crea una sola vez y se comparte: es un <b>singleton</b> (<i>singleton</i>) dentro de la aplicación. En una prueba se registra otro <code>apiTareas</code> que devuelve las tres tareas fijas sin tocar la red, y el controlador ni se entera.</p><p>Al principio AngularJS ni siquiera necesitaba la lista de nombres: leía los nombres de los parámetros convirtiendo la función en texto con <code>toString()</code>. Era elegante hasta que se <b>minificaba</b> el código para producción y <code>function (apiTareas)</code> se volvía <code>function (a)</code>: el inyector buscaba un servicio llamado <code>a</code> y la aplicación se rompía. De ahí la notación con el arreglo de nombres y herramientas como ng-annotate, que la agregaban sola.</p></div><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 430" style="min-width:640px" role="img" aria-label="A la izquierda, un controlador que crea sus dependencias con new: todas las flechas salen de él y cambiar una pieza obliga a editarlo. A la derecha, el grafo que arma el inyector para ListaCtrl: el controlador necesita ApiTareas y Registro, ApiTareas necesita Http y Config, y Http necesita Config. El orden de construcción va de las hojas a la raíz: 1 Config, 2 Http, 3 ApiTareas, 4 Registro y 5 ListaCtrl. Abajo, para las pruebas se registra HttpFalso con el nombre Http y el resto del árbol no cambia">
+<defs>
+<marker id="m10d4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="m10d4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="m10d4-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">SIN INYECTOR</text>
+<text x="300" y="24" class="t t-xs t-b t-m">CON INYECTOR: EL GRAFO DE ListaCtrl</text>
+<rect x="20" y="40" width="250" height="300" rx="10" class="caja" style="stroke-dasharray:4 4"/>
+<rect x="60" y="58" width="170" height="40" rx="8" class="c-apl"/><text x="145" y="83" class="t t-s t-b k-apl t-mono" text-anchor="middle">ListaCtrl</text>
+<rect x="40" y="150" width="96" height="34" rx="7" class="caja"/><text x="88" y="171" class="t t-xs t-mono" text-anchor="middle">new Config()</text>
+<rect x="150" y="150" width="104" height="34" rx="7" class="caja"/><text x="202" y="171" class="t t-xs t-mono" text-anchor="middle">new Http(…)</text>
+<rect x="40" y="220" width="120" height="34" rx="7" class="caja"/><text x="100" y="241" class="t t-xs t-mono" text-anchor="middle">new ApiTareas(…)</text>
+<rect x="170" y="220" width="84" height="34" rx="7" class="caja"/><text x="212" y="241" class="t t-xs t-mono" text-anchor="middle">new Registro</text>
+<line x1="110" y1="100" x2="90" y2="146" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#m10d4-w)"/>
+<line x1="160" y1="100" x2="196" y2="146" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#m10d4-w)"/>
+<path d="M62 90C22 130 22 200 36 234" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#m10d4-w)"/>
+<path d="M228 90C268 130 268 200 258 234" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#m10d4-w)"/>
+<text x="36" y="290" class="t t-s k-warm t-b">El controlador decide todo.</text>
+<text x="36" y="308" class="t t-xs t-m">Probarlo sin servidor obliga a editar</text>
+<text x="36" y="322" class="t t-xs t-m">su código: está atado a las clases.</text>
+<rect x="440" y="44" width="150" height="40" rx="8" class="c-apl"/><text x="515" y="69" class="t t-s t-b k-apl t-mono" text-anchor="middle">ListaCtrl</text>
+<rect x="340" y="140" width="150" height="40" rx="8" class="c-tra"/><text x="415" y="165" class="t t-s t-b k-tra t-mono" text-anchor="middle">ApiTareas</text>
+<rect x="580" y="140" width="140" height="40" rx="8" class="c-tra"/><text x="650" y="165" class="t t-s t-b k-tra t-mono" text-anchor="middle">Registro</text>
+<rect x="320" y="240" width="130" height="40" rx="8" class="c-red"/><text x="385" y="265" class="t t-s t-b k-red t-mono" text-anchor="middle">Http</text>
+<rect x="520" y="240" width="130" height="40" rx="8" class="c-enl"/><text x="585" y="265" class="t t-s t-b k-enl t-mono" text-anchor="middle">Config</text>
+<line x1="490" y1="86" x2="430" y2="136" class="ln" style="stroke-width:1.6" marker-end="url(#m10d4)"/>
+<line x1="545" y1="86" x2="630" y2="136" class="ln" style="stroke-width:1.6" marker-end="url(#m10d4)"/>
+<line x1="400" y1="182" x2="390" y2="236" class="ln" style="stroke-width:1.6" marker-end="url(#m10d4)"/>
+<line x1="450" y1="182" x2="560" y2="236" class="ln" style="stroke-width:1.6" marker-end="url(#m10d4)"/>
+<line x1="452" y1="260" x2="516" y2="260" class="ln" style="stroke-width:1.6" marker-end="url(#m10d4)"/>
+<text x="484" y="118" class="t t-xs t-m" text-anchor="middle">necesita</text>
+<g class="t t-s t-b">
+<circle cx="666" cy="236" r="11" class="c-enl"/><text x="666" y="240" class="k-enl" text-anchor="middle">1</text>
+<circle cx="320" cy="236" r="11" class="c-red"/><text x="320" y="240" class="k-red" text-anchor="middle">2</text>
+<circle cx="340" cy="136" r="11" class="c-tra"/><text x="340" y="140" class="k-tra" text-anchor="middle">3</text>
+<circle cx="720" cy="136" r="11" class="c-tra"/><text x="720" y="140" class="k-tra" text-anchor="middle">4</text>
+<circle cx="590" cy="40" r="11" class="c-apl"/><text x="590" y="44" class="k-apl" text-anchor="middle">5</text>
+</g>
+<text x="620" y="70" class="t t-xs t-m">orden de construcción:</text>
+<text x="620" y="84" class="t t-xs t-m">de las hojas a la raíz</text>
+<rect x="320" y="318" width="130" height="36" rx="8" class="c-enl" style="stroke-dasharray:4 3"/><text x="385" y="341" class="t t-s t-b k-enl t-mono" text-anchor="middle">HttpFalso</text>
+<line x1="385" y1="316" x2="385" y2="284" class="ln s-enl" style="stroke-width:1.6" marker-end="url(#m10d4-e)"/>
+<text x="462" y="332" class="t t-xs k-enl t-b">en las pruebas, se registra con el nombre Http:</text>
+<text x="462" y="346" class="t t-xs t-m">ApiTareas y ListaCtrl no cambian ni una línea</text>
+<line x1="20" y1="380" x2="740" y2="380" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="404" class="t t-s"><tspan class="t-b">La regla:</tspan> cada pieza declara lo que necesita; el inyector crea cada servicio una vez y lo comparte.</text>
+<text x="20" y="422" class="t t-xs t-m">En AngularJS: ['apiTareas', function (apiTareas) {…}] · en Angular: constructor(api: ApiTareas) o inject(ApiTareas)</text>
+</svg></div><figcaption><b>El inyector arma el árbol de servicios.</b> A la izquierda, el controlador que crea sus dependencias con <code>new</code>: todas las flechas salen de él y cambiar una pieza obliga a editarlo. A la derecha, el grafo que arma el inyector para <code>ListaCtrl</code>: el controlador necesita <code>ApiTareas</code> y <code>Registro</code>; <code>ApiTareas</code> necesita <code>Http</code> y <code>Config</code>; <code>Http</code> necesita <code>Config</code>. Los números indican el orden de construcción, de las hojas hacia la raíz: Config, Http, ApiTareas, Registro y por último el controlador. Abajo, el cambio para las pruebas: se registra <code>HttpFalso</code> con el mismo nombre y el resto del árbol no cambia.</figcaption></figure><div class="lab" id="10-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un contenedor de inyección de dependencias que arma los servicios</h3></div><p class="hint">Un inyector de verdad, de unas 30 líneas, con los servicios de la lista de tareas. Pide «Resolver Lista» y mira en qué orden se crean los servicios y cuántas instancias hay. Cambia <code>Http</code> por <code>HttpFalso</code>, haz que un servicio sea transitorio (uno nuevo cada vez) o crea una dependencia circular y mira qué responde el inyector.</p><style>
+[id="10-lab-3"] .readout.texto{display:block;line-height:1.55}
+[id="10-lab-3"] .a10l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="10-lab-3"] .a10l3-opc{display:grid;gap:6px;font:500 .85rem var(--f-display)}
+[id="10-lab-3"] .a10l3-opc label{display:flex;gap:8px;align-items:flex-start}
+[id="10-lab-3"] .a10l3-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="10-lab-3"] pre{margin:0;font:.74rem/1.45 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:pre;max-height:420px}
+[id="10-lab-3"] svg{width:100%;height:auto;display:block;font-family:var(--f-display)}
+[id="10-lab-3"] .a10l3-nodo rect{fill:var(--card);stroke:var(--line);stroke-width:1.4}
+[id="10-lab-3"] .a10l3-nodo text{fill:var(--ink);font:600 12px var(--f-mono)}
+[id="10-lab-3"] .a10l3-nodo.creado rect{fill:var(--good-soft);stroke:var(--good);stroke-width:2}
+[id="10-lab-3"] .a10l3-nodo.reusado rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+[id="10-lab-3"] .a10l3-nodo.falla rect{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2}
+[id="10-lab-3"] .a10l3-nodo .a10l3-n{fill:var(--good);font:700 12px var(--f-display)}
+[id="10-lab-3"] .a10l3-nodo .a10l3-sub{fill:var(--muted);font:500 10px var(--f-display)}
+[id="10-lab-3"] .a10l3-arista{stroke:var(--muted);stroke-width:1.4;fill:none}
+[id="10-lab-3"] .a10l3-arista.ciclo{stroke:var(--warm);stroke-width:2;stroke-dasharray:5 4}
+[id="10-lab-3"] .a10l3-flecha{fill:var(--muted)}
+[id="10-lab-3"] ol.a10l3-log{margin:0;padding-left:2.4em;font:.8rem/1.5 var(--f-mono);display:grid;gap:2px;max-height:220px;overflow:auto}
+[id="10-lab-3"] ol.a10l3-log .creo{color:var(--good)}
+[id="10-lab-3"] ol.a10l3-log .reuso{color:var(--accent)}
+[id="10-lab-3"] ol.a10l3-log .mal{color:var(--warm);font-weight:700}
+[id="10-lab-3"] .a10l3-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="10-lab-3"] .a10l3-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:2px solid}
+</style>
+<div class="opciones">
+  <label>Qué se registra con el nombre Http
+    <select id="a10l3-http"><option value="Http" selected>Http: habla con /api/v1/tareas</option><option value="HttpFalso">HttpFalso: tres tareas fijas, sin red (pruebas)</option></select></label>
+</div>
+<div class="a10l3-opc">
+  <label><input type="checkbox" id="a10l3-trans"> Registro es transitorio: uno nuevo cada vez que alguien lo pide</label>
+  <label><input type="checkbox" id="a10l3-ciclo"> Config también necesita Registro, y Registro necesita Config (una dependencia circular)</label>
+</div>
+<div class="btns">
+  <button type="button" id="a10l3-resolver" class="primary">Resolver Lista</button>
+  <button type="button" id="a10l3-vaciar">Vaciar el contenedor</button>
+</div>
+<div class="a10l3-dos">
+  <div>
+    <span class="a10l3-rot">El grafo de dependencias</span>
+    <svg id="a10l3-svg" viewBox="0 0 420 300" role="img" aria-label="Grafo de servicios: Lista necesita ApiTareas y Registro; ApiTareas necesita Http y Config; Http necesita Config. Los nodos se marcan al crearse, con su número de orden"></svg>
+    <div class="a10l3-ley"><span><i style="border-color:var(--good);background:var(--good-soft)"></i>creado en esta resolución (con su orden)</span><span><i style="border-color:var(--accent);background:var(--accent-soft)"></i>ya existía: se reutiliza</span><span><i style="border-color:var(--warm);background:var(--warm-soft)"></i>falla</span></div>
+    <span class="a10l3-rot" style="margin-top:10px">Lo que hizo el inyector</span>
+    <ol class="a10l3-log" id="a10l3-log"></ol>
+  </div>
+  <div>
+    <span class="a10l3-rot">El inyector completo (el que corre en este laboratorio)</span>
+    <pre id="a10l3-codigo"></pre>
+  </div>
+</div>
+<div class="readout texto" id="a10l3-out" aria-live="polite"></div></div><div class="prose"><p>La idea quedó. Angular la conservó y la extendió, NestJS la llevó de Angular al servidor de Node, y los frameworks de pruebas de JavaScript la usan cada vez que reemplazan un módulo por un doble. Incluso donde no hay inyector, como en React, el contexto (<code>createContext</code>) cumple el papel de entregarle a un componente algo que él no creó.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La lista de tareas con MVVM e inyección de dependencias</h3></div><p>Vas a correr la versión del capítulo 10 del código de ejemplo, que tiene un enlace de datos mínimo que imita a Knockout (<code>mvvm.js</code>) y un contenedor de inyección de dependencias propio (<code>inyector.js</code>), sin bibliotecas. Necesitas Python 3.11 o más reciente y el proyecto <code>tareas-ejemplo</code> descargado de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap10-mvc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap10-mvc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code>. Marca «Pagar la luz» como pendiente y mira el contador «Pendientes» y cuántas veces se recalculó el <code>computed</code>. Escribe en la caja de la tarea nueva y mira el texto «Vas a agregar: …», que cambia letra por letra.</span></li><li><span>Abre las herramientas de desarrollador (F12) en la pestaña Consola y escribe <code>vm.nuevoTitulo('Llamar al plomero')</code> y después <code>vm.tareas()[0].titulo('Comprar pan integral')</code>. Mira la caja y la lista.</span></li><li><span>En la pestaña Red (<i>Network</i>), agrega «Regar las plantas» y mira la petición <code>POST /api/v1/tareas</code> y su respuesta con <code>data</code>. Abre también <code>http://localhost:8000/manual.html</code>, la misma lista actualizada a mano, y compara su código (<code>manual.js</code>) con <code>app.js</code>.</span></li><li><span>Mira el panel «Orden en que el contenedor creó los servicios». Después detén el servidor con Ctrl+C, abre <code>app.js</code> y, justo antes de la línea <code>var vm = contenedor.obtener('TareasViewModel');</code>, pega este registro de un <code>http</code> falso con el mismo nombre. Vuelve a correr el servidor y recarga.</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// Un http falso para pruebas: devuelve las tres tareas sin tocar la red.</span>
+<span class="ln">contenedor.registrar('http', [], function () {</span>
+<span class="ln">  var tareas = [</span>
+<span class="ln">    { id: 1, titulo: 'Comprar pan', hecha: false },</span>
+<span class="ln">    { id: 2, titulo: 'Pagar la luz', hecha: true },</span>
+<span class="ln">    { id: 3, titulo: 'Llamar a la abuela', hecha: false }</span>
+<span class="ln">  ];</span>
+<span class="ln">  return {</span>
+<span class="ln">    enviar: function (metodo, url, cuerpo) {</span>
+<span class="ln">      return Promise.resolve(metodo === 'GET' ? tareas : { id: 4, titulo: cuerpo ? cuerpo.titulo : '', hecha: false });</span>
+<span class="ln">    }</span>
+<span class="ln">  };</span>
+<span class="ln">});</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Qué observar:</b> al cambiar el modelo desde la Consola, la caja y la lista se corrigen solas: nadie llamó a una función de dibujo, y <code>app.js</code> no tiene ni una línea que toque el DOM. En el panel, <code>tareasApi</code> se crea después de <code>config</code> y <code>http</code>, porque depende de ellos. Con el <code>http</code> falso, la aplicación muestra las tres tareas aunque la pestaña Red no registre ninguna petición a la API, y no cambiaste ni <code>tareasApi</code> ni el modelo de la vista: solo lo que el contenedor entrega. Al terminar, borra el bloque para volver a la versión real.</p></div></section>
+<section><h2>Angular (2016): reescrito en TypeScript, con decoradores, módulos, RxJS y carga diferida de rutas</h2><div class="prose"><p>En 2014 el equipo de Google anunció que la versión 2 no sería una evolución de AngularJS sino un framework nuevo, sin camino directo de migración. Fue polémico: miles de aplicaciones quedaban en una rama sin futuro. <b>Angular</b> (ya sin «JS») salió el 14 de septiembre de 2016 y conservó tres ideas de su antecesor (plantillas con directivas, enlace de datos e inyección de dependencias) con casi todo lo demás cambiado.</p><ul><li><b>TypeScript.</b> Angular se escribió en TypeScript, el lenguaje de Microsoft que agrega tipos a JavaScript, y lo recomendó para las aplicaciones. Fue uno de los empujones decisivos para su adopción, como cuenta <a href="https://aaramirez.github.io/typescript/temario.html" target="_blank" rel="noopener">TypeScript, cap. 10 «TypeScript en el frontend»</a>.</li><li><b>Componentes y decoradores.</b> Todo es un componente: una clase con una plantilla. Se describe con <b>decoradores</b> (<i>decorators</i>), anotaciones con <code>@</code> que se le ponen a una clase o a una propiedad para que el framework la registre: <code>@Component</code>, <code>@Injectable</code>, <code>@Input</code>. Los decoradores eran entonces una propuesta experimental de JavaScript; TypeScript 5.0 (2023) implementó la versión que finalmente se estandarizó.</li><li><b>Inyección por tipos.</b> El inyector ya no lee nombres de parámetros: lee los tipos que TypeScript deja en los metadatos, así que la minificación dejó de romper nada.</li><li><b>Módulos</b> (<code>@NgModule</code>), que agrupaban componentes y servicios, y <b>carga diferida de rutas</b> (<i>lazy loading</i>) incorporada en el enrutador: el <code>import()</code> del capítulo 9, pero declarado en la tabla de rutas.</li><li><b>RxJS.</b> El cliente HTTP, el enrutador y los formularios devuelven observables (capítulo 8), no promesas.</li><li><b>Detección de cambios sin <i>dirty checking</i> global.</b> Una biblioteca llamada Zone.js intercepta los eventos, temporizadores y peticiones del navegador para saber cuándo terminó algo que pudo cambiar datos; entonces Angular revisa el árbol de componentes una sola vez, de arriba hacia abajo, sin vueltas repetidas.</li></ul><p>La lista de tareas en Angular, con la sintaxis actual:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@Injectable({ providedIn: 'root' })                       // un servicio que el inyector comparte</span>
+<span class="ln">export class ApiTareas {</span>
+<span class="ln">  private http = inject(HttpClient);</span>
+<span class="ln">  listar(): Observable&lt;Tarea[]&gt; {</span>
+<span class="ln">    return this.http.get&lt;{ data: Tarea[] }&gt;('/api/v1/tareas').pipe(map(r =&gt; r.data));</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">@Component({</span>
+<span class="ln">  selector: 'app-lista',</span>
+<span class="ln">  template: `</span>
+<span class="ln">    @for (t of tareas; track t.id) {</span>
+<span class="ln">      &lt;li [class.hecha]="t.hecha"&gt;&lt;input type="checkbox" [(ngModel)]="t.hecha"&gt; {{ t.titulo }}&lt;/li&gt;</span>
+<span class="ln">    }`</span>
+<span class="ln">})</span>
+<span class="ln">export class Lista {</span>
+<span class="ln">  tareas: Tarea[] = [];</span>
+<span class="ln">  constructor(api: ApiTareas) { api.listar().subscribe(ts =&gt; this.tareas = ts); }   // inyectado por su tipo</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">export const rutas: Routes = [</span>
+<span class="ln">  { path: '', component: Lista },</span>
+<span class="ln">  { path: 'informes', loadComponent: () =&gt; import('./informes').then(m =&gt; m.Informes) }   // se descarga al visitarla</span>
+<span class="ln">];</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 24 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La notación <code>[(ngModel)]</code> (la «banana en una caja») dice lo mismo que <code>ng-model</code>: enlace en las dos direcciones. Pero ahora está hecho de dos piezas explícitas, <code>[ngModel]</code> para el dato que baja del componente a la vista y <code>(ngModelChange)</code> para el evento que sube. Angular empujó a pensar el flujo de datos en una dirección, que es la idea central de React (capítulo 12).</p></div><figure class="fig fig-esquema" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:640px" role="img" aria-label="Línea de tiempo de 2010 a 2026 con tres franjas sobre cómo se entera el framework de un cambio. AngularJS, de 2010 a 2021, usa dirty checking: el ciclo de digestión recorre todos los vigilantes una y otra vez. Angular con Zone.js, desde 2016, revisa el árbol de componentes una vez después de cada evento. Angular con señales, desde 2023, avisa solo a quien lee la señal que cambió. Debajo, el trabajo al marcar una tarea entre 2.000: revisar 4.002 vigilantes al menos dos veces, revisar todo el árbol una vez, o actualizar el único texto que depende de la señal">
+<text x="20" y="24" class="t t-xs t-b t-m">DE ANGULARJS A LAS SEÑALES: CÓMO SE ENTERA EL FRAMEWORK DE UN CAMBIO</text>
+<line x1="40" y1="64" x2="720" y2="64" class="ln" style="stroke-width:1.4"/>
+<g class="t t-xs t-m" text-anchor="middle">
+<line x1="40" y1="60" x2="40" y2="68" class="ln"/><text x="40" y="54">2010</text>
+<line x1="125" y1="60" x2="125" y2="68" class="ln"/><text x="125" y="54">2012</text>
+<line x1="210" y1="60" x2="210" y2="68" class="ln"/><text x="210" y="54">2014</text>
+<line x1="295" y1="60" x2="295" y2="68" class="ln"/><text x="295" y="54">2016</text>
+<line x1="380" y1="60" x2="380" y2="68" class="ln"/><text x="380" y="54">2018</text>
+<line x1="465" y1="60" x2="465" y2="68" class="ln"/><text x="465" y="54">2020</text>
+<line x1="550" y1="60" x2="550" y2="68" class="ln"/><text x="550" y="54">2022</text>
+<line x1="635" y1="60" x2="635" y2="68" class="ln"/><text x="635" y="54">2024</text>
+<line x1="720" y1="60" x2="720" y2="68" class="ln"/><text x="720" y="54">2026</text>
+</g>
+<rect x="40" y="82" width="489" height="38" rx="7" class="c-apl"/>
+<text x="52" y="100" class="t t-s t-b k-apl">AngularJS · dirty checking</text><text x="52" y="114" class="t t-xs t-m">el ciclo de digestión revisa todos los vigilantes, varias vueltas</text>
+<text x="535" y="106" class="t t-xs t-m">fin del soporte: 31/12/2021</text>
+<rect x="294" y="130" width="426" height="38" rx="7" class="c-tra"/>
+<text x="306" y="148" class="t t-s t-b k-tra">Angular + Zone.js · revisa el árbol una vez</text><text x="306" y="162" class="t t-xs t-m">Zone.js avisa que terminó un evento; 2016: Angular 2 en TypeScript</text>
+<rect x="592" y="178" width="128" height="38" rx="7" class="c-enl"/>
+<text x="602" y="196" class="t t-s t-b k-enl">Señales</text><text x="602" y="210" class="t t-xs t-m">desde Angular 16</text>
+<g class="t t-xs">
+<circle cx="125" cy="64" r="4" class="c-apl"/>
+<text x="128" y="140" class="t-m" text-anchor="middle">1.0 (2012)</text>
+<circle cx="295" cy="64" r="4" class="c-tra"/>
+<circle cx="592" cy="64" r="4" class="c-enl"/>
+<text x="400" y="196" class="t-m" text-anchor="middle">Angular 20 (2025): effect estable, sin Zone.js</text>
+</g>
+<line x1="20" y1="236" x2="740" y2="236" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="258" class="t t-xs t-b t-m">AL MARCAR UNA TAREA ENTRE 2.000</text>
+<rect x="20" y="270" width="230" height="120" rx="9" class="c-apl"/>
+<text x="34" y="294" class="t t-s t-b k-apl">Revisar todo, varias veces</text>
+<text x="34" y="316" class="t t-xs">4.002 vigilantes × al menos</text>
+<text x="34" y="330" class="t t-xs">2 vueltas = 8.004 comparaciones</text>
+<text x="34" y="352" class="t t-xs t-m">el costo crece con los vínculos,</text>
+<text x="34" y="366" class="t t-xs t-m">no con lo que cambió</text>
+<rect x="265" y="270" width="230" height="120" rx="9" class="c-tra"/>
+<text x="279" y="294" class="t t-s t-b k-tra">Revisar todo, una vez</text>
+<text x="279" y="316" class="t t-xs">el árbol de componentes, de</text>
+<text x="279" y="330" class="t t-xs">arriba abajo, sin vueltas extra</text>
+<text x="279" y="352" class="t t-xs t-m">OnPush salta ramas marcadas,</text>
+<text x="279" y="366" class="t t-xs t-m">a mano</text>
+<rect x="510" y="270" width="230" height="120" rx="9" class="c-enl"/>
+<text x="524" y="294" class="t t-s t-b k-enl">Avisar solo a quien lee</text>
+<text x="524" y="316" class="t t-xs">la señal sabe qué plantillas la</text>
+<text x="524" y="330" class="t t-xs">leen: se actualizan solo esas</text>
+<text x="524" y="352" class="t t-xs t-m">la idea de ko.computed (2010),</text>
+<text x="524" y="366" class="t t-xs t-m">de vuelta</text>
+<text x="20" y="410" class="t t-xs t-m">Fechas: documentación oficial de AngularJS y de Angular.</text>
+</svg></div><figcaption><b>De AngularJS a las señales: cómo se entera el framework de un cambio.</b> Una línea de tiempo de 2010 a 2025 con tres franjas. AngularJS (2010-2021): <i>dirty checking</i>, el ciclo de digestión recorre todos los vigilantes una y otra vez. Angular con Zone.js (2016): Zone.js avisa que terminó un evento y Angular revisa el árbol de componentes una vez, de arriba abajo. Angular con señales (desde 2023): cada señal sabe quién la lee y avisa solo a esos lugares. Debajo de cada franja, el trabajo al marcar una tarea entre 2.000: revisar 4.002 vigilantes al menos dos veces, revisar todo el árbol una vez, o actualizar el único texto que depende de la señal que cambió.</figcaption></figure><div class="prose"><p>Para el lector que llega desde el capítulo 9, la carga diferida de rutas es la misma división de código, ahora integrada: la herramienta de construcción de Angular separa <code>informes</code> en su propio archivo y el enrutador lo pide la primera vez que alguien navega allí.</p></div></section>
+<section><h2>Las señales del Angular actual</h2><div class="prose"><p>Zone.js tenía dos problemas. Angular sabía <i>que</i> algo había pasado, pero no <i>qué</i> había cambiado, así que revisaba todo el árbol (o la rama marcada con la estrategia <code>OnPush</code>, una optimización manual). Y Zone.js tenía que interceptar cada API asíncrona del navegador, lo que agregaba peso y sorpresas.</p><p>La respuesta llegó en Angular 16 (mayo de 2023), como vista previa: las <b>señales</b> (<i>signals</i>). Una señal es un valor que sabe quién lo lee. Es, casi exactamente, el observable de Knockout de 2010.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">export class Lista {</span>
+<span class="ln">  tareas = signal&lt;Tarea[]&gt;([]);</span>
+<span class="ln">  pendientes = computed(() =&gt; this.tareas().filter(t =&gt; !t.hecha).length);   // dependencia descubierta al leer</span>
+<span class="ln"></span>
+<span class="ln">  agregar(titulo: string) {</span>
+<span class="ln">    this.tareas.update(ts =&gt; [...ts, { id: ts.length + 1, titulo, hecha: false }]);</span>
+<span class="ln">  }</span>
+<span class="ln">}</span>
+<span class="ln">// En la plantilla: &lt;p&gt;Pendientes: {{ pendientes() }}&lt;/p&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>signal</code> guarda un valor; <code>computed</code> deriva otro y descubre sus dependencias al ejecutarse, como <code>ko.computed</code>; <code>effect</code> ejecuta algo cada vez que cambian las señales que leyó. Cuando <code>tareas</code> cambia, Angular sabe exactamente qué partes de qué plantillas leen <code>pendientes</code> y solo actualiza esas. Las piezas básicas (<code>signal</code>, <code>computed</code>, las entradas de componente) se declararon estables antes de Angular 20 (mayo de 2025), que estabilizó también <code>effect</code>, y en esas versiones Angular empezó a funcionar sin Zone.js, el modo <i>zoneless</i>, que en Angular 21 pasó a ser el modo por defecto de las aplicaciones nuevas.</p></div><div class="caso"><b>Un caso real</b><p><b>El mismo framework, tres maneras de enterarse de un cambio.</b> La historia de Angular resume la de todo el capítulo. AngularJS revisaba todo, muchas veces. Angular 2 revisaba todo, una vez, después de cada evento. El Angular de las señales no revisa: cada dato avisa a quien depende de él. Equipos que mantenían aplicaciones grandes de AngularJS cuentan una migración en dos tiempos: primero pasar a Angular con componentes y servicios, conservando la inyección de dependencias que ya conocían, y después ir cambiando propiedades comunes por señales, componente por componente, hasta poder quitar Zone.js. Angular ofrece herramientas para los dos pasos: ngUpgrade, para que AngularJS y Angular convivan en la misma página mientras dura la migración, y migraciones automáticas que convierten entradas y consultas de los componentes en señales.</p></div><div class="prose"><p>Las señales no son exclusivas de Angular: Solid las popularizó, Preact y Vue tienen las suyas y hay una propuesta para agregarlas al lenguaje. Esa familia, y cómo se compara con el DOM virtual de React, es el tema del capítulo 13. Vue y Svelte comparados con Angular están en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 7 «Angular, Vue y Svelte comparados»</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Señales en el área de pruebas de Angular</h3></div><p>Vas a probar <code>signal</code> y <code>computed</code> en el área de pruebas (<i>playground</i>) oficial de Angular, que corre en el navegador sin instalar nada ni registrarte.</p><ol class="steps"><li><span>Abre <a href="https://angular.dev/playground" target="_blank" rel="noopener">angular.dev/playground</a>. Espera a que cargue el editor (la primera vez tarda unos segundos, porque instala el framework dentro del navegador).</span></li><li><span>En el archivo <code>main.ts</code>, dentro de la clase del componente, agrega <code>tareas = signal(['Comprar pan', 'Pagar la luz', 'Llamar a la abuela']);</code> y <code>total = computed(() =&gt; this.tareas().length);</code>. Agrega <code>signal</code> y <code>computed</code> al <code>import</code> de <code>@angular/core</code>.</span></li><li><span>En la plantilla del componente agrega <code>&lt;p&gt;Tareas: {{ total() }}&lt;/p&gt;</code> y un botón <code>&lt;button (click)="tareas.update(t =&gt; [...t, 'Regar las plantas'])"&gt;Agregar&lt;/button&gt;</code>.</span></li><li><span>Pulsa el botón varias veces y mira la vista previa.</span></li></ol><p><b>Qué observar:</b> <code>total</code> nunca se actualiza a mano; se recalcula porque leyó <code>tareas</code>. Si escribes en la plantilla <code>{{ tareas }}</code> en lugar de <code>{{ tareas() }}</code>, no ves la lista sino la señal misma: una señal se <i>llama</i> para leerla, igual que un observable de Knockout. El área de pruebas puede cambiar de aspecto con las versiones de Angular; si el archivo inicial es distinto, busca la clase decorada con <code>@Component</code>.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>Cuando la aplicación se mudó al navegador, trajo los patrones de las interfaces de escritorio: <b>MVC</b>, <b>MVP</b> y <b>MVVM</b> separan los datos de la pantalla para que la pantalla se corrija sola. El <b>enlace de datos</b> declara en la plantilla qué muestra cada elemento y deja que un mecanismo genérico lo mantenga al día, en una dirección o en dos; el <i>dirty checking</i> de AngularJS lo hizo revisando todo y las señales lo hacen sabiendo quién lee qué. La <b>inyección de dependencias</b> saca de cada pieza la decisión de qué servicios usar y se la da a un inyector, y los <b>decoradores</b> marcan las clases para que el framework las registre. Vive hoy en Angular (inyector, decoradores, señales), en NestJS, en los <code>v-model</code> y <code>ref</code> de Vue y en cada <code>computed</code> del frontend.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué problema de la época de jQuery resolvía Backbone?</summary><p>Mantener la pantalla igual a los datos sin que cada manejador tuviera que acordarse de todos los lugares del DOM: los datos viven en modelos y colecciones que avisan cuando cambian, y las vistas los escuchan y se redibujan.</p></details><details><summary>¿Qué diferencia hay entre MVP y MVVM?</summary><p>En MVP el presentador le da órdenes explícitas a la vista («muestra este texto»); en MVVM la vista se enlaza declarativamente al modelo de la vista y un mecanismo genérico copia los valores en las dos direcciones.</p></details><details><summary>¿Cómo descubre <code>ko.computed</code> sus dependencias?</summary><p>Ejecuta la función una vez y anota qué observables se leyeron durante esa ejecución; cuando cualquiera de ellos cambia, la vuelve a ejecutar.</p></details><details><summary>¿Por qué el ciclo de digestión de AngularJS da al menos dos vueltas cuando algo cambió?</summary><p>Porque al ejecutar la función de un vigilante sucio pudo cambiar otro dato; solo una vuelta completa sin cambios garantiza que todo está estable.</p></details><details><summary>¿Por qué la minificación rompía el inyector de AngularJS y cómo se resolvió?</summary><p>Porque el inyector leía los nombres de los parámetros de la función y el minificador los acorta (<code>apiTareas</code> pasa a <code>a</code>). Se resolvió declarando los nombres en un arreglo de texto, que el minificador no toca; Angular inyecta por el tipo.</p></details><details><summary>¿Qué gana Angular con las señales frente a Zone.js?</summary><p>Saber exactamente qué cambió y qué partes de la vista dependen de ello, en lugar de saber solo que algo pasó y revisar el árbol de componentes; además permite quitar Zone.js.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el patrón Service Locator y por qué Martin Fowler lo compara con la inyección de dependencias?<small>Pista: busca el artículo de Fowler «Inversion of Control Containers and the Dependency Injection pattern».</small></li><li>¿Cómo intercepta Zone.js las funciones asíncronas del navegador y qué es el <i>monkey patching</i>?<small>Pista: busca «zone.js monkey patch setTimeout».</small></li><li>¿Qué fue <code>Object.observe</code> y por qué se retiró de la propuesta de JavaScript en 2015?<small>Pista: busca «Object.observe withdrawn TC39».</small></li><li>¿Qué es la compilación anticipada (AOT) de Angular y qué cambia frente a compilar las plantillas en el navegador?<small>Pista: busca «Angular ahead-of-time compilation».</small></li><li>¿Qué propone la propuesta de señales para JavaScript (<i>TC39 Signals proposal</i>) y quiénes la impulsan?<small>Pista: busca «proposal-signals github tc39».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/eaaDev/uiArchs.html" target="_blank" rel="noopener">GUI Architectures <small>Martin Fowler recorre MVC, MVP, vista pasiva y modelo de presentación, en inglés</small></a><a class="vid" href="https://martinfowler.com/articles/injection.html" target="_blank" rel="noopener">Inversion of Control Containers and the Dependency Injection pattern <small>el artículo de 2004 que nombró la inyección de dependencias, en inglés</small></a><a class="vid" href="https://backbonejs.org/" target="_blank" rel="noopener">Backbone.js <small>la documentación original, con el código fuente anotado, en inglés</small></a><a class="vid" href="https://knockoutjs.com/documentation/introduction.html" target="_blank" rel="noopener">Knockout: introducción <small>observables, enlaces y <code>computed</code> explicados por su autor, en inglés</small></a><a class="vid" href="https://angular.dev/guide/signals" target="_blank" rel="noopener">Signals en Angular <small>la guía oficial de <code>signal</code>, <code>computed</code> y <code>effect</code>, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const INICIALES=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let cambios=0;
+
+  /* ---------- Versión a mano ---------- */
+  const M={tareas:[],el:q('#a10l1-manual')};
+  function lineas(){return [q('#a10l1-l1').checked,q('#a10l1-l2').checked,q('#a10l1-l3').checked];}
+  function pendientesDe(ts,get){return ts.filter(t=>!get(t)).length;}
+  function armarManual(){
+    M.tareas=INICIALES.map(t=>({...t}));
+    const p=pendientesDe(M.tareas,t=>t.hecha);
+    M.el.innerHTML='<span class="a10l1-pest" data-sitio="titulo">Tareas ('+p+')</span><h4>Mis tareas</h4><ul></ul>'+
+      '<div class="a10l1-nueva"><input aria-label="Tarea nueva (a mano)" value="Regar las plantas"><button type="button">Agregar</button></div>'+
+      '<div class="a10l1-pie" data-sitio="pie">Pendientes: <b>'+p+'</b></div>';
+    const ul=M.el.querySelector('ul');M.tareas.forEach(t=>ul.appendChild(filaManual(t)));
+    M.el.querySelector('.a10l1-nueva button').addEventListener('click',()=>{
+      const inp=M.el.querySelector('.a10l1-nueva input');const titulo=inp.value.trim();if(!titulo)return;
+      const t={id:M.tareas.length+1,titulo,hecha:false};M.tareas.push(t);
+      if(lineas()[0])ul.appendChild(filaManual(t));            // la fila nueva también hay que crearla a mano
+      actualizarResto();inp.value='';cambios++;evaluar();});
+  }
+  function filaManual(t){
+    const li=document.createElement('li');li.dataset.id=t.id;li.className=t.hecha?'hecha':'';
+    li.innerHTML='<input type="checkbox" aria-label="'+esc(t.titulo)+'"'+(t.hecha?' checked':'')+'><span>'+esc(t.titulo)+'</span>';
+    li.querySelector('input').addEventListener('change',e=>{
+      t.hecha=e.target.checked;                                   // 1. cambiar el dato
+      if(lineas()[0])li.className=t.hecha?'hecha':'';             // 2. la fila
+      actualizarResto();cambios++;evaluar();});
+    return li;
+  }
+  function actualizarResto(){
+    const [,l2,l3]=lineas();const p=pendientesDe(M.tareas,t=>t.hecha);
+    if(l2)M.el.querySelector('[data-sitio="titulo"]').textContent='Tareas ('+p+')';
+    if(l3)M.el.querySelector('[data-sitio="pie"] b').textContent=p;
+  }
+  function todasManual(){
+    M.tareas.forEach(t=>{t.hecha=true;});
+    if(lineas()[0])M.el.querySelectorAll('li').forEach(li=>{li.className='hecha';li.querySelector('input').checked=true;});
+    actualizarResto();
+  }
+  function codigo(){
+    const [l1,l2,l3]=lineas();
+    const L=[["casilla.addEventListener('change', e => {",true],["  tarea.hecha = e.target.checked;",true],
+      ["  fila.className = tarea.hecha ? 'hecha' : '';",l1],
+      ["  document.title = `Tareas (${pendientes()})`;",l2],
+      ["  pie.querySelector('b').textContent = pendientes();",l3],["});",true]];
+    q('#a10l1-codigo').innerHTML=L.map(([t,on])=>on?esc(t):'<span class="a10l1-off">'+esc(t)+'</span>').join('\n');
+  }
+
+  /* ---------- Versión con enlace de datos: observables y computed mínimos (como Knockout) ---------- */
+  let leyendo=null;
+  function obs(v){const subs=new Set();const f=function(n){if(arguments.length){if(n!==v){v=n;[...subs].forEach(s=>s());}return;}if(leyendo)subs.add(leyendo);return v;};f.subs=subs;return f;}
+  function computed(fn){const r=obs(undefined);const corre=()=>{const antes=leyendo;leyendo=corre;r(fn());leyendo=antes;};corre();return r;}
+  function efecto(fn){const corre=()=>{const antes=leyendo;leyendo=corre;fn();leyendo=antes;};corre();}
+  const E={el:q('#a10l1-enlace')};
+  function armarEnlace(){
+    E.tareas=obs(INICIALES.map(t=>({id:t.id,titulo:obs(t.titulo),hecha:obs(t.hecha)})));
+    E.pendientes=computed(()=>E.tareas().filter(t=>!t.hecha()).length);
+    E.el.innerHTML='<span class="a10l1-pest" data-sitio="titulo"></span><h4>Mis tareas</h4><ul></ul>'+
+      '<div class="a10l1-nueva"><input aria-label="Tarea nueva (con enlace)" value="Regar las plantas"><button type="button">Agregar</button></div>'+
+      '<div class="a10l1-pie" data-sitio="pie">Pendientes: <b></b></div>';
+    const ul=E.el.querySelector('ul');
+    // Los «enlaces»: cada uno es un efecto que lee observables y escribe un solo lugar del DOM.
+    efecto(()=>{E.el.querySelector('[data-sitio="titulo"]').textContent='Tareas ('+E.pendientes()+')';});
+    efecto(()=>{E.el.querySelector('[data-sitio="pie"] b').textContent=E.pendientes();});
+    efecto(()=>{ul.innerHTML='';E.tareas().forEach(t=>{const li=document.createElement('li');
+      li.innerHTML='<input type="checkbox" aria-label="'+esc(t.titulo())+'"><span></span>';
+      const cb=li.querySelector('input'),sp=li.querySelector('span');
+      efecto(()=>{cb.checked=t.hecha();li.className=t.hecha()?'hecha':'';});   // modelo → vista
+      efecto(()=>{sp.textContent=t.titulo();});
+      cb.addEventListener('change',()=>{t.hecha(cb.checked);cambios++;evaluar();});  // vista → modelo
+      ul.appendChild(li);});});
+    E.el.querySelector('.a10l1-nueva button').addEventListener('click',()=>{
+      const inp=E.el.querySelector('.a10l1-nueva input');const titulo=inp.value.trim();if(!titulo)return;
+      E.tareas([...E.tareas(),{id:E.tareas().length+1,titulo:obs(titulo),hecha:obs(false)}]);inp.value='';cambios++;evaluar();});
+  }
+
+  /* ---------- Comparar cada pantalla con sus datos ---------- */
+  function revisar(el,datos){
+    const p=datos.filter(t=>!t.hecha).length,errores=[];
+    el.querySelectorAll('.a10l1-mal').forEach(n=>n.classList.remove('a10l1-mal'));
+    const tit=el.querySelector('[data-sitio="titulo"]');
+    if(tit.textContent!=='Tareas ('+p+')'){errores.push('el título dice «'+tit.textContent+'»');tit.classList.add('a10l1-mal');}
+    const pie=el.querySelector('[data-sitio="pie"] b');
+    if(pie.textContent!==String(p)){errores.push('el pie dice '+pie.textContent);pie.classList.add('a10l1-mal');}
+    const lis=[...el.querySelectorAll('li')];
+    if(lis.length!==datos.length)errores.push('la lista muestra '+lis.length+' filas y hay '+datos.length+' tareas');
+    datos.forEach((t,i)=>{const li=lis[i];if(li&&(li.classList.contains('hecha')!==t.hecha)){errores.push('la fila «'+t.titulo+'» no está al día');li.classList.add('a10l1-mal');}});
+    return {p,errores};
+  }
+  function estado(id,r){
+    const n=q(id);
+    n.innerHTML=r.errores.length?'<span class="a10l1-ko">✗ La pantalla miente: '+esc(r.errores.join('; '))+'. Los datos dicen '+r.p+' pendientes.</span>'
+      :'<span class="a10l1-ok">✓ Todos los lugares coinciden con los datos ('+r.p+' pendientes).</span>';
+  }
+  function evaluar(){
+    codigo();
+    const rm=revisar(M.el,M.tareas);
+    const re=revisar(E.el,E.tareas().map(t=>({titulo:t.titulo(),hecha:t.hecha()})));
+    estado('#a10l1-em',rm);estado('#a10l1-ee',re);
+    const faltan=lineas().filter(x=>!x).length;
+    q('#a10l1-out').innerHTML=(cambios?'Llevas '+cambios+' cambio'+(cambios===1?'':'s')+'. ':'Cambia algo en cualquiera de las dos listas. ')+
+      'A mano, cada manejador tiene que acordarse de los <b>3 lugares</b> que muestran el número de pendientes'+(faltan?' y ahora te '+(faltan===1?'falta 1 línea':'faltan '+faltan+' líneas')+': '+(rm.errores.length?'la pantalla ya miente':'todavía no se nota, pero basta con un cambio')+'.':'; con las tres líneas escritas coincide, hasta que alguien agregue un cuarto lugar.')+
+      ' Con enlace de datos no hay líneas de actualización: cada lugar declara qué muestra y se corrige solo, también cuando el cambio viene del código.';
+  }
+  function reiniciar(){cambios=0;armarManual();armarEnlace();evaluar();}
+  q('#a10l1-todas').addEventListener('click',()=>{todasManual();E.tareas().forEach(t=>t.hecha(true));cambios++;evaluar();});
+  q('#a10l1-reiniciar').addEventListener('click',reiniciar);
+  ['#a10l1-l1','#a10l1-l2','#a10l1-l3'].forEach(s=>q(s).addEventListener('change',evaluar));
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const L=window.Lab;
+  const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const TTL=10;
+  let W=[],vueltas=[],actual=-1,fin=false,error=false,total=0;
+
+  /* Arma la lista de vigilantes y simula qué expresiones cambian en cada vuelta. Cada vigilante tiene
+     'sucioEn': el conjunto de vueltas en que su valor difiere del último visto. */
+  function preparar(){
+    const n=+q('#a10l2-n').value,ev=q('#a10l2-ev').value,dep=q('#a10l2-dep').checked,loop=q('#a10l2-loop').checked;
+    W=[];
+    const add=(nombre,sucioEn)=>W.push({nombre,sucio:new Set(sucioEn||[]),visto:false,estado:0});
+    // El contador: con «dep» es una variable que actualiza la función de otro vigilante, revisada antes que las filas.
+    if(dep)add('pendientes (variable)',ev==='tecla'?[]:[2]);
+    if(loop)add('lista.filtrar()',Array.from({length:TTL+1},(_,i)=>i+1));
+    for(let i=0;i<n;i++){
+      add('tarea '+(i+1)+': casilla',ev==='marcar'&&i===1?[1]:[]);
+      add('tarea '+(i+1)+': título',[]);
+    }
+    add('lista.nueva (el campo)',ev==='tecla'?[1]:[]);
+    if(!dep)add('lista.pendientes()',ev==='tecla'?[]:[1]);
+    if(ev==='http'){add('tarea '+(n+1)+': casilla (nueva)',[]);add('tarea '+(n+1)+': título (nueva)',[]);}
+    actual=-1;fin=false;error=false;total=0;
+    recalcular();dibujar();texto();
+  }
+  function recalcular(){
+    const ev=q('#a10l2-ev').value;
+    vueltas=[];
+    for(let v=1;v<=TTL;v++){
+      const activos=W.filter(w=>!(ev==='http'&&w.nombre.includes('(nueva)')&&v===1));
+      const sucios=activos.filter(w=>esSucio(w,v)).length;
+      vueltas.push({n:activos.length,sucios,v});
+      if(sucios===0)return;
+    }
+    vueltas.push({error:true});
+  }
+  function esSucio(w,v){
+    const ev=q('#a10l2-ev').value;
+    if(ev==='http'&&w.nombre.includes('(nueva)'))return v===2;
+    if(ev==='http'&&w.nombre==='pendientes (variable)')return v===2;
+    return w.sucio.has(v);
+  }
+  function paso(){
+    if(fin)return;
+    actual++;
+    const vu=vueltas[actual];
+    if(!vu||vu.error){error=!!(vu&&vu.error);fin=true;actual=Math.min(actual,vueltas.length-1);dibujar();texto();return;}
+    total+=vu.n;
+    if(vu.sucios===0)fin=true;
+    dibujar();texto();
+  }
+  function todo(){let g=0;while(!fin&&g++<20)paso();}
+
+  let redibujar=null;
+  function dibujar(){if(redibujar)redibujar();}
+  redibujar=L.canvasWidget(q('#a10l2-c'),w=>{const n=W.length,cols=Math.max(1,Math.floor((w-8)/(n>200?7:n>40?14:Math.min(46,(w-8)/Math.max(n,1))))),filas=Math.ceil(n/cols);const t=(w-8)/cols;return Math.min(1.2,Math.max(0.04,(filas*t+8)/w));},(ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);
+    const n=W.length;if(!n)return;
+    const tam=n>200?7:n>40?14:Math.min(46,(w-8)/n);
+    const cols=Math.max(1,Math.floor((w-8)/tam)),t=(w-8)/cols,g=t>10?2:1;
+    let vu=actual>=0?vueltas[actual]:null;if(vu&&vu.error)vu=vueltas[actual-1];const ev=q('#a10l2-ev').value;
+    W.forEach((wa,i)=>{
+      const x=4+(i%cols)*t,y=4+Math.floor(i/cols)*t;
+      let c=L.tok('--line');
+      const inactiva=ev==='http'&&wa.nombre.includes('(nueva)')&&actual===0;
+      if(vu&&!vu.error&&!inactiva)c=esSucio(wa,vu.v)?L.tok('--warm'):L.tok('--accent');
+      if(inactiva&&vu)c=L.tok('--line');
+      ctx.fillStyle=c;ctx.fillRect(x,y,t-g,t-g);
+      if(t>=40){ctx.fillStyle=L.tok('--card');ctx.font='600 10px '+L.tok('--f-mono');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x+(t-g)/2,y+(t-g)/2);}
+    });
+  });
+
+  function texto(){
+    const v=q('#a10l2-v');
+    v.innerHTML=vueltas.slice(0,actual+1).map(x=>x.error?'<span class="error">error: más de 10 vueltas</span>':
+      '<span class="'+(x.sucios?'sucia':'limpia')+'">vuelta '+x.v+': '+nf(x.n)+' revisados, '+x.sucios+' sucio'+(x.sucios===1?'':'s')+'</span>').join('')||'<span>todavía no empezó: pulsa «Siguiente vuelta»</span>';
+    const n=W.length,ev=q('#a10l2-ev').value;
+    const evt={marcar:'Al marcar «Pagar la luz», ng-model cambia el dato dentro de $apply y empieza la digestión.',tecla:'Cada letra en el campo nuevo dispara una digestión completa, aunque solo cambió un vínculo.',http:'La respuesta de $http llega dentro de $apply: el contador cambia y ng-repeat crea los dos vigilantes de la fila nueva, que se revisan por primera vez en la vuelta siguiente.'}[ev];
+    let s='<b>'+nf(n)+' vigilantes.</b> '+evt+' ';
+    if(actual<0){}
+    else if(error)s+='<b class="warn">AngularJS se rinde: «10 $digest() iterations reached. Aborting!».</b> La expresión que devuelve un arreglo nuevo nunca es igual a la anterior, así que ninguna vuelta sale limpia. Llevaba '+nf(total)+' comparaciones.';
+    else if(fin)s+='<b>Terminó en '+(actual+1)+' vueltas: '+nf(total)+' comparaciones</b> para '+(ev==='tecla'?'una sola letra':ev==='marcar'?'una sola casilla':'una sola tarea nueva')+'. La última vuelta no encontró nada sucio: solo sirve para confirmar que todo está estable.'+(q('#a10l2-dep').checked&&ev!=='tecla'?' La variable del contador obligó a una vuelta más: su vigilante se revisó antes de que otra función la cambiara.':'')+(n>=4000?' Con tantas filas, cada tecla recorre miles de vigilantes: es el límite de unos 2.000 que sugería Hevery.':'');
+    else s+='Vuelta '+(actual+1)+': '+nf(total)+' comparaciones hasta ahora. '+(vueltas[actual].sucios?'Hubo cambios, así que habrá otra vuelta entera.':'');
+    q('#a10l2-out').innerHTML=s;
+  }
+  q('#a10l2-paso').addEventListener('click',paso);
+  q('#a10l2-todo').addEventListener('click',todo);
+  q('#a10l2-re').addEventListener('click',preparar);
+  ['#a10l2-n','#a10l2-ev','#a10l2-dep','#a10l2-loop'].forEach(s=>q(s).addEventListener('change',preparar));
+  preparar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-3"]');
+  const q=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+  /* ---------- El inyector: este texto es el que se muestra y el que se ejecuta ---------- */
+  const FUENTE=`function crearInyector(avisar) {
+  const recetas = new Map();     // nombre → { deps, fabrica, vida }
+  const instancias = new Map();  // nombre → objeto ya creado (singletons)
+
+  function registrar(nombre, deps, fabrica, vida = 'singleton') {
+    recetas.set(nombre, { deps, fabrica, vida });
+    instancias.delete(nombre);
+  }
+
+  function obtener(nombre, camino = []) {
+    if (camino.includes(nombre)) {
+      throw new Error('dependencia circular: ' + [...camino, nombre].join(' → '));
+    }
+    const receta = recetas.get(nombre);
+    if (!receta) throw new Error('nadie registró ' + nombre);
+    if (receta.vida === 'singleton' && instancias.has(nombre)) {
+      avisar('reuso', nombre);
+      return instancias.get(nombre);
+    }
+    // primero las dependencias, de las hojas hacia la raíz
+    const args = receta.deps.map(d => obtener(d, [...camino, nombre]));
+    const objeto = receta.fabrica(...args);
+    if (receta.vida === 'singleton') instancias.set(nombre, objeto);
+    avisar('creo', nombre, receta.deps);
+    return objeto;
+  }
+
+  function vaciar() { instancias.clear(); }
+  return { registrar, obtener, vaciar };
+}`;
+  q('#a10l3-codigo').textContent=FUENTE;
+  const crearInyector=new Function('return '+FUENTE)();
+
+  /* ---------- Los servicios de la lista de tareas ---------- */
+  const TAREAS=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+  let eventos=[],cuenta={},resolucion=0;
+  const inj=crearInyector((tipo,nombre,deps)=>eventos.push({tipo,nombre,deps}));
+  function registrarTodo(){
+    const ciclo=q('#a10l3-ciclo').checked,falso=q('#a10l3-http').value==='HttpFalso',trans=q('#a10l3-trans').checked;
+    inj.registrar('Config',ciclo?['Registro']:[],()=>({base:'http://localhost:8000',id:(cuenta.Config=(cuenta.Config||0)+1)}));
+    inj.registrar('Registro',ciclo?['Config']:[],()=>({id:(cuenta.Registro=(cuenta.Registro||0)+1),info:m=>m}),trans?'transitorio':'singleton');
+    inj.registrar('Http',['Config'],falso
+      ?()=>({falso:true,get:url=>({estado:200,data:TAREAS})})
+      :cfg=>({falso:false,get:url=>({estado:200,data:TAREAS,url:cfg.base+url})}));
+    inj.registrar('ApiTareas',['Http','Config'],http=>({listar:()=>http.get('/api/v1/tareas'),http}));
+    inj.registrar('Lista',['ApiTareas','Registro'],(api,reg)=>({api,reg,id:(cuenta.Lista=(cuenta.Lista||0)+1)}),'transitorio');
+  }
+
+  /* ---------- Dibujo del grafo ---------- */
+  const POS={Lista:[210,40],ApiTareas:[110,130],Registro:[320,130],Http:[70,230],Config:[250,230]};
+  const BASE=[['Lista','ApiTareas'],['Lista','Registro'],['ApiTareas','Http'],['ApiTareas','Config'],['Http','Config']];
+  function dibujar(estados,orden){
+    const ciclo=q('#a10l3-ciclo').checked,falso=q('#a10l3-http').value==='HttpFalso';
+    const aristas=BASE.map(a=>[...a,false]);
+    if(ciclo){aristas.push(['Config','Registro',true],['Registro','Config',true]);}
+    const W=140,H=40;
+    let s='<defs><marker id="a10l3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="a10l3-flecha"/></marker></defs>';
+    aristas.forEach(([a,b,c])=>{
+      const [x1,y1]=POS[a],[x2,y2]=POS[b];
+      let ax=x1,ay=y1+H/2,bx=x2,by=y2-H/2;
+      if(Math.abs(y1-y2)<5){ax=x1+(x2>x1?W/2:-W/2);ay=y1+(c&&a==='Config'?-8:8);bx=x2+(x2>x1?-W/2:W/2);by=y2+(c&&a==='Config'?-8:8);}
+      if(c&&a==='Registro'){ax=x1-52;ay=y1+H/2;bx=x2+18;by=y2-H/2;}
+      if(c&&a==='Config'){ax=x1+50;ay=y1-H/2;bx=x2-20;by=y2+H/2;}
+      s+='<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" class="a10l3-arista'+(c?' ciclo':'')+'" marker-end="url(#a10l3-m)"/>';
+    });
+    Object.entries(POS).forEach(([n,[x,y]])=>{
+      const e=estados[n]||'',k=orden[n];
+      const sub=n==='Http'?(falso?'HttpFalso':'Http real'):n==='Registro'&&q('#a10l3-trans').checked?'transitorio':n==='Lista'?'componente':'singleton';
+      s+='<g class="a10l3-nodo '+e+'"><rect x="'+(x-W/2)+'" y="'+(y-H/2)+'" width="'+W+'" height="'+H+'" rx="8"/>'+
+        '<text x="'+x+'" y="'+(y-1)+'" text-anchor="middle">'+n+'</text><text class="a10l3-sub" x="'+x+'" y="'+(y+13)+'" text-anchor="middle">'+sub+'</text>'+
+        (k?'<text class="a10l3-n" x="'+(x+W/2-10)+'" y="'+(y-H/2+14)+'" text-anchor="middle">'+k+'</text>':'')+'</g>';
+    });
+    q('#a10l3-svg').innerHTML=s;
+  }
+
+  function resolver(){
+    eventos=[];resolucion++;
+    let lista=null,err=null;
+    try{lista=inj.obtener('Lista');}catch(e){err=e.message;}
+    const estados={},orden={};let k=0;
+    eventos.forEach(ev=>{if(ev.tipo==='creo'){estados[ev.nombre]='creado';orden[ev.nombre]=++k;}else if(!estados[ev.nombre])estados[ev.nombre]='reusado';});
+    if(err){const m=err.match(/: (.*)$/);if(m&&err.startsWith('dependencia')){const c=m[1].split(' → '),ult=c[c.length-1];c.slice(c.indexOf(ult)).forEach(n=>{estados[n]='falla';});}}
+    dibujar(estados,orden);
+    const log=q('#a10l3-log');
+    log.innerHTML=eventos.map(ev=>ev.tipo==='creo'?'<li class="creo">creo '+ev.nombre+(ev.deps.length?' con '+ev.deps.join(' y '):'')+'</li>':'<li class="reuso">reutilizo '+ev.nombre+'</li>').join('')+(err?'<li class="mal">'+esc(err)+'</li>':'');
+    let s='';
+    if(err){s='<b class="warn">El inyector se detiene: '+esc(err)+'.</b> Para crear Config necesita Registro, y para crear Registro necesita Config: no hay por dónde empezar. El parámetro <code>camino</code> del inyector recuerda qué está construyendo y detecta el ciclo en lugar de quedarse en un bucle infinito.';}
+    else{
+      const r=lista.api.listar();
+      const creados=eventos.filter(e=>e.tipo==='creo').map(e=>e.nombre),reusados=eventos.filter(e=>e.tipo==='reuso').map(e=>e.nombre);
+      s='<b>Resolución '+resolucion+':</b> '+(creados.length?'creó '+creados.join(', '):'no creó nada')+(reusados.length?' y reutilizó '+reusados.join(', '):'')+'. ';
+      s+='Lista número '+lista.id+' recibió el Registro número '+lista.reg.id+'. ';
+      s+=lista.api.http.falso?'Al cargar, <code>listar()</code> devolvió las tres tareas fijas de HttpFalso <b>sin tocar la red</b>: ni Lista ni ApiTareas cambiaron una línea. ':'Al cargar, <code>listar()</code> pidió <code>GET '+esc(r.url)+'</code> (simulado) y recibió '+r.data.length+' tareas. ';
+      s+=resolucion===1?'Pulsa «Resolver Lista» otra vez: los singletons se reutilizan.':(q('#a10l3-trans').checked?'Registro es transitorio: hay uno nuevo en cada resolución.':'Los singletons (Config, Http, ApiTareas, Registro) se crearon una sola vez; solo Lista, que es un componente, es nueva cada vez.');
+    }
+    q('#a10l3-out').innerHTML=s;
+  }
+  function reconfigurar(){registrarTodo();inj.vaciar();cuenta={};resolucion=0;eventos=[];q('#a10l3-log').innerHTML='';dibujar({},{});
+    q('#a10l3-out').innerHTML='Contenedor vacío, con las recetas registradas. Pulsa «Resolver Lista» y mira en qué orden se crean los servicios.';}
+  q('#a10l3-resolver').addEventListener('click',resolver);
+  q('#a10l3-vaciar').addEventListener('click',reconfigurar);
+  ['#a10l3-http','#a10l3-trans','#a10l3-ciclo'].forEach(s=>q(s).addEventListener('change',reconfigurar));
+  reconfigurar();
+})();
+</script>
+</body>
+</html>

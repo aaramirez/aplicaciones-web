@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Las soluciones del servidor · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="soluciones-del-servidor">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 16</span><h1>Las soluciones del servidor (1995-2005)</h1><p class="lede">CGI dejó tres problemas: un proceso que nace y muere en cada visita, un servidor que no recuerda a nadie y un HTML enterrado en los print. En diez años, FastCGI, PHP, ASP, los servlets, las cookies y los primeros frameworks los resolvieron, y de paso nacieron cuatro patrones que siguen dentro de cualquier framework de servidor: Template View, Front Controller, MVC de servidor y Post/Redirect/Get.</p></header>
+<section><h2>FastCGI y mod_perl: mantener el proceso vivo</h2><div class="prose"><p>El capítulo 2 terminó con tres problemas de CGI. El primero era el costo: cada petición lanzaba un proceso, arrancaba un intérprete y abría una conexión a la base de datos, para tirarlo todo a la basura unos milisegundos después. La solución es obvia en cuanto se dice: <b>no dejar morir al proceso</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Volvamos a la recepción del estudio contable del capítulo 2, la que contrataba un contador nuevo para cada cliente. La mejora es contratar a ocho contadores de planta. Llegan a las ocho de la mañana, ordenan su escritorio una vez y atienden a un cliente tras otro durante todo el día. La recepcionista ya no espera a que alguien se instale: le pasa la ficha al primero que esté libre. Si llegan más clientes que contadores, esperan en una fila, pero nadie paga la instalación de nuevo.</p></div><div class="prose"><p>En 1996 aparecieron dos maneras de hacerlo. <b>FastCGI</b>, de la empresa Open Market, cuya especificación firmó Mark R. Brown en abril de 1996, mantiene un grupo de procesos de la aplicación corriendo aparte del servidor web. El servidor les pasa cada petición por un <b>socket</b> (<i>socket</i>, un canal de comunicación entre procesos) con las mismas variables de CGI, y el proceso responde y se queda esperando la siguiente. El programa casi no cambia: el código de CGI pasa a estar dentro de un bucle que atiende petición tras petición.</p><p><b>mod_perl</b>, cuya primera versión publicó Gisle Aas en marzo de 1996 y que Doug MacEachern y Andreas König convirtieron en proyecto, fue más lejos: metió el intérprete de Perl <b>dentro</b> del propio servidor Apache, como un módulo. El script se compila una vez y queda cargado en la memoria del servidor; cada petición solo ejecuta el código ya compilado. Es más rápido todavía, pero mezcla la aplicación con el servidor: un error en el script puede tumbar el servidor entero, y cada proceso de Apache carga con el peso de Perl aunque esté sirviendo una imagen.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 350" style="min-width:680px" role="img" aria-label="Tres formas de correr el programa. A la izquierda, CGI: por cada petición el servidor web lanza un proceso nuevo que nace y muere; se paga el arranque y el trabajo. En el centro, FastCGI: un grupo fijo de procesos vivos, separados del servidor, que reciben las peticiones por un socket; se paga solo el trabajo. A la derecha, el módulo embebido como mod_perl o mod_php: el intérprete vive dentro del servidor; se paga solo el trabajo, pero un error del programa afecta al servidor.">
+<defs><marker id="w3d1-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">CGI (1993)</text>
+<text x="310" y="22" class="t t-xs t-b k-enl">FASTCGI (1996)</text>
+<text x="600" y="22" class="t t-xs t-b k-tra">MÓDULO EMBEBIDO: MOD_PERL, MOD_PHP</text>
+<rect x="20" y="34" width="260" height="40" rx="8" class="d-sis"/>
+<text x="150" y="59" class="t t-s t-b" text-anchor="middle">servidor web</text>
+<path d="M70 76V118M150 76V118M230 76V118" class="ln ln-d" marker-end="url(#w3d1-fl)"/>
+<g class="t t-s t-mono" text-anchor="middle">
+<rect x="30" y="120" width="80" height="34" rx="6" class="caja" style="stroke-dasharray:4 3"/><text x="70" y="141">perl #1</text>
+<rect x="115" y="120" width="70" height="34" rx="6" class="caja" style="stroke-dasharray:4 3;opacity:.6"/><text x="150" y="141" style="opacity:.6">perl #2</text>
+<rect x="190" y="120" width="80" height="34" rx="6" class="caja" style="stroke-dasharray:4 3;opacity:.35"/><text x="230" y="141" style="opacity:.5">perl #3</text>
+</g>
+<text x="150" y="176" class="t t-s t-m" text-anchor="middle">uno por petición: nace, responde y muere</text>
+<rect x="310" y="34" width="260" height="40" rx="8" class="d-sis"/>
+<text x="440" y="59" class="t t-s t-b" text-anchor="middle">servidor web</text>
+<path d="M440 76V106" class="ln" style="stroke-width:2" marker-end="url(#w3d1-fl)"/>
+<text x="448" y="96" class="t t-s t-m">socket</text>
+<rect x="320" y="110" width="240" height="56" rx="10" class="c-enl"/>
+<g class="t t-s t-mono" text-anchor="middle">
+<rect x="330" y="122" width="50" height="32" rx="5" class="caja"/><text x="355" y="142">app</text>
+<rect x="388" y="122" width="50" height="32" rx="5" class="caja"/><text x="413" y="142">app</text>
+<rect x="446" y="122" width="50" height="32" rx="5" class="caja"/><text x="471" y="142">app</text>
+<rect x="504" y="122" width="50" height="32" rx="5" class="caja"/><text x="529" y="142">app</text>
+</g>
+<text x="440" y="186" class="t t-s t-m" text-anchor="middle">grupo fijo de procesos que no mueren</text>
+<rect x="600" y="34" width="260" height="132" rx="8" class="d-sis"/>
+<text x="730" y="59" class="t t-s t-b" text-anchor="middle">servidor web (Apache)</text>
+<rect x="630" y="86" width="200" height="60" rx="8" class="c-tra"/>
+<text x="730" y="110" class="t t-s t-b k-tra" text-anchor="middle">intérprete de Perl o PHP</text>
+<text x="730" y="128" class="t t-s" text-anchor="middle">cargado una vez, adentro</text>
+<text x="730" y="186" class="t t-s t-m" text-anchor="middle">el programa vive dentro del servidor</text>
+<g class="t t-s">
+<text x="20" y="222" class="t-b">En cada petición se paga:</text>
+<rect x="20" y="232" width="150" height="16" rx="3" style="fill:var(--muted);opacity:.5"/><rect x="170" y="232" width="50" height="16" rx="3" style="fill:var(--c-tra)"/>
+<text x="20" y="266">arrancar el intérprete + el trabajo</text>
+<text x="20" y="292" class="k-red t-b">− lento y con mucha memoria</text>
+<text x="20" y="310">+ simple, y un error muere con el proceso</text>
+<text x="310" y="222" class="t-b">En cada petición se paga:</text>
+<rect x="310" y="232" width="50" height="16" rx="3" style="fill:var(--c-tra)"/>
+<text x="310" y="266">solo el trabajo</text>
+<text x="310" y="292" class="k-enl t-b">+ rápido y aislado del servidor</text>
+<text x="310" y="310">− hay que administrar el grupo de procesos</text>
+<text x="600" y="222" class="t-b">En cada petición se paga:</text>
+<rect x="600" y="232" width="46" height="16" rx="3" style="fill:var(--c-tra)"/>
+<text x="600" y="266">solo el trabajo (sin socket)</text>
+<text x="600" y="292" class="k-tra t-b">+ lo más rápido</text>
+<text x="600" y="310">− un error puede tumbar el servidor</text>
+</g>
+<text x="20" y="340" class="t t-s t-m">Gris: arrancar el intérprete; morado: el trabajo útil. Hoy: PHP-FPM y los servidores WSGI siguen la idea de FastCGI.</text>
+</svg></div><figcaption><b>Tres formas de correr el programa.</b> Tres columnas con el servidor web arriba y el programa abajo. A la izquierda, CGI: por cada petición el servidor lanza un proceso nuevo (las cajas punteadas que aparecen y desaparecen) y espera su salida. En el centro, FastCGI: un grupo fijo de procesos de la aplicación, separados del servidor, que reciben las peticiones por un socket y no mueren. A la derecha, el módulo embebido (mod_perl, mod_php): el intérprete vive dentro del propio servidor. Debajo de cada columna, qué se paga en cada petición: arranque y trabajo en CGI; solo trabajo en las otras dos.</figcaption></figure><div class="prose"><p>Los procesos que no mueren traen una consecuencia que va a ser central en el resto del curso: <b>ahora la memoria sobrevive entre peticiones</b>. Una lista de tareas puede vivir en una variable del proceso, una conexión a la base de datos se abre una vez y se reutiliza, un cálculo caro se guarda para la próxima. Y también aparece un riesgo nuevo: si dos peticiones se atienden al mismo tiempo en el mismo proceso, pueden pisarse los datos, y hay que protegerlos. El código de ejemplo de este capítulo lo hace con un candado (<code>threading.Lock</code>).</p><p>La idea se volvió el estándar. En Python, la interfaz <b>WSGI</b> (<i>Web Server Gateway Interface</i>, interfaz de pasarela entre servidor web y aplicación), propuesta por Phillip J. Eby en 2003 en el PEP 333, define la aplicación como una función que recibe un diccionario <code>environ</code>, con los mismos nombres de variables de CGI, y la deja viva dentro de un servidor como Gunicorn o uWSGI. PHP la tiene en PHP-FPM, un administrador de procesos FastCGI que hoy está detrás de buena parte de los sitios en PHP. La carpeta <code>cap03-servidor</code> del código de ejemplo es una aplicación WSGI escrita con <code>wsgiref</code>, el servidor WSGI de la biblioteca estándar de Python.</p></div></section>
+<section><h2>PHP (1995): el código dentro del HTML</h2><div class="prose"><p>El segundo problema de CGI era el HTML enterrado en los <code>print</code>. La solución que más se extendió vino de un programador danés-canadiense, Rasmus Lerdorf. En junio de 1995 publicó en un grupo de noticias sus <i>Personal Home Page Tools</i> (herramientas para páginas personales), unos programas en C que había escrito para su propio sitio: un contador de visitas, un libro de visitas, un procesador de formularios. La idea clave no era ninguna herramienta, sino el formato: en lugar de un programa que imprime HTML, <b>un archivo HTML con pedazos de programa adentro</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un CGI es una carta dictada palabra por palabra, como vimos en el capítulo 2. PHP es un formulario impreso con huecos: «Estimada ____, su saldo al día ____ es de ____». El diseñador hace el formulario con su letra y sus márgenes; el programa solo llena los huecos. Para cambiar la tipografía se toca el formulario, no el programa.</p></div><div class="prose"><p>La lista de tareas en PHP, del archivo <code>para-leer/tareas.php</code> del código de ejemplo, se ve así en su parte visible:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;h1&gt;Mis tareas&lt;/h1&gt;</span>
+<span class="ln">&lt;ul&gt;</span>
+<span class="ln">&lt;?php foreach ($_SESSION['tareas'] as $t): ?&gt;</span>
+<span class="ln">  &lt;li&gt;</span>
+<span class="ln">    &lt;?= $t['hecha'] ? '&lt;s&gt;' . e($t['titulo']) . '&lt;/s&gt;' : e($t['titulo']) ?&gt;</span>
+<span class="ln">  &lt;/li&gt;</span>
+<span class="ln">&lt;?php endforeach; ?&gt;</span>
+<span class="ln">&lt;/ul&gt;</span>
+<span class="ln">&lt;form method="post"&gt;</span>
+<span class="ln">  &lt;input name="titulo" value="Regar las plantas"&gt; &lt;button&gt;Agregar&lt;/button&gt;</span>
+<span class="ln">&lt;/form&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Todo lo que está fuera de <code>&lt;?php ... ?&gt;</code> es HTML que sale tal cual; lo de adentro es código. <code>&lt;?= ... ?&gt;</code> imprime un valor, y <code>e()</code> es una función de dos líneas que escapa el texto con <code>htmlspecialchars</code>. El archivo se lee de arriba abajo como la página que va a producir. Un diseñador puede abrirlo y reconocer su HTML, y un principiante puede empezar con una página estática y agregarle una línea de código. Esa curva de entrada suavísima explica casi todo el éxito de PHP.</p><p>En 1997, Andi Gutmans y Zeev Suraski, dos estudiantes israelíes, reescribieron el analizador, y en junio de 1998 salió PHP 3, con un nombre nuevo que es un acrónimo recursivo: <i>PHP: Hypertext Preprocessor</i>. PHP 4 (2000) estrenó el motor Zend, y el módulo <code>mod_php</code> lo metió dentro de Apache, como mod_perl. A diferencia de los servlets que vienen después, PHP mantuvo una regla de CGI: <b>cada petición empieza en limpio</b>. El proceso sobrevive, pero las variables del programa no; lo que deba recordarse va a una sesión o a una base de datos. Esa regla, que se llama <i>share nothing</i> (no compartir nada), lo hace fácil de escalar: cualquier proceso puede atender cualquier petición.</p><p>Martin Fowler le puso nombre al patrón en su libro <i>Patterns of Enterprise Application Architecture</i> (2002): <b>Template View</b> (vista de plantilla), una página HTML con marcadores que se reemplazan por datos al atender cada petición. El mismo libro advierte el riesgo que se ve en el ejemplo: como la plantilla admite cualquier código, es tentador poner la lógica ahí, y la plantilla se convierte en el CGI de antes con otro orden.</p></div><figure class="fig fig-esquema" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 350" style="min-width:680px" role="img" aria-label="Template View. A la izquierda, los datos que prepara el programa: una tabla con id, título y si está hecha, para las tres tareas iniciales y Regar las plantas. En el centro, la plantilla: HTML con huecos para el bucle, la marca y el título. A la derecha, la página que sale, con una fila por tarea. Debajo, la misma idea en cuatro sintaxis: PHP, ASP y Rails, JSP y las plantillas con dobles llaves.">
+<defs><marker id="w3d2-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-tra">① LOS DATOS (EL PROGRAMA)</text>
+<rect x="20" y="32" width="220" height="150" rx="10" class="c-tra"/>
+<g class="t t-s t-mono">
+<text x="32" y="54" class="t-b">id  hecha  titulo</text>
+<text x="32" y="78">1   no     Comprar pan</text>
+<text x="32" y="98">2   sí     Pagar la luz</text>
+<text x="32" y="118">3   no     Llamar a la abuela</text>
+<text x="32" y="138">4   no     Regar las plantas</text>
+</g>
+<text x="32" y="168" class="t t-s t-m">sin una sola etiqueta HTML</text>
+<path d="M244 108H262" class="ln" style="stroke-width:2" marker-end="url(#w3d2-fl)"/>
+<text x="268" y="22" class="t t-xs t-b k-apl">② LA PLANTILLA (EL DISEÑO)</text>
+<rect x="268" y="32" width="300" height="150" rx="10" class="c-apl"/>
+<g class="t t-s t-mono">
+<text x="280" y="56">&lt;h1&gt;Mis tareas&lt;/h1&gt;</text>
+<text x="280" y="76">&lt;ul&gt;</text>
+<text x="280" y="96" class="k-tra" style="font-weight:700">&lt;?php foreach ($tareas as $t): ?&gt;</text>
+<text x="292" y="116">&lt;li&gt;<tspan class="k-tra" style="font-weight:700">&lt;?= marca($t) ?&gt;</tspan></text>
+<text x="304" y="136"><tspan class="k-fis" style="font-weight:700">&lt;?= e($t['titulo']) ?&gt;</tspan>&lt;/li&gt;</text>
+<text x="280" y="156" class="k-tra" style="font-weight:700">&lt;?php endforeach; ?&gt;</text>
+<text x="280" y="174">&lt;/ul&gt;</text>
+</g>
+<path d="M572 108H590" class="ln" style="stroke-width:2" marker-end="url(#w3d2-fl)"/>
+<text x="596" y="22" class="t t-xs t-b k-casa">③ LA PÁGINA QUE SALE</text>
+<rect x="596" y="32" width="264" height="150" rx="10" class="d-casa"/>
+<text x="610" y="58" class="t t-b" style="font-size:15px">Mis tareas</text>
+<g class="t t-s t-mono">
+<text x="612" y="84">[ ] Comprar pan</text>
+<text x="612" y="104">[x] Pagar la luz</text>
+<text x="612" y="124">[ ] Llamar a la abuela</text>
+<text x="612" y="144">[ ] Regar las plantas</text>
+</g>
+<text x="610" y="170" class="t t-s t-m">el bucle repitió el &lt;li&gt; cuatro veces</text>
+<text x="20" y="218" class="t t-xs t-b t-m">EL MISMO HUECO EN CUATRO ÉPOCAS</text>
+<g class="t t-s">
+<rect x="20" y="228" width="200" height="56" rx="8" class="caja"/>
+<text x="32" y="248" class="t-b">PHP (1995)</text><text x="32" y="270" class="t-mono">&lt;?= $t['titulo'] ?&gt;</text>
+<rect x="232" y="228" width="200" height="56" rx="8" class="caja"/>
+<text x="244" y="248" class="t-b">ASP (1996), Rails (2004)</text><text x="244" y="270" class="t-mono">&lt;%= t.titulo %&gt;</text>
+<rect x="444" y="228" width="200" height="56" rx="8" class="caja"/>
+<text x="456" y="248" class="t-b">JSP (1999)</text><text x="456" y="270" class="t-mono">${t.titulo}</text>
+<rect x="656" y="228" width="204" height="56" rx="8" class="caja"/>
+<text x="668" y="248" class="t-b">Jinja, Blade, Handlebars</text><text x="668" y="270" class="t-mono">{{ t.titulo }}</text>
+</g>
+<text x="20" y="314" class="t t-s"><tspan class="k-tra t-b">morado</tspan>: lógica dentro de la plantilla (el bucle, la marca) · <tspan class="k-fis t-b">ámbar</tspan>: el dato del usuario, escapado con e()</text>
+<text x="20" y="336" class="t t-s t-m">Las plantillas modernas escapan solas: {{ t.titulo }} convierte &lt; en &amp;lt; sin que nadie lo pida.</text>
+</svg></div><figcaption><b>Template View: una plantilla con huecos.</b> A la izquierda, los datos que prepara el programa: la lista de tareas como una tabla con id, título y si está hecha. En el centro, la plantilla: HTML normal con tres huecos marcados (el bucle que repite cada <code>&lt;li&gt;</code>, el título y la marca de hecha). A la derecha, la página que sale: el mismo HTML con los huecos llenos, una fila por tarea, y el título escapado. Debajo, la misma idea en cuatro sintaxis de épocas distintas: <code>&lt;?= $t['titulo'] ?&gt;</code> en PHP, <code>&lt;%= t.titulo %&gt;</code> en ASP y en Rails, <code>${t.titulo}</code> en JSP y <code>{{ t.titulo }}</code> en Jinja, Blade o Handlebars.</figcaption></figure><div class="prose"><p>Hoy PHP sigue entre los lenguajes más usados en servidores web, en buena medida porque con él está escrito WordPress, el sistema de gestión de contenido más extendido. El PHP moderno, con Laravel, se trata en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, cap. 8 «Lenguajes y frameworks del servidor».</p></div></section>
+<section><h2>ASP (1996), los servlets de Java (1997) y JSP</h2><div class="prose"><p>Las empresas grandes de software no se quedaron mirando. En diciembre de 1996, Microsoft publicó <b>ASP</b> (<i>Active Server Pages</i>, páginas activas de servidor) dentro de su servidor web IIS 3.0. Era la misma idea de PHP, con otra sintaxis: HTML con bloques <code>&lt;% ... %&gt;</code>, casi siempre escritos en VBScript, una variante de Visual Basic. Para millones de programadores que ya sabían Visual Basic, fue la puerta de entrada a la web.</p><p>Sun Microsystems llegó desde el otro extremo. En mayo de 1996 anunció los <b>servlets</b> (<i>servlets</i>, por analogía con los <i>applets</i> de Java que corrían en el navegador): clases de Java que atienden peticiones HTTP dentro de un programa llamado <b>contenedor de servlets</b> (<i>servlet container</i>), y en junio de 1997 publicó el kit para desarrollarlos. El contenedor más conocido, Tomcat, pasó de Sun a la fundación Apache en 1999. Su modelo es distinto de todo lo anterior: el contenedor crea <b>una sola instancia</b> del servlet al arrancar y la usa para todas las peticiones, cada una en su propio <b>hilo</b> (<i>thread</i>), una línea de ejecución dentro del mismo proceso. Los hilos son mucho más baratos que los procesos, así que un servidor Java atendía cientos de peticiones a la vez con poca memoria. El precio: todos los hilos comparten los datos del servlet y hay que sincronizarlos. El servlet del código de ejemplo lo muestra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">@WebServlet("/app/*")</span>
+<span class="ln">public class TareasServlet extends HttpServlet {</span>
+<span class="ln">    private final List&lt;Tarea&gt; tareas = new ArrayList&lt;&gt;();   // vive mientras viva el servidor</span>
+<span class="ln"></span>
+<span class="ln">    @Override</span>
+<span class="ln">    protected void doGet(HttpServletRequest req, HttpServletResponse resp)</span>
+<span class="ln">            throws ServletException, IOException {</span>
+<span class="ln">        HttpSession sesion = req.getSession();                // crea la cookie JSESSIONID si hace falta</span>
+<span class="ln">        synchronized (tareas) {                               // un hilo a la vez</span>
+<span class="ln">            req.setAttribute("tareas", new ArrayList&lt;&gt;(tareas));</span>
+<span class="ln">        }</span>
+<span class="ln">        req.getRequestDispatcher("/WEB-INF/lista.jsp").forward(req, resp);   // la vista</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>doGet</code> atiende los GET y <code>doPost</code> los POST. La lista <code>tareas</code> es un campo de la clase: se crea una vez y dura lo que dure el servidor, algo imposible en CGI. <code>synchronized</code> garantiza que un solo hilo la toque a la vez. Y la última línea no escribe HTML: le pasa los datos a una página <b>JSP</b> (<i>JavaServer Pages</i>), la respuesta de Sun a ASP y PHP, publicada en 1999, que es una plantilla con huecos como <code>${t.titulo}</code>. Ese reparto (el servlet decide, la JSP muestra) es el germen del MVC de servidor, que viene en dos secciones.</p></div></section>
+<section><h2>ASP.NET WebForms y el ViewState: eventos de escritorio en la web</h2><div class="prose"><p>En 2002, junto con la plataforma .NET, Microsoft lanzó <b>ASP.NET</b> con un modelo de programación pensado para los millones de personas que hacían aplicaciones de escritorio en Visual Basic: <b>WebForms</b>. La promesa era que programar para la web se sintiera como programar una ventana de Windows. Se arrastraba un botón a la página, se hacía doble clic y se escribía qué pasaba al tocarlo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;asp:TextBox ID="Titulo" runat="server" Text="Regar las plantas" /&gt;</span>
+<span class="ln">&lt;asp:Button ID="Agregar" runat="server" Text="Agregar" OnClick="Agregar_Click" /&gt;</span>
+<span class="ln">&lt;asp:BulletedList ID="Lista" runat="server" /&gt;</span>
+<span class="ln"></span>
+<span class="ln">// en el archivo de código asociado (code-behind), en C#:</span>
+<span class="ln">protected void Agregar_Click(object sender, EventArgs e) {</span>
+<span class="ln">    Lista.Items.Add(Titulo.Text);</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>No hay URL, ni GET ni POST a la vista: hay controles con eventos. Por debajo, claro, HTTP seguía sin estado. Para fingir que la página «recordaba» sus controles entre un clic y otro, ASP.NET guardaba el estado de todos ellos (el texto de cada caja, los elementos de cada lista) en un campo oculto del formulario llamado <code>__VIEWSTATE</code>, codificado en Base64. Cada clic era un POST de la página a sí misma, una <b>devolución</b> (<i>postback</i>), que llevaba el ViewState completo al servidor; el servidor reconstruía los controles, disparaba el evento y devolvía la página con un ViewState nuevo.</p><p>Funcionaba, y miles de aplicaciones de empresa se hicieron así. Pero era una <b>abstracción con fugas</b> (<i>leaky abstraction</i>): esconder HTTP no lo hace desaparecer. El ViewState de una página con una tabla grande pesaba decenas o cientos de kilobytes, que viajaban de ida y vuelta en cada clic. El botón Atrás del navegador y los marcadores se comportaban de forma extraña, porque todo pasaba en el mismo URL. Y el HTML que generaban los controles era difícil de dominar con CSS. En 2009, Microsoft publicó ASP.NET MVC, que volvía a URL claras y plantillas, y el ASP.NET Core actual ya no incluye WebForms. La lección quedó: los modelos que esconden la web terminan peleando con ella. La misma tensión vuelve en la parte 3, cuando los frameworks del cliente intenten que el navegador se comporte como una aplicación de escritorio.</p></div></section>
+<section><h2>Cookies y sesiones: cómo la web aprende a recordar</h2><div class="prose"><p>El tercer problema, el más profundo, era que HTTP no recuerda a nadie. Sin eso no hay carrito de compras, ni «hola, Ana», ni lista de tareas propia. La solución salió de Netscape. En junio de 1994, Lou Montulli, un programador del equipo del navegador, buscaba cómo hacer un carrito de compras para un cliente de la empresa y propuso que el servidor pudiera dejarle al navegador un pequeño dato para que se lo devolviera en cada petición siguiente. Lo llamó <b>cookie</b> (galleta), por las <i>magic cookies</i> de Unix, datos que un programa recibe y devuelve sin abrirlos. La versión 0.9 de Netscape Navigator, del 13 de octubre de 1994, ya las aceptaba.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es el número que te dan en el guardarropa de un teatro. Tú dejas el abrigo; te devuelven una ficha con el 47. La ficha no dice nada de ti ni de tu abrigo: es solo un número. Al salir la muestras y te traen tu abrigo, porque el guardarropa tiene anotado qué cuelga en el gancho 47. Si pierdes la ficha, para ellos eres un desconocido; si alguien te la roba, se lleva tu abrigo.</p></div><div class="prose"><p>El mecanismo son dos cabeceras. El servidor manda, en una respuesta, <code>Set-Cookie: sesion=4f9a2c...; Path=/; HttpOnly</code>, y desde ahí el navegador agrega <code>Cookie: sesion=4f9a2c...</code> a cada petición que haga a ese sitio. Las cookies se normalizaron en el <a href="https://www.rfc-editor.org/rfc/rfc2109" target="_blank" rel="noopener">RFC 2109</a> (1997) y en su versión actual, el <a href="https://www.rfc-editor.org/rfc/rfc6265" target="_blank" rel="noopener">RFC 6265</a> (2011), con atributos que se fueron sumando por seguridad: <code>Expires</code> o <code>Max-Age</code> dicen hasta cuándo dura; <code>Secure</code>, que solo viaje por HTTPS; <code>HttpOnly</code> (Microsoft, 2002), que JavaScript no pueda leerla; y <code>SameSite</code> (2016), que no se mande en peticiones que vienen de otro sitio.</p><p>Una cookie podría guardar los datos mismos («la lista tiene cuatro tareas»), pero es mala idea: el usuario puede leerla y cambiarla, y viaja en cada petición. Lo que se hizo, y se sigue haciendo, es la <b>sesión</b> (<i>session</i>): la cookie lleva solo un <b>identificador de sesión</b> (<i>session ID</i>), un número al azar e imposible de adivinar, como la ficha del guardarropa, y el servidor guarda los datos en su memoria, en un archivo o en una base de datos, bajo ese número. PHP lo hace con <code>session_start()</code> y la cookie <code>PHPSESSID</code>; los servlets, con <code>req.getSession()</code> y la cookie <code>JSESSIONID</code>; el código de ejemplo de este capítulo, con una cookie que se llama <code>sesion</code> y un diccionario en memoria.</p></div><figure class="fig fig-flujo" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 470" style="min-width:680px" role="img" aria-label="Diagrama de secuencia del ciclo de una sesión, con el navegador, el servidor y su almacén de sesiones. La primera petición llega sin cookie; el servidor crea un identificador al azar y una entrada en el almacén, y responde con Set-Cookie. En la petición siguiente el navegador manda la cookie; el servidor busca el identificador en el almacén, encuentra visitas igual a 2 y responde con la página personalizada. Abajo, qué pasa si la cookie se borra y si alguien la copia.">
+<defs>
+<marker id="w3d3-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="w3d3-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker>
+</defs>
+<rect x="30" y="14" width="180" height="50" rx="12" class="d-casa"/>
+<text x="120" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<text x="120" y="54" class="t t-s" text-anchor="middle">guarda la cookie</text>
+<rect x="340" y="14" width="180" height="50" rx="12" class="d-sis"/>
+<text x="430" y="36" class="t t-xs t-b k-sis" text-anchor="middle">SERVIDOR</text>
+<text x="430" y="54" class="t t-s" text-anchor="middle">PHP, servlet, WSGI</text>
+<rect x="650" y="14" width="180" height="50" rx="12" class="c-enl"/>
+<text x="740" y="36" class="t t-xs t-b k-enl" text-anchor="middle">ALMACÉN DE SESIONES</text>
+<text x="740" y="54" class="t t-s" text-anchor="middle">memoria, archivo o base</text>
+<path d="M120 64V380M430 64V380M740 64V380" class="vida"/>
+<path d="M122 100H426" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d3-apl)"/>
+<text x="275" y="94" class="t t-s t-b k-apl" text-anchor="middle">① GET /tareas (sin cookie)</text>
+<path d="M432 140H736" class="ln" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#w3d3-enl)"/>
+<text x="585" y="134" class="t t-s t-b k-enl" text-anchor="middle">② crea 4f9a… = { visitas: 1 }</text>
+<path d="M428 180H124" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d3-apl)"/>
+<text x="275" y="174" class="t t-s t-b k-apl" text-anchor="middle">③ 200 OK + Set-Cookie: sesion=4f9a…</text>
+<text x="275" y="196" class="t t-s t-m" text-anchor="middle">HttpOnly; SameSite=Lax</text>
+<text x="275" y="224" class="t t-s t-m" text-anchor="middle">⋮  más tarde</text>
+<path d="M122 256H426" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d3-apl)"/>
+<text x="275" y="250" class="t t-s t-b k-apl" text-anchor="middle">④ GET /tareas + Cookie: sesion=4f9a…</text>
+<path d="M432 290H736" class="ln" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#w3d3-enl)"/>
+<text x="585" y="284" class="t t-s t-b k-enl" text-anchor="middle">⑤ busca 4f9a…</text>
+<path d="M736 316H434" class="ln ln-d" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#w3d3-enl)"/>
+<text x="585" y="310" class="t t-s k-enl" text-anchor="middle">{ visitas: 2 }</text>
+<path d="M428 350H124" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d3-apl)"/>
+<text x="275" y="344" class="t t-s t-b k-apl" text-anchor="middle">⑥ 200 OK: la página personalizada</text>
+<rect x="30" y="396" width="400" height="58" rx="8" class="caja"/>
+<text x="44" y="416" class="t t-s t-b">Si el navegador borra la cookie</text>
+<text x="44" y="434" class="t t-s t-m">llega sin ficha: el servidor no lo reconoce</text>
+<text x="44" y="448" class="t t-s t-m">y empieza otra sesión desde ①</text>
+<rect x="450" y="396" width="400" height="58" rx="8" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="464" y="416" class="t t-s t-b" style="fill:var(--warm)">Si alguien copia la cookie</text>
+<text x="464" y="434" class="t t-s">el servidor ve el mismo identificador y lo atiende</text>
+<text x="464" y="448" class="t t-s">como al dueño: por eso HTTPS y HttpOnly</text>
+</svg></div><figcaption><b>El ciclo de una sesión.</b> El navegador a la izquierda, el servidor en el centro y su almacén de sesiones a la derecha. ① La primera petición llega sin cookie. ② El servidor crea un identificador al azar y una entrada vacía en el almacén. ③ Responde con la página y <code>Set-Cookie: sesion=4f9a…</code>. ④ En la siguiente petición, el navegador manda <code>Cookie: sesion=4f9a…</code> sin que nadie se lo pida. ⑤ El servidor busca ese identificador en el almacén y encuentra lo que guardó: «visitas: 2». ⑥ Responde con la página personalizada. Abajo, en gris, qué pasa si la cookie se borra (el servidor no reconoce a nadie y empieza otra sesión) y si alguien la copia (el servidor no distingue al dueño del ladrón).</figcaption></figure><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una sesión por dentro: la cookie, el identificador y lo que guarda el servidor</h3></div><p class="hint">Dos navegadores (simulados) visitan la lista. Visita, agrega una tarea, borra las cookies o copia la cookie de un navegador al otro, y mira en cada paso las cabeceras <code>Set-Cookie</code> y <code>Cookie</code>, la cookie que guarda cada navegador y el almacén de sesiones del servidor.</p><style>
+[id="03-lab-2"] .w3l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="03-lab-2"] .w3l2-tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:780px){[id="03-lab-2"] .w3l2-tres{grid-template-columns:minmax(0,1fr)}}
+[id="03-lab-2"] .w3l2-nav{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;display:grid;gap:8px}
+[id="03-lab-2"] .w3l2-nav .btns{flex-direction:column;align-items:stretch}
+[id="03-lab-2"] .w3l2-nav .btns button{text-align:left}
+[id="03-lab-2"] .w3l2-jar{border:1px dashed var(--line);border-radius:8px;padding:6px 8px;font:500 .76rem var(--f-mono);overflow-wrap:anywhere;background:var(--paper)}
+[id="03-lab-2"] .w3l2-jar b{font:700 .66rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block}
+[id="03-lab-2"] .w3l2-pag{font:500 .85rem var(--f-body)}
+[id="03-lab-2"] .w3l2-pag ul{margin:4px 0;padding-left:1.2em}
+[id="03-lab-2"] .w3l2-srv{border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:10px}
+[id="03-lab-2"] table.w3l2-alm{border-collapse:collapse;width:100%;font:500 .74rem var(--f-mono)}
+[id="03-lab-2"] table.w3l2-alm th{font:700 .66rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}
+[id="03-lab-2"] table.w3l2-alm td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+[id="03-lab-2"] .w3l2-a{color:var(--c-red);font-weight:700}
+[id="03-lab-2"] .w3l2-b{color:var(--c-apl);font-weight:700}
+[id="03-lab-2"] pre.w3l2-http{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font:500 .76rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="03-lab-2"] .w3l2-cab{color:var(--accent);font-weight:700}
+[id="03-lab-2"] .w3l2-alerta{color:var(--warm);font-weight:700}
+</style>
+<div class="w3l2-tres">
+  <div class="w3l2-nav">
+    <span class="w3l2-rot w3l2-a">Navegador A</span>
+    <div class="w3l2-jar" id="w3l2-jarA"></div>
+    <div class="w3l2-pag" id="w3l2-pagA"></div>
+    <div class="btns" role="group" aria-label="Acciones del navegador A">
+      <button type="button" data-n="A" data-x="ver">GET /tareas</button>
+      <button type="button" data-n="A" data-x="agregar">Agregar «Regar las plantas»</button>
+      <button type="button" data-n="A" data-x="borrar">Borrar sus cookies</button>
+    </div>
+  </div>
+  <div class="w3l2-srv">
+    <span class="w3l2-rot">Almacén de sesiones del servidor</span>
+    <table class="w3l2-alm"><thead><tr><th>identificador</th><th>lo que guarda</th></tr></thead><tbody id="w3l2-alm"></tbody></table>
+    <pre class="w3l2-http" id="w3l2-http" aria-live="polite">Todavía no hubo peticiones.</pre>
+  </div>
+  <div class="w3l2-nav">
+    <span class="w3l2-rot w3l2-b">Navegador B</span>
+    <div class="w3l2-jar" id="w3l2-jarB"></div>
+    <div class="w3l2-pag" id="w3l2-pagB"></div>
+    <div class="btns" role="group" aria-label="Acciones del navegador B">
+      <button type="button" data-n="B" data-x="ver">GET /tareas</button>
+      <button type="button" data-n="B" data-x="agregar">Agregar «Regar las plantas»</button>
+      <button type="button" data-n="B" data-x="borrar">Borrar sus cookies</button>
+    </div>
+  </div>
+</div>
+<div class="btns" style="margin-top:10px"><button type="button" id="w3l2-robar">Copiar la cookie de A en B (robo de sesión)</button><button type="button" id="w3l2-reset">Empezar de nuevo</button></div>
+<div class="readout texto" id="w3l2-out" aria-live="polite"></div></div><div class="prose"><p>Fíjate en lo que muestra el último botón del laboratorio: el servidor reconoce <b>la ficha</b>, no a la persona. Quien tenga el identificador es, para el servidor, el dueño de la sesión. Por eso el identificador tiene que ser largo y aleatorio (el código de ejemplo usa <code>secrets.token_hex(16)</code>, 128 bits al azar), viajar solo por HTTPS, ir marcado <code>HttpOnly</code> y cambiarse al iniciar sesión. Cómo se implementan la autenticación y las sesiones hoy, con contraseñas, JWT u OAuth, está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, cap. 11 «Autenticación y autorización»; cómo se atacan, en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>, cap. 8 «Atacar la autenticación y las sesiones».</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mira tu cookie de sesión y lo que el servidor guarda con ella</h3></div><p>Vas a correr la versión del capítulo 3 de la lista y a mirar su cookie con las herramientas de desarrollador. Si no tienes el código, descárgalo como en la práctica del capítulo 1.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\tareas-ejemplo\cap03-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/tareas-ejemplo/cap03-servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre las DevTools (F12) en la pestaña <b>Red</b> y marca <b>Conservar registro</b> (<i>Preserve log</i>). Después abre <code>http://localhost:8000</code>.</span></li><li><span>Verás dos peticiones: <code>localhost</code>, con estado <code>302</code>, que te redirige a <code>/tareas</code>, y <code>tareas</code>. Haz clic en la primera y busca <code>Set-Cookie</code> en las cabeceras de la respuesta; después haz clic en <code>tareas</code> y busca <code>Cookie</code> en las cabeceras de la petición.</span></li><li><span>Abre <code>http://localhost:8000/sesion</code> y recárgala dos o tres veces.</span></li><li><span>En la pestaña <b>Aplicación</b> (<i>Application</i>; en Firefox, <b>Almacenamiento</b>), abre <b>Cookies</b> &gt; <code>http://localhost:8000</code>, borra la cookie <code>sesion</code> y vuelve a cargar <code>/sesion</code>.</span></li><li><span>Abre la misma dirección en una ventana privada o en otro navegador.</span></li></ol><p><b>Qué observar:</b> la primera respuesta, la redirección, trae <code>Set-Cookie: sesion=</code> seguido de 32 caracteres hexadecimales, con <code>HttpOnly</code> y <code>SameSite=Lax</code>; desde la petición siguiente, cada una lleva <code>Cookie: sesion=...</code> sin que la página haga nada. <code>/sesion</code> muestra la cookie, el identificador y lo que el servidor guarda con él, y el contador de visitas sube en cada recarga. Al borrar la cookie, el servidor no te reconoce: crea otra sesión y el contador vuelve a 1. La ventana privada tiene su propia sesión, pero ve las mismas tareas: en este ejemplo la lista es compartida y la sesión solo guarda las visitas y el último aviso.</p></div></section>
+<section><h2>Struts, Rails y Laravel: el MVC de servidor</h2><div class="prose"><p>Con procesos vivos, plantillas y sesiones, las aplicaciones crecieron, y apareció el problema siguiente: el orden. Una aplicación de cien páginas hecha con cien archivos PHP o cien servlets repetía en cada uno lo mismo (revisar la sesión, validar los datos, manejar los errores) y mezclaba otra vez la lógica con la presentación, ahora dentro de las plantillas. La respuesta fue tomar una idea vieja.</p><p>El patrón <b>Modelo-Vista-Controlador</b> (<i>Model-View-Controller</i>, MVC) lo había descrito Trygve Reenskaug en 1979, en el Xerox PARC, para las interfaces gráficas de Smalltalk: el <b>modelo</b> son los datos y sus reglas, la <b>vista</b> los muestra y el <b>controlador</b> recibe las acciones del usuario y decide qué hacer. A fines de los noventa, la especificación de JSP llamó <b>Model 2</b> a su versión web: un servlet como controlador, unas clases de Java como modelo y una JSP como vista. Y en mayo de 2000, Craig McClanahan donó a la fundación Apache <b>Struts</b>, el framework que convirtió esa receta en una estructura obligatoria y dominó el Java de empresa durante una década.</p><p>El centro de Struts es un <b>Front Controller</b> (controlador frontal): <b>una sola puerta de entrada</b> que recibe todas las peticiones, hace lo que es común a todas (sesión, seguridad, errores) y reparte cada una al controlador que le toca según la URL, leyendo una tabla de configuración. Fowler documentó el patrón en 2002 junto con Template View. Es la diferencia entre un edificio con cien puertas a la calle, cada una con su portero, y un edificio con una sola recepción que te dice a qué oficina ir.</p></div><figure class="fig fig-arquitectura" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 720 400" style="min-width:620px" role="img" aria-label="Front Controller y MVC de servidor. Arriba, en gris, la alternativa de la época: un archivo por página, cada uno con su propia copia de la sesión y los errores. Abajo, el recorrido de POST /tareas: entra por una sola puerta, el controlador frontal, que lee la sesión y consulta la tabla de rutas; la tabla dice que es de la función agregar; el controlador pide al modelo que guarde la tarea; y responde con una redirección 303. Para GET /tareas, el controlador listar le pasa los datos a la vista, que llena la plantilla y devuelve el HTML.">
+<defs>
+<marker id="w3d4-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="w3d4-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+</defs>
+<g class="apagado">
+<text x="20" y="20" class="t t-xs t-b">ANTES: UNA PUERTA POR PÁGINA</text>
+<rect x="20" y="28" width="150" height="40" rx="6" class="caja"/><text x="30" y="45" class="t t-s t-mono">tareas.php</text><text x="30" y="60" class="t t-s">sesión, errores, HTML</text>
+<rect x="180" y="28" width="150" height="40" rx="6" class="caja"/><text x="190" y="45" class="t t-s t-mono">agregar.php</text><text x="190" y="60" class="t t-s">sesión, errores, HTML</text>
+<rect x="340" y="28" width="150" height="40" rx="6" class="caja"/><text x="350" y="45" class="t t-s t-mono">marcar.php</text><text x="350" y="60" class="t t-s">sesión, errores, HTML</text>
+</g>
+<text x="20" y="100" class="t t-xs t-b">DESPUÉS: UNA SOLA PUERTA QUE REPARTE (POST /tareas)</text>
+<rect x="20" y="150" width="96" height="60" rx="10" class="d-casa"/>
+<text x="68" y="176" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<text x="68" y="194" class="t t-s t-mono" text-anchor="middle">POST /tareas</text>
+<path d="M118 180H152" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d4-apl)"/>
+<text x="135" y="172" class="t t-s t-b k-apl" text-anchor="middle">①</text>
+<rect x="156" y="140" width="150" height="80" rx="10" class="c-red" style="stroke-width:2"/>
+<text x="231" y="162" class="t t-xs t-b k-red" text-anchor="middle">CONTROLADOR FRONTAL</text>
+<text x="231" y="182" class="t t-s t-mono" text-anchor="middle">aplicacion()</text>
+<text x="231" y="200" class="t t-s" text-anchor="middle">lee la sesión una vez</text>
+<path d="M231 222V250" class="ln" style="stroke-width:2" marker-end="url(#w3d4-fl)"/>
+<text x="240" y="240" class="t t-s t-b">②</text>
+<rect x="156" y="254" width="174" height="98" rx="8" class="caja"/>
+<text x="166" y="272" class="t t-xs t-b t-m">TABLA RUTAS</text>
+<g class="t t-s t-mono">
+<text x="166" y="292">GET  /tareas → listar</text>
+<text x="166" y="310" class="k-red" style="font-weight:700">POST /tareas → agregar</text>
+<text x="166" y="328">POST …/alternar</text>
+<text x="166" y="344">GET  /sesion → …</text>
+</g>
+<path d="M308 180H342" class="ln" style="stroke-width:2" marker-end="url(#w3d4-fl)"/>
+<rect x="346" y="140" width="130" height="80" rx="10" class="c-tra"/>
+<text x="411" y="162" class="t t-xs t-b k-tra" text-anchor="middle">CONTROLADOR</text>
+<text x="411" y="182" class="t t-s t-mono" text-anchor="middle">agregar()</text>
+<text x="411" y="200" class="t t-s" text-anchor="middle">solo decide</text>
+<path d="M478 180H512" class="ln" style="stroke-width:2" marker-end="url(#w3d4-fl)"/>
+<text x="495" y="172" class="t t-s t-b">③</text>
+<rect x="516" y="140" width="184" height="80" rx="10" class="c-enl"/>
+<text x="608" y="162" class="t t-xs t-b k-enl" text-anchor="middle">④ MODELO</text>
+<text x="608" y="182" class="t t-s t-mono" text-anchor="middle">Estado.agregar()</text>
+<text x="608" y="200" class="t t-s" text-anchor="middle">valida y guarda la tarea</text>
+<path d="M411 138V118H68V146" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d4-apl)"/>
+<text x="240" y="113" class="t t-s t-b k-apl" text-anchor="middle">⑤ 303 See Other, Location: /tareas</text>
+<rect x="516" y="254" width="184" height="98" rx="10" class="c-apl"/>
+<text x="608" y="276" class="t t-xs t-b k-apl" text-anchor="middle">⑥ VISTA (para GET /tareas)</text>
+<text x="608" y="298" class="t t-s t-mono" text-anchor="middle">plantillas/lista.html</text>
+<text x="608" y="318" class="t t-s" text-anchor="middle">listar() le pasa los datos</text>
+<text x="608" y="336" class="t t-s" text-anchor="middle">y la plantilla arma el HTML</text>
+<path d="M440 222L514 270" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#w3d4-fl)"/>
+<path d="M608 354V378H68V212" class="ln ln-d" style="stroke:var(--c-apl);stroke-width:1.6" marker-end="url(#w3d4-apl)"/>
+<text x="380" y="372" class="t t-s k-apl" text-anchor="middle">el HTML de la lista</text>
+</svg></div><figcaption><b>Front Controller y MVC de servidor.</b> De izquierda a derecha, el recorrido de <code>POST /tareas</code>. ① Todas las peticiones entran por una sola puerta, el controlador frontal, que lee la sesión y consulta la tabla de rutas. ② La tabla dice que <code>POST /tareas</code> es de la función <code>agregar</code>. ③ El controlador <code>agregar</code> pide al modelo que guarde la tarea. ④ El modelo valida y la guarda. ⑤ El controlador elige qué responder: aquí, una redirección; para <code>GET /tareas</code>, la vista. ⑥ La vista llena la plantilla con los datos del modelo. Arriba, en gris, la alternativa de la época: un archivo PHP o un servlet por cada página, cada uno con su propia copia de la sesión y los errores.</figcaption></figure><div class="prose"><p>La carpeta <code>cap03-servidor</code> del código de ejemplo es un Front Controller de juguete. Toda petición entra por la función <code>aplicacion</code> y una tabla decide a quién llamar:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">RUTAS = [</span>
+<span class="ln">    ("GET",  r"/",                      redirigir_a_lista),</span>
+<span class="ln">    ("GET",  r"/tareas",                listar),</span>
+<span class="ln">    ("GET",  r"/sesion",                ver_sesion),</span>
+<span class="ln">    ("POST", r"/tareas",                agregar),</span>
+<span class="ln">    ("POST", r"/tareas/(\d+)/alternar", alternar),</span>
+<span class="ln">]</span>
+<span class="ln"></span>
+<span class="ln">def aplicacion(environ, start_response):</span>
+<span class="ln">    """La única puerta de entrada: todas las peticiones pasan por aquí."""</span>
+<span class="ln">    metodo, ruta = environ["REQUEST_METHOD"], environ.get("PATH_INFO", "/")</span>
+<span class="ln">    cabeceras = [("Content-Type", "text/html; charset=utf-8")]</span>
+<span class="ln">    # lo común a todas las páginas, una sola vez: la sesión</span>
+<span class="ln">    environ["tareas.id_sesion"], sesion = obtener_sesion(environ, cabeceras)</span>
+<span class="ln">    for metodo_ruta, patron, controlador in RUTAS:</span>
+<span class="ln">        m = re.fullmatch(patron, ruta)</span>
+<span class="ln">        if m and metodo_ruta == metodo:</span>
+<span class="ln">            estado, extra, cuerpo = controlador(environ, sesion, *m.groups())</span>
+<span class="ln">            break</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Agregar una página es agregar una fila. La sesión se resuelve una vez, en un solo lugar, para todas. Y cada controlador (<code>listar</code>, <code>agregar</code>) es corto porque solo decide: los datos están en la clase <code>Estado</code> (el modelo) y el HTML en <code>plantillas/</code> (la vista).</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La misma lista de tareas en CGI, PHP y un servlet con Front Controller, con el costo por petición</h3></div><p class="hint">Elige una arquitectura y una URL de la lista y mira por dónde pasa la petición, qué archivo la atiende y cuánto cuesta. Después sube el número de peticiones y compara el tiempo y la memoria de las tres. Los costos son valores ilustrativos de un servidor simulado, no mediciones.</p><style>
+[id="03-lab-1"] .w3l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="03-lab-1"] .w3l1-ruta{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:4px 0}
+[id="03-lab-1"] .w3l1-caja{border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:6px 9px;font:500 .8rem var(--f-display);min-width:0;flex:1 1 120px}
+[id="03-lab-1"] .w3l1-caja b{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="03-lab-1"] .w3l1-caja code{font-size:.78rem;overflow-wrap:anywhere}
+[id="03-lab-1"] .w3l1-caja.w3l1-on{border-color:var(--accent);background:var(--accent-soft)}
+[id="03-lab-1"] .w3l1-flecha{align-self:center;color:var(--muted);font:700 1rem var(--f-display)}
+[id="03-lab-1"] pre.w3l1-cod{margin:0;padding:8px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font:500 .78rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+[id="03-lab-1"] .w3l1-barras{display:grid;gap:8px}
+[id="03-lab-1"] .w3l1-fila{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 70px;gap:8px;align-items:center;font:500 .82rem var(--f-display)}
+[id="03-lab-1"] .w3l1-bar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+[id="03-lab-1"] .w3l1-bar i{display:block;height:100%;transition:width .3s}
+@media (prefers-reduced-motion: reduce){[id="03-lab-1"] .w3l1-bar i{transition:none}}
+[id="03-lab-1"] .w3l1-num{font:600 .8rem var(--f-mono);text-align:right}
+[id="03-lab-1"] .w3l1-sel{font-weight:700;color:var(--accent)}
+</style>
+<span class="w3l1-rot">Arquitectura</span>
+<div class="btns" id="w3l1-arq" role="group" aria-label="Arquitectura"><button type="button" data-a="cgi" aria-pressed="true">CGI en Perl (1993)</button><button type="button" data-a="php" aria-pressed="false">PHP con mod_php (2000)</button><button type="button" data-a="srv" aria-pressed="false">Servlet con Front Controller (2001)</button></div>
+<span class="w3l1-rot">La petición</span>
+<div class="btns" id="w3l1-url" role="group" aria-label="Petición"><button type="button" data-u="ver" aria-pressed="true">GET: ver la lista</button><button type="button" data-u="agregar" aria-pressed="false">POST: agregar «Regar las plantas»</button><button type="button" data-u="marcar" aria-pressed="false">POST: marcar «Comprar pan»</button></div>
+<span class="w3l1-rot">Por dónde pasa</span>
+<div class="w3l1-ruta" id="w3l1-ruta" aria-live="polite"></div>
+<pre class="w3l1-cod" id="w3l1-cod"></pre>
+<span class="w3l1-rot">Costo de una petición (ms, valores ilustrativos)</span>
+<div class="w3l1-barras" id="w3l1-costo"></div>
+<div class="legend" id="w3l1-ley" style="margin-top:6px"></div>
+<div class="ctls" style="margin-top:12px">
+  <label class="ctl">Peticiones por segundo <output id="w3l1-o-r"></output><input type="range" id="w3l1-r" min="5" max="500" step="5" value="50"></label>
+</div>
+<span class="w3l1-rot">Con esa carga (simulada)</span>
+<div class="w3l1-barras" id="w3l1-carga"></div>
+<div class="readout texto" id="w3l1-out" aria-live="polite"></div></div><div class="prose"><p>En julio de 2004, David Heinemeier Hansson publicó <b>Ruby on Rails</b>, que había extraído del código de Basecamp, una aplicación de gestión de proyectos. Rails tomó el MVC de Struts y le quitó la configuración: en lugar de tablas XML que decían qué controlador va con qué URL, usaba <b>convenciones</b> (<i>convention over configuration</i>). Una clase <code>TareasController</code> atiende <code>/tareas</code>, su acción <code>index</code> muestra la plantilla <code>index.html.erb</code>, y el modelo <code>Tarea</code> lee la tabla <code>tareas</code> de la base de datos sin escribir SQL, con el patrón <i>Active Record</i>. Un video de 2005 en el que se armaba un blog en quince minutos hizo más por su difusión que cualquier documento. Django, para Python, se publicó en julio de 2005 con ideas parecidas, y <b>Laravel</b>, de Taylor Otwell, cuya primera versión salió en junio de 2011, llevó el mismo estilo a PHP con su motor de plantillas Blade.</p><p>Los tres hacen lo mismo que la tabla <code>RUTAS</code> de arriba, con más cosas: un enrutador que traduce URL en controladores, un modelo que habla con la base de datos, plantillas con escape automático y protección contra los ataques más comunes. Las arquitecturas de servidor que vinieron después (capas, arquitectura limpia, hexagonal) se estudian en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, cap. 4 «Arquitecturas monolíticas».</p></div></section>
+<section><h2>Post/Redirect/Get: el formulario que no se envía dos veces</h2><div class="prose"><p>Queda un problema pequeño y molesto, que viste en la práctica del capítulo 2. Agregas «Regar las plantas», el servidor responde el POST con la lista actualizada, y unos minutos después aprietas F5 para refrescar. El navegador muestra un aviso: «¿Confirmar el reenvío del formulario?». Si aceptas, repite el último POST y la tarea queda dos veces. En una lista de tareas es una molestia; en un pago, es un cobro doble.</p><p>El problema está en qué es «la página» para el navegador. Recargar repite <b>la última petición</b> que produjo lo que estás viendo, y si eso fue un POST, repetirlo vuelve a agregar. La solución, que Michael Jouravlev bautizó en 2004 en un artículo llamado «Redirect After Post», es no responder nunca un POST con una página:</p><ol class="steps"><li><span>El navegador manda <b>POST</b> <code>/tareas</code> con la tarea nueva.</span></li><li><span>El servidor la guarda y responde <b>303 See Other</b> con <code>Location: /tareas</code>, sin cuerpo.</span></li><li><span>El navegador sigue la redirección por su cuenta y pide <b>GET</b> <code>/tareas</code>.</span></li><li><span>El servidor responde la lista.</span></li></ol><p>Ahora la última petición es un GET, y recargar solo vuelve a pedir la lista. El botón Atrás y los marcadores también funcionan, porque la página que se ve tiene una URL propia. El código <b>303</b> se agregó en HTTP/1.1 justamente para esto: «el resultado está en otra URL; pídela con GET». Antes se usaba 302, que los navegadores ya trataban así en la práctica.</p></div><figure class="fig fig-flujo" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:700px" role="img" aria-label="Dos diagramas de secuencia lado a lado. A la izquierda, sin Post/Redirect/Get: el navegador manda POST /tareas, el servidor responde 200 con la lista y tiene 4 tareas; al recargar, el navegador pregunta y repite el POST, y el servidor queda con 5 tareas, Regar las plantas dos veces. A la derecha, con Post/Redirect/Get: POST /tareas, el servidor responde 303 See Other con Location /tareas, el navegador pide GET /tareas y recibe la lista; al recargar solo repite el GET y el servidor sigue con 4 tareas.">
+<defs>
+<marker id="w3d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="w3d5-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker>
+<marker id="w3d5-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+</defs>
+<text x="20" y="20" class="t t-xs t-b" style="fill:var(--warm)">SIN POST/REDIRECT/GET</text>
+<rect x="20" y="30" width="110" height="36" rx="10" class="d-casa"/><text x="75" y="53" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<rect x="250" y="30" width="110" height="36" rx="10" class="d-sis"/><text x="305" y="53" class="t t-xs t-b k-sis" text-anchor="middle">SERVIDOR</text>
+<path d="M75 66V330M305 66V330" class="vida"/>
+<path d="M77 100H301" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d5-apl)"/>
+<text x="190" y="94" class="t t-s t-b k-apl" text-anchor="middle">① POST /tareas</text>
+<path d="M303 140H79" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d5-apl)"/>
+<text x="190" y="134" class="t t-s t-b k-apl" text-anchor="middle">② 200 OK + la lista</text>
+<text x="314" y="144" class="t t-s t-b">4 tareas</text>
+<text x="190" y="178" class="t t-s t-m" text-anchor="middle">F5 → «¿Reenviar el formulario?» → Sí</text>
+<path d="M77 216H301" class="ln" style="stroke:var(--warm);stroke-width:2.4" marker-end="url(#w3d5-apl)"/>
+<text x="190" y="210" class="t t-s t-b" style="fill:var(--warm)" text-anchor="middle">③ POST /tareas (otra vez)</text>
+<path d="M303 256H79" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d5-apl)"/>
+<text x="190" y="250" class="t t-s t-b k-apl" text-anchor="middle">④ 200 OK + la lista</text>
+<text x="314" y="260" class="t t-s t-b" style="fill:var(--warm)">5 tareas</text>
+<text x="314" y="276" class="t t-s" style="fill:var(--warm)">una repetida</text>
+<path d="M440 20V380" class="ln ln-d"/>
+<text x="470" y="20" class="t t-xs t-b k-enl">CON POST/REDIRECT/GET</text>
+<rect x="470" y="30" width="110" height="36" rx="10" class="d-casa"/><text x="525" y="53" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<rect x="710" y="30" width="110" height="36" rx="10" class="d-sis"/><text x="765" y="53" class="t t-xs t-b k-sis" text-anchor="middle">SERVIDOR</text>
+<path d="M525 66V350M765 66V350" class="vida"/>
+<path d="M527 100H761" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#w3d5-apl)"/>
+<text x="645" y="94" class="t t-s t-b k-apl" text-anchor="middle">① POST /tareas</text>
+<path d="M763 140H529" class="ln" style="stroke:var(--c-tra);stroke-width:2" marker-end="url(#w3d5-tra)"/>
+<text x="645" y="134" class="t t-s t-b k-tra" text-anchor="middle">② 303 See Other</text>
+<text x="645" y="156" class="t t-s t-mono t-m" text-anchor="middle">Location: /tareas</text>
+<text x="774" y="144" class="t t-s t-b">4 tareas</text>
+<path d="M527 186H761" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#w3d5-red)"/>
+<text x="645" y="180" class="t t-s t-b k-red" text-anchor="middle">③ GET /tareas</text>
+<path d="M763 222H529" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#w3d5-red)"/>
+<text x="645" y="216" class="t t-s t-b k-red" text-anchor="middle">④ 200 OK + la lista</text>
+<text x="645" y="254" class="t t-s t-m" text-anchor="middle">F5 → repite la última petición: el GET</text>
+<path d="M527 290H761" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#w3d5-red)"/>
+<text x="645" y="284" class="t t-s t-b k-red" text-anchor="middle">⑤ GET /tareas</text>
+<path d="M763 326H529" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#w3d5-red)"/>
+<text x="645" y="320" class="t t-s t-b k-red" text-anchor="middle">200 OK + la lista</text>
+<text x="774" y="330" class="t t-s t-b k-enl">4 tareas</text>
+<text x="20" y="372" class="t t-s t-m">Rosa: POST. Morado: la redirección.</text>
+<text x="20" y="388" class="t t-s t-m">Azul: GET. El tiempo corre hacia abajo.</text>
+</svg></div><figcaption><b>Con y sin Post/Redirect/Get.</b> Dos diagramas de secuencia lado a lado, con el navegador y el servidor. A la izquierda, sin PRG: ① POST <code>/tareas</code> ② 200 con la lista; al recargar, ③ el navegador repite el POST y ④ la tarea queda dos veces. A la derecha, con PRG: ① POST <code>/tareas</code> ② 303 See Other con <code>Location: /tareas</code> ③ GET <code>/tareas</code> ④ 200 con la lista; al recargar, ⑤ solo se repite el GET y la lista no cambia. Las barras de la derecha cuentan las tareas en el servidor después de cada paso.</figcaption></figure><div class="prose"><p>Hay un detalle: después de la redirección, ¿cómo le dice el servidor al usuario «agregada»? La página del GET no sabe que hubo un POST. La solución habitual es un <b>mensaje flash</b> (<i>flash message</i>): el controlador del POST guarda el aviso en la sesión, y la página siguiente lo muestra una vez y lo borra. Rails lo popularizó con ese nombre; en el código de ejemplo es la función <code>tomar_aviso</code>, y en el PHP, el <code>unset($_SESSION['aviso'])</code>.</p></div><div class="lab" id="03-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Recargar después de enviar, con y sin Post/Redirect/Get</h3></div><p class="hint">Agrega «Regar las plantas» y después recarga o vuelve atrás, con PRG apagado y encendido. Mira la lista de peticiones que hace el navegador (simulado), el aviso de reenvío y cuántas veces queda la tarea en el servidor.</p><style>
+[id="03-lab-3"] .w3l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 6px}
+[id="03-lab-3"] .w3l3-dos{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:720px){[id="03-lab-3"] .w3l3-dos{grid-template-columns:minmax(0,1fr)}}
+[id="03-lab-3"] .w3l3-nav{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;position:relative}
+[id="03-lab-3"] .w3l3-barra{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+[id="03-lab-3"] .w3l3-barra button{padding:3px 9px;font-size:.82rem}
+[id="03-lab-3"] .w3l3-url{font:500 .8rem var(--f-mono);flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+[id="03-lab-3"] .w3l3-pag{padding:10px 14px;font-family:var(--f-body);min-height:180px}
+[id="03-lab-3"] .w3l3-pag h4{margin:0 0 4px;font:700 1rem var(--f-display)}
+[id="03-lab-3"] .w3l3-pag ul{margin:4px 0 10px;padding-left:1.2em}
+[id="03-lab-3"] .w3l3-dup{color:var(--warm);font-weight:700}
+[id="03-lab-3"] .w3l3-aviso{color:var(--good);font-style:italic;margin:0 0 4px}
+[id="03-lab-3"] .w3l3-dlg{position:absolute;inset:40px 12px auto 12px;background:var(--card);border:2px solid var(--warm);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:500 .88rem var(--f-display)}
+[id="03-lab-3"] .w3l3-dlg[hidden]{display:none}
+[id="03-lab-3"] ol.w3l3-log{margin:0;padding-left:1.6em;font:500 .78rem/1.6 var(--f-mono);max-height:260px;overflow-y:auto}
+[id="03-lab-3"] ol.w3l3-log li{overflow-wrap:anywhere}
+[id="03-lab-3"] .w3l3-post{color:var(--c-apl);font-weight:700}
+[id="03-lab-3"] .w3l3-get{color:var(--c-red);font-weight:700}
+[id="03-lab-3"] .w3l3-303{color:var(--c-tra);font-weight:700}
+</style>
+<span class="w3l3-rot">El servidor</span>
+<div class="btns" id="w3l3-modo" role="group" aria-label="Modo del servidor"><button type="button" data-m="sin" aria-pressed="true">Sin PRG: el POST responde la página</button><button type="button" data-m="con" aria-pressed="false">Con PRG: el POST responde 303</button></div>
+<div class="w3l3-dos" style="margin-top:10px">
+  <div>
+    <span class="w3l3-rot">El navegador (simulado)</span>
+    <div class="w3l3-nav">
+      <div class="w3l3-barra"><button type="button" id="w3l3-atras" aria-label="Atrás">←</button><button type="button" id="w3l3-recargar" aria-label="Recargar (F5)">⟳ F5</button><span class="w3l3-url" id="w3l3-url"></span></div>
+      <div class="w3l3-pag" id="w3l3-pag"></div>
+      <div class="w3l3-dlg" id="w3l3-dlg" role="alertdialog" aria-labelledby="w3l3-dlg-t" hidden>
+        <p id="w3l3-dlg-t" style="margin:0 0 6px"><b>¿Confirmar el reenvío del formulario?</b></p>
+        <p style="margin:0 0 10px;font-weight:400">La página que intentas ver usa información que ingresaste. Si vuelves a ella, se repetirá cualquier acción que hayas realizado.</p>
+        <div class="btns"><button type="button" class="primary" id="w3l3-si">Continuar</button><button type="button" id="w3l3-no">Cancelar</button></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <span class="w3l3-rot">Peticiones que hizo el navegador</span>
+    <ol class="w3l3-log" id="w3l3-log" aria-live="polite"></ol>
+  </div>
+</div>
+<div class="btns" style="margin-top:10px"><button type="button" id="w3l3-reset">Volver a las tres tareas</button></div>
+<div class="readout" id="w3l3-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Duplica una tarea y después evítalo</h3></div><p>Vas a usar las dos versiones que trae <code>cap03-servidor</code>: una sin Post/Redirect/Get, en <code>/sin-prg</code>, y otra con PRG, en la raíz. Deja corriendo <code>python servidor.py</code> de la práctica anterior.</p><ol class="steps"><li><span>Deja abiertas las DevTools (F12) en la pestaña <b>Red</b>, con <b>Conservar registro</b> marcado para no perder las peticiones al cambiar de página.</span></li><li><span>Abre <code>http://localhost:8000/sin-prg</code>, agrega «Regar las plantas» y después recarga con F5. Acepta el aviso.</span></li><li><span>Abre <code>http://localhost:8000/</code> y agrega otra vez «Regar las plantas». Recarga con F5.</span></li><li><span>En la pestaña Red, compara las peticiones de los pasos 2 y 3: método, estado y orden.</span></li><li><span>Al terminar, detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> en <code>/sin-prg</code>, el POST responde <code>200</code> con la lista, y al recargar el navegador pregunta si reenvía el formulario; si aceptas, la tarea aparece dos veces. En la raíz, ves <code>POST /tareas</code> con estado <code>303</code> y, enseguida, <code>GET /tareas</code> con <code>200</code>; la barra de direcciones queda en <code>/tareas</code> y recargar repite solo el GET, sin aviso y sin duplicar. El aviso «Agregada» aparece una sola vez: es el mensaje flash guardado en tu sesión. Como el servidor guarda todo en memoria, al detenerlo y volver a correrlo la lista vuelve a las tres tareas.</p></div><figure class="fig fig-esquema" id="03-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 320" style="min-width:700px" role="img" aria-label="Línea de tiempo de 1993 a 2011 con las soluciones del servidor, coloreadas según el problema de CGI que atacaron. Mantener el proceso vivo: FastCGI y mod_perl en 1996, servlets en 1997 y WSGI en 2003. Sacar el HTML del programa: PHP en 1995, ASP en 1996 y JSP en 1999. Recordar al usuario: cookies en 1994 y sesiones en PHP 4 en 2000. Ordenar el código: Struts en 2000, Rails en 2004, Django en 2005 y Laravel en 2011. En gris, WebForms en 2002.">
+<path d="M50 160H870" class="ln" style="stroke-width:2"/>
+<path d="M60.0 156V164" class="ln"/>
+<text x="60.0" y="178" class="t t-s t-m" text-anchor="middle">1993</text>
+<path d="M104.4 156V164" class="ln"/>
+<path d="M148.8 156V164" class="ln"/>
+<path d="M193.2 156V164" class="ln"/>
+<path d="M237.6 156V164" class="ln"/>
+<text x="237.6" y="178" class="t t-s t-m" text-anchor="middle">1997</text>
+<path d="M282.0 156V164" class="ln"/>
+<path d="M326.4 156V164" class="ln"/>
+<path d="M370.8 156V164" class="ln"/>
+<path d="M415.2 156V164" class="ln"/>
+<text x="415.2" y="178" class="t t-s t-m" text-anchor="middle">2001</text>
+<path d="M459.6 156V164" class="ln"/>
+<path d="M504.0 156V164" class="ln"/>
+<path d="M548.4 156V164" class="ln"/>
+<path d="M592.8 156V164" class="ln"/>
+<path d="M637.2 156V164" class="ln"/>
+<path d="M681.6 156V164" class="ln"/>
+<text x="681.6" y="178" class="t t-s t-m" text-anchor="middle">2007</text>
+<path d="M726.0 156V164" class="ln"/>
+<path d="M770.4 156V164" class="ln"/>
+<text x="770.4" y="178" class="t t-s t-m" text-anchor="middle">2009</text>
+<path d="M814.8 156V164" class="ln"/>
+<path d="M859.2 156V164" class="ln"/>
+<text x="859.2" y="178" class="t t-s t-m" text-anchor="middle">2011</text>
+<path d="M104.4 160V248" style="stroke:var(--c-enl);stroke-width:1.4"/>
+<circle cx="104.4" cy="160" r="5" style="fill:var(--c-enl)"/>
+<text x="108.4" y="260" class="t t-s t-b" style="fill:var(--c-enl)" text-anchor="start">1994 Cookies (Netscape)</text>
+<path d="M148.8 160V188" style="stroke:var(--c-apl);stroke-width:1.4"/>
+<circle cx="148.8" cy="160" r="5" style="fill:var(--c-apl)"/>
+<text x="152.8" y="200" class="t t-s t-b" style="fill:var(--c-apl)" text-anchor="start">1995 PHP</text>
+<path d="M193.2 160V94" style="stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="193.2" cy="160" r="5" style="fill:var(--c-tra)"/>
+<text x="197.2" y="90" class="t t-s t-b" style="fill:var(--c-tra)" text-anchor="start">1996 FastCGI</text>
+<path d="M193.2 160V64" style="stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="193.2" cy="160" r="5" style="fill:var(--c-tra)"/>
+<text x="197.2" y="60" class="t t-s t-b" style="fill:var(--c-tra)" text-anchor="start">1996 mod_perl</text>
+<path d="M193.2 160V218" style="stroke:var(--c-apl);stroke-width:1.4"/>
+<circle cx="193.2" cy="160" r="5" style="fill:var(--c-apl)"/>
+<text x="197.2" y="230" class="t t-s t-b" style="fill:var(--c-apl)" text-anchor="start">1996 ASP</text>
+<path d="M237.6 160V124" style="stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="237.6" cy="160" r="5" style="fill:var(--c-tra)"/>
+<text x="241.6" y="120" class="t t-s t-b" style="fill:var(--c-tra)" text-anchor="start">1997 Servlets</text>
+<path d="M326.4 160V188" style="stroke:var(--c-apl);stroke-width:1.4"/>
+<circle cx="326.4" cy="160" r="5" style="fill:var(--c-apl)"/>
+<text x="330.4" y="200" class="t t-s t-b" style="fill:var(--c-apl)" text-anchor="start">1999 JSP</text>
+<path d="M370.8 160V94" style="stroke:var(--c-red);stroke-width:1.4"/>
+<circle cx="370.8" cy="160" r="5" style="fill:var(--c-red)"/>
+<text x="374.8" y="90" class="t t-s t-b" style="fill:var(--c-red)" text-anchor="start">2000 Struts</text>
+<path d="M370.8 160V64" style="stroke:var(--c-enl);stroke-width:1.4"/>
+<circle cx="370.8" cy="160" r="5" style="fill:var(--c-enl)"/>
+<text x="374.8" y="60" class="t t-s t-b" style="fill:var(--c-enl)" text-anchor="start">2000 Sesiones en PHP 4</text>
+<path d="M459.6 160V124" style="stroke:var(--muted);stroke-width:1.4"/>
+<circle cx="459.6" cy="160" r="5" style="fill:var(--muted)"/>
+<text x="455.6" y="120" class="t t-s t-b" style="fill:var(--muted)" text-anchor="end">2002 WebForms</text>
+<path d="M504.0 160V188" style="stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="504.0" cy="160" r="5" style="fill:var(--c-tra)"/>
+<text x="508.0" y="200" class="t t-s t-b" style="fill:var(--c-tra)" text-anchor="start">2003 WSGI</text>
+<path d="M548.4 160V64" style="stroke:var(--c-red);stroke-width:1.4"/>
+<circle cx="548.4" cy="160" r="5" style="fill:var(--c-red)"/>
+<text x="552.4" y="60" class="t t-s t-b" style="fill:var(--c-red)" text-anchor="start">2004 Rails</text>
+<path d="M592.8 160V218" style="stroke:var(--c-red);stroke-width:1.4"/>
+<circle cx="592.8" cy="160" r="5" style="fill:var(--c-red)"/>
+<text x="596.8" y="230" class="t t-s t-b" style="fill:var(--c-red)" text-anchor="start">2005 Django</text>
+<path d="M859.2 160V124" style="stroke:var(--c-red);stroke-width:1.4"/>
+<circle cx="859.2" cy="160" r="5" style="fill:var(--c-red)"/>
+<text x="855.2" y="120" class="t t-s t-b" style="fill:var(--c-red)" text-anchor="end">2011 Laravel</text>
+<text x="20" y="28" class="t t-xs t-b t-m">DIEZ AÑOS DE SOLUCIONES DEL SERVIDOR</text>
+<rect x="20" y="292" width="12" height="12" rx="3" style="fill:var(--c-tra)"/><text x="38" y="302" class="t t-s">mantener el proceso vivo</text>
+<rect x="211.2" y="292" width="12" height="12" rx="3" style="fill:var(--c-apl)"/><text x="229.2" y="302" class="t t-s">sacar el HTML del programa</text>
+<rect x="415.0" y="292" width="12" height="12" rx="3" style="fill:var(--c-enl)"/><text x="433.0" y="302" class="t t-s">recordar al usuario</text>
+<rect x="574.7" y="292" width="12" height="12" rx="3" style="fill:var(--c-red)"/><text x="592.7" y="302" class="t t-s">ordenar el código (MVC)</text>
+<rect x="759.6" y="292" width="12" height="12" rx="3" style="fill:var(--muted)"/><text x="777.6" y="302" class="t t-s">esconder HTTP</text>
+</svg></div><figcaption><b>Diez años de soluciones del servidor.</b> Una línea de tiempo de 1993 a 2011, con cada tecnología ubicada en su año y coloreada según el problema de CGI que atacó: en morado, mantener el proceso vivo (FastCGI y mod_perl en 1996, WSGI en 2003); en rosa, sacar el HTML del programa (PHP en 1995, ASP en 1996, JSP en 1999); en verde, recordar al usuario (las cookies en 1994, las sesiones de PHP y de los servlets); en azul, ordenar el código (Struts en 2000, Rails en 2004, Django en 2005, Laravel en 2011). En gris, WebForms (2002), que intentó esconder HTTP detrás de eventos de escritorio.</figcaption></figure><div class="caso"><b>Un caso real</b><p>En octubre de 2010, el programador Eric Butler publicó <b>Firesheep</b>, una extensión para Firefox que, en una red Wi-Fi abierta como la de un café, capturaba las cookies de sesión que otros usuarios mandaban sin cifrar a sitios como Facebook o Twitter, y con un doble clic permitía entrar a sus cuentas. No descubrió nada nuevo: el robo de cookies de sesión se conocía desde los noventa, y la mayoría de esos sitios cifraba con HTTPS la página de inicio de sesión, pero no las demás. Lo nuevo fue que cualquiera podía hacerlo sin saber nada. En los meses siguientes, las grandes redes sociales y los servicios de correo pasaron a usar HTTPS en todas sus páginas, y la idea de «HTTPS en todas partes» se volvió la norma. Es la ficha del guardarropa del capítulo: quien la tiene, se lleva el abrigo.</p></div><div class="ml"><b>En la práctica</b><p><b>Lo que sigue vigente en un framework de servidor.</b> Si abres hoy un proyecto en Rails, Django, Laravel, Spring MVC o ASP.NET Core, vas a encontrar exactamente las piezas de este capítulo, con otros nombres: un archivo de rutas (el Front Controller), controladores que reciben la petición y devuelven una respuesta, plantillas con escape automático (Template View), una sesión con una cookie firmada o cifrada, mensajes flash y redirecciones después de cada formulario. Al revisar un formulario que guarda datos, la pregunta de PRG sigue siendo la primera: ¿qué pasa si el usuario recarga? Y al revisar las cookies de una aplicación, las de la sección de sesiones: ¿son <code>HttpOnly</code>, <code>Secure</code> y <code>SameSite</code>, y el identificador cambia al iniciar sesión?</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Template View, Front Controller, MVC de servidor y Post/Redirect/Get.</b> El problema era que CGI pagaba el arranque en cada petición, no recordaba a nadie y enterraba el HTML en el programa. <b>Template View</b> sacó el HTML a una plantilla con huecos (<code>&lt;?= $t['titulo'] ?&gt;</code>, <code>${t.titulo}</code>), y vive en cada motor de plantillas, de Jinja y Blade a los componentes de servidor. El <b>Front Controller</b> puso una sola puerta de entrada que reparte por URL (la tabla <code>RUTAS</code>, el <code>ActionServlet</code> de Struts) y es el enrutador de todo framework actual, del servidor y, desde el capítulo 11, del cliente. El <b>MVC de servidor</b> repartió el trabajo entre modelo, vista y controlador, y es la forma de Rails, Django, Laravel y Spring MVC. <b>Post/Redirect/Get</b> (<code>303 See Other</code> después de cada POST) evita el doble envío y sigue en cada formulario bien hecho. Junto a ellos queda la <b>sesión</b>: un identificador al azar en una cookie y los datos en el servidor, la forma en que la web sin estado aprendió a recordar.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre FastCGI y mod_perl?</summary><p>Los dos mantienen el programa vivo entre peticiones. FastCGI lo corre en procesos aparte que reciben las peticiones por un socket; mod_perl mete el intérprete dentro del propio servidor Apache. FastCGI aísla mejor la aplicación del servidor; mod_perl evita el viaje por el socket.</p></details><details><summary>¿Por qué un servlet puede guardar la lista de tareas en un campo de la clase y un CGI no?</summary><p>Porque el contenedor crea una sola instancia del servlet y la reutiliza en todas las peticiones, que corren en hilos del mismo proceso; el CGI es un proceso nuevo cada vez y todo lo que tiene en memoria muere al terminar.</p></details><details><summary>¿Qué guarda la cookie de una sesión y qué guarda el servidor?</summary><p>La cookie guarda solo un identificador al azar; el servidor guarda los datos de la sesión (visitas, avisos, el usuario) bajo ese identificador.</p></details><details><summary>¿Por qué alguien que copia tu cookie de sesión entra a tu cuenta?</summary><p>Porque el servidor reconoce el identificador, no a la persona: cualquier petición que traiga esa cookie es, para él, de la misma sesión.</p></details><details><summary>¿Qué problema resolvía el ViewState de WebForms y qué costo tenía?</summary><p>Hacía que los controles de la página parecieran recordar su estado entre clics, guardándolo en un campo oculto que viajaba en cada devolución. El costo era peso (decenas o cientos de kilobytes en cada clic) y comportamientos raros con el botón Atrás y los marcadores.</p></details><details><summary>¿Por qué después de Post/Redirect/Get recargar no duplica la tarea?</summary><p>Porque la última petición que produjo la página es el GET de la redirección, no el POST; recargar repite ese GET, que solo pide la lista.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la fijación de sesión (<i>session fixation</i>) y por qué se evita cambiando el identificador al iniciar sesión?<small>Pista: busca «session fixation regenerate session id login».</small></li><li>¿Qué diferencia hay entre los códigos de redirección 301, 302, 303, 307 y 308?<small>Pista: busca «MDN HTTP redirections 303 307 308».</small></li><li>¿Qué fue el escándalo de las «cookies de terceros» y qué decidieron los navegadores sobre ellas?<small>Pista: busca «third-party cookies phase out Safari ITP Firefox Chrome».</small></li><li>¿Qué es la «paradoja del Front Controller» en los servidores que ya tienen un enrutador, como Apache con <code>mod_rewrite</code>?<small>Pista: busca «front controller mod_rewrite index.php all requests».</small></li><li>¿Por qué PHP se describe como <i>share nothing</i> y qué ventaja da al repartir carga entre varios servidores?<small>Pista: busca «PHP shared nothing architecture scaling».</small></li><li>¿Qué son Rack y PSGI, y en qué se parecen a WSGI?<small>Pista: busca «Rack Ruby PSGI Perl WSGI interface».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/eaaCatalog/frontController.html" target="_blank" rel="noopener">Front Controller <small>la ficha del patrón en el catálogo de Martin Fowler, en inglés</small></a><a class="vid" href="https://martinfowler.com/eaaCatalog/templateView.html" target="_blank" rel="noopener">Template View <small>la ficha de Template View en el mismo catálogo, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/es/docs/Web/HTTP/Guides/Cookies" target="_blank" rel="noopener">Cookies HTTP <small>cómo funcionan <code>Set-Cookie</code>, <code>Cookie</code> y sus atributos, de MDN, en español</small></a><a class="vid" href="https://www.theserverside.com/news/1365146/Redirect-After-Post" target="_blank" rel="noopener">Redirect After Post <small>el artículo de Michael Jouravlev (2004) que le puso nombre a Post/Redirect/Get, en inglés</small></a><a class="vid" href="https://www.php.net/manual/en/history.php.php" target="_blank" rel="noopener">History of PHP <small>la historia oficial de PHP, de las herramientas de Lerdorf a PHP 5, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const INICIALES=()=>[{t:'Comprar pan',h:false},{t:'Pagar la luz',h:true},{t:'Llamar a la abuela',h:false}];
+  let jar,almacen,dueno;
+  function nuevoId(){const b=new Uint8Array(16);(window.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);return a;}}).getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
+  const corto=id=>id.slice(0,8)+'…';
+  function reset(){jar={A:null,B:null};almacen={};dueno={};pintar();$('#w3l2-http').textContent='Todavía no hubo peticiones.';
+    $('#w3l2-out').innerHTML='<span>Visita la lista desde un navegador. Como en la versión PHP del código de ejemplo, cada sesión guarda su propia lista de tareas.</span>';}
+
+  function pintar(){
+    ['A','B'].forEach(n=>{
+      const id=jar[n];
+      $('#w3l2-jar'+n).innerHTML='<b>Cookies guardadas para localhost:8000</b>'+(id?'sesion='+corto(id):'(ninguna)');
+      const s=id&&almacen[id];
+      $('#w3l2-pag'+n).innerHTML=s&&s.ultimaVista?('<b>Mis tareas</b>'+(s.vistaAviso?'<br><i>'+esc(s.vistaAviso)+'</i>':'')+'<ul>'+s.tareas.map(x=>'<li>'+(x.h?'[x] ':'[ ] ')+esc(x.t)+'</li>').join('')+'</ul>'):'<span class="hint">Sin página cargada.</span>';
+    });
+    const ids=Object.keys(almacen);
+    $('#w3l2-alm').innerHTML=ids.length?ids.map(id=>{const s=almacen[id];const usan=['A','B'].filter(n=>jar[n]===id);
+      return '<tr><td>'+corto(id)+'<br>'+usan.map(n=>'<span class="w3l2-'+n.toLowerCase()+'">usa '+n+'</span>').join(' ')+'</td><td>visitas: '+s.visitas+'<br>tareas: '+s.tareas.length+'<br>aviso: '+(s.aviso?'«'+esc(s.aviso)+'»':'—')+'<br><span style="color:var(--muted)">creada por '+dueno[id]+'</span></td></tr>';}).join(''):'<tr><td colspan="2" style="color:var(--muted)">(vacío)</td></tr>';
+  }
+
+  function peticion(n,accion){
+    let id=jar[n];
+    const llego=id;
+    let pet=(accion==='agregar'?'POST /tareas HTTP/1.1':'GET /tareas HTTP/1.1')+'\nHost: localhost:8000\n';
+    pet+=id?'<span class="w3l2-cab">Cookie: sesion='+corto(id)+'</span>\n':'(sin cabecera Cookie)\n';
+    if(accion==='agregar')pet+='\ntitulo=Regar+las+plantas\n';
+    let res='',nueva=false,desconocida=false;
+    if(!id||!almacen[id]){desconocida=!!id;id=nuevoId();almacen[id]={visitas:0,tareas:INICIALES(),aviso:''};dueno[id]=n;jar[n]=id;nueva=true;}
+    const s=almacen[id];s.visitas++;
+    if(accion==='agregar'){s.tareas.push({t:'Regar las plantas',h:false});s.aviso='Agregada «Regar las plantas».';
+      res='HTTP/1.1 303 See Other\nLocation: /tareas\n';}
+    else{res='HTTP/1.1 200 OK\nContent-Type: text/html\n';s.vistaAviso=s.aviso;s.aviso='';s.ultimaVista=true;}
+    if(nueva)res+='<span class="w3l2-cab">Set-Cookie: sesion='+corto(id)+'; Path=/; HttpOnly; SameSite=Lax</span>\n';
+    if(accion==='agregar'){s.visitas++;s.vistaAviso=s.aviso;s.aviso='';s.ultimaVista=true;res+='\n(el navegador sigue la redirección: GET /tareas con la misma cookie → 200 OK)';}
+    $('#w3l2-http').innerHTML='<b>Navegador '+n+'</b>\n→ '+pet+'← '+res;
+    pintar();
+    let txt;
+    const robada=dueno[id]!==n;
+    if(nueva&&!desconocida)txt='El navegador '+n+' llegó sin cookie: el servidor creó un identificador al azar de 32 caracteres hexadecimales (128 bits), abrió una entrada en el almacén y lo mandó con <code>Set-Cookie</code>. Desde ahora, '+n+' lo devolverá en cada petición.';
+    else if(desconocida)txt='El navegador mandó una cookie que el servidor no conoce (quizá la sesión venció o el servidor se reinició): se la reemplazó por una sesión nueva.';
+    else if(robada)txt='<span class="w3l2-alerta">El servidor atendió a '+n+' como si fuera '+dueno[id]+'.</span> Solo ve la cookie <code>sesion='+corto(id)+'</code>, y esa cookie es de la sesión que creó '+dueno[id]+': '+n+' ve y cambia su lista. Por eso la cookie viaja solo por HTTPS, va marcada <code>HttpOnly</code> y el identificador cambia al iniciar sesión.';
+    else txt='La petición trajo <code>Cookie: sesion='+corto(id)+'</code>. El servidor buscó ese identificador en el almacén y encontró la sesión: '+s.visitas+' visitas y '+s.tareas.length+' tareas. HTTP sigue sin estado: el estado está en el servidor y la ficha la trae el navegador.';
+    if(accion==='agregar'&&!robada)txt+=' El aviso «Agregada» se guardó en la sesión, se mostró en la página siguiente y se borró: es un mensaje flash.';
+    $('#w3l2-out').innerHTML='<span>'+txt+'</span>';
+  }
+
+  raiz.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{
+    const n=b.dataset.n,x=b.dataset.x;
+    if(x==='borrar'){const habia=jar[n];jar[n]=null;pintar();
+      $('#w3l2-out').innerHTML='<span>'+(habia?'El navegador '+n+' borró su cookie. La sesión <code>'+corto(habia)+'</code> sigue en el servidor, pero ya nadie la reclama'+(['A','B'].some(k=>jar[k]===habia)?' (salvo el otro navegador, que tiene una copia)':'')+'. En la próxima visita, '+n+' será un desconocido y recibirá otra sesión. Los servidores borran las sesiones abandonadas después de un tiempo.':'El navegador '+n+' no tenía cookies.')+'</span>';return;}
+    peticion(n,x);
+  }));
+  $('#w3l2-robar').addEventListener('click',()=>{
+    if(!jar.A){$('#w3l2-out').innerHTML='<span>El navegador A todavía no tiene cookie: visita la lista desde A primero.</span>';return;}
+    jar.B=jar.A;pintar();
+    $('#w3l2-out').innerHTML='<span>Copiaste <code>sesion='+corto(jar.A)+'</code> en el navegador B, como haría alguien que la captura en una red Wi-Fi abierta. Ahora pide la lista desde B.</span>';
+  });
+  $('#w3l2-reset').addEventListener('click',reset);
+  reset();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const nf=(n,d=0)=>{const s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return s.join(',');};
+  let arq='cgi',url='ver';
+  const PARTES=[['proceso','crear el proceso','--c-red'],['interprete','arrancar el intérprete','--muted'],['compilar','leer y compilar el código','--c-fis'],['bd','conectar a la base de datos','--warm'],['trabajo','el trabajo de la lista','--c-tra'],['vista','armar el HTML','--c-apl']];
+  /* Valores ilustrativos, del orden de magnitud de un servidor de fines de los noventa; no son mediciones. */
+  const ARQ={
+    cgi:{nombre:'CGI en Perl',costo:{proceso:6,interprete:40,compilar:15,bd:20,trabajo:4,vista:3},memUnidad:8,base:0,unidad:'proceso por petición en curso',
+      nota:'Cada petición paga todo: crear el proceso, arrancar Perl, compilar el script y abrir la conexión. Solo 7 de los 88 ms son la lista.'},
+    php:{nombre:'PHP con mod_php',costo:{proceso:0,interprete:0,compilar:8,bd:20,trabajo:4,vista:2},memUnidad:15,base:20*15,unidad:'proceso de Apache con PHP (20 siempre listos)',
+      nota:'El intérprete ya está dentro de Apache: no hay proceso nuevo ni arranque. Pero PHP empieza en limpio en cada petición: vuelve a compilar el archivo y a conectar a la base (las cachés de código compilado y las conexiones persistentes llegaron después). Y Apache mantiene unos 20 procesos listos, cada uno con PHP adentro: con poca carga gasta más memoria que CGI, pero esa memoria no crece con las visitas.'},
+    srv:{nombre:'Servlet + Front Controller',costo:{proceso:0,interprete:0,compilar:0,bd:1,trabajo:3,vista:2},memUnidad:0.5,base:64,unidad:'hilo por petición en curso (más 64 MB de la máquina virtual de Java)',
+      nota:'La clase se compiló y se cargó una sola vez; cada petición es un hilo del mismo proceso y toma una conexión ya abierta de un grupo (pool). El precio: memoria fija de la máquina virtual y datos compartidos que hay que sincronizar.'}
+  };
+  const RUTA={
+    cgi:{ver:['GET /cgi-bin/tareas.pl','proceso nuevo: perl tareas.pl','print del HTML'],agregar:['POST /cgi-bin/agregar.pl','proceso nuevo: perl agregar.pl','print del HTML'],marcar:['POST /cgi-bin/marcar.pl','proceso nuevo: perl marcar.pl','print del HTML']},
+    php:{ver:['GET /tareas.php','tareas.php (dentro de Apache)','el mismo archivo es la vista'],agregar:['POST /agregar.php','agregar.php','header Location: tareas.php'],marcar:['POST /marcar.php','marcar.php','header Location: tareas.php']},
+    srv:{ver:['GET /app/lista','TareasServlet (/app/*): doGet','lista.jsp'],agregar:['POST /app/agregar','TareasServlet (/app/*): doPost → case "/agregar"','303 → /app/lista'],marcar:['POST /app/alternar','TareasServlet (/app/*): doPost → case "/alternar"','303 → /app/lista']}
+  };
+  const COD={
+    cgi:{ver:'# tareas.pl: cada URL es un programa distinto\nmy %sesion = leer_cookie_y_archivo();   # repetido en cada .pl\nmy @tareas = leer_tareas();\nprint "Content-Type: text/html\\r\\n\\r\\n";\nprint "<li>", escapar($_->{titulo}), "</li>\\n" for @tareas;',
+         agregar:'# agregar.pl\nmy %sesion = leer_cookie_y_archivo();   # repetido\nmy %p = leer_stdin();\npush @tareas, { titulo => $p{titulo} };\nescribir_tareas(@tareas);\nprint "Content-Type: text/html\\r\\n\\r\\n"; ...',
+         marcar:'# marcar.pl\nmy %sesion = leer_cookie_y_archivo();   # repetido otra vez\nmy %p = leer_stdin();\n$_->{hecha} = !$_->{hecha} for grep { $_->{id} == $p{id} } @tareas;\nescribir_tareas(@tareas); ...'},
+    php:{ver:'<?php session_start(); ?>          <!-- repetido en cada .php -->\n<ul>\n<?php foreach ($_SESSION[\'tareas\'] as $t): ?>\n  <li><?= e($t[\'titulo\']) ?></li>\n<?php endforeach; ?>\n</ul>',
+         agregar:'<?php session_start();               // repetido\n$_SESSION[\'tareas\'][] = [\'titulo\' => trim($_POST[\'titulo\'])];\nheader(\'Location: tareas.php\', true, 303);',
+         marcar:'<?php session_start();               // repetido\nforeach ($_SESSION[\'tareas\'] as &$t)\n  if ($t[\'id\'] === (int) $_POST[\'id\']) $t[\'hecha\'] = !$t[\'hecha\'];\nheader(\'Location: tareas.php\', true, 303);'},
+    srv:{ver:'@WebServlet("/app/*")                  // una sola puerta para todo /app\nprotected void doGet(req, resp) {\n  HttpSession sesion = req.getSession();   // lo común, en un solo lugar\n  req.setAttribute("tareas", tareas);\n  req.getRequestDispatcher("/WEB-INF/lista.jsp").forward(req, resp);\n}',
+         agregar:'protected void doPost(req, resp) {\n  switch (req.getPathInfo()) {           // el Front Controller reparte\n    case "/agregar" -> tareas.add(new Tarea(..., req.getParameter("titulo")));\n    case "/alternar" -> ...\n  }\n  resp.setStatus(303); resp.setHeader("Location", ".../app/lista");\n}',
+         marcar:'protected void doPost(req, resp) {\n  switch (req.getPathInfo()) {\n    case "/agregar" -> ...\n    case "/alternar" -> buscar(id).alternar();   // aquí\n  }\n  resp.setStatus(303); resp.setHeader("Location", ".../app/lista");\n}'}
+  };
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const total=a=>Object.values(ARQ[a].costo).reduce((x,y)=>x+y,0);
+  function tok(n){return 'var('+n+')';}
+
+  function pintar(){
+    const r=+$('#w3l1-r').value;$('#w3l1-o-r').textContent=r;
+    const ru=RUTA[arq][url];
+    $('#w3l1-ruta').innerHTML='<div class="w3l1-caja"><b>Navegador</b><code>'+esc(ru[0])+'</code></div><span class="w3l1-flecha" aria-hidden="true">→</span>'
+      +'<div class="w3l1-caja"><b>Servidor web</b>'+(arq==='srv'?'Tomcat: todo /app/* al mismo servlet':arq==='php'?'Apache busca el archivo .php':'Apache lanza el programa')+'</div><span class="w3l1-flecha" aria-hidden="true">→</span>'
+      +'<div class="w3l1-caja w3l1-on"><b>Lo atiende</b><code>'+esc(ru[1])+'</code></div><span class="w3l1-flecha" aria-hidden="true">→</span>'
+      +'<div class="w3l1-caja"><b>Responde</b>'+esc(ru[2])+'</div>';
+    $('#w3l1-cod').innerHTML=esc(COD[arq][url]);
+    const max=Math.max(...Object.keys(ARQ).map(total));
+    $('#w3l1-costo').innerHTML=Object.keys(ARQ).map(a=>{const c=ARQ[a].costo,t=total(a);
+      return '<div class="w3l1-fila"><span class="'+(a===arq?'w3l1-sel':'')+'">'+ARQ[a].nombre+'</span><div class="w3l1-bar" role="img" aria-label="'+ARQ[a].nombre+': '+t+' ms por petición">'
+        +PARTES.map(([k,,col])=>c[k]?'<i style="width:'+(100*c[k]/max)+'%;background:'+tok(col)+'" title="'+k+': '+c[k]+' ms"></i>':'').join('')+'</div><span class="w3l1-num">'+t+' ms</span></div>';}).join('');
+    $('#w3l1-ley').innerHTML=PARTES.map(([,n,col])=>'<span><i style="background:'+tok(col)+'"></i>'+n+'</span>').join('');
+    const datos=Object.keys(ARQ).map(a=>{const t=total(a),o=ARQ[a],enCurso=r*t/1000;
+      const mem=a==='php'?Math.max(o.base,Math.ceil(enCurso)*o.memUnidad):o.base+Math.ceil(enCurso)*o.memUnidad;
+      return {a,t,enCurso,mem,cpu:r*t/1000};});
+    const mMem=Math.max(...datos.map(d=>d.mem)),mCpu=Math.max(...datos.map(d=>d.cpu));
+    $('#w3l1-carga').innerHTML=datos.map(d=>'<div class="w3l1-fila"><span class="'+(d.a===arq?'w3l1-sel':'')+'">'+ARQ[d.a].nombre+'</span><div><div class="w3l1-bar" style="height:12px;margin-bottom:3px" role="img" aria-label="CPU: '+nf(d.cpu,1)+' núcleos"><i style="width:'+(100*d.cpu/mCpu)+'%;background:var(--c-tra)"></i></div><div class="w3l1-bar" style="height:12px" role="img" aria-label="Memoria: '+nf(d.mem)+' MB"><i style="width:'+(100*d.mem/mMem)+'%;background:var(--c-red)"></i></div></div><span class="w3l1-num">'+nf(d.cpu,1)+' núcl.<br>'+nf(d.mem)+' MB</span></div>').join('')
+      +'<div class="legend"><span><i style="background:var(--c-tra)"></i>núcleos de CPU ocupados</span><span><i style="background:var(--c-red)"></i>memoria</span></div>';
+    const d=datos.find(x=>x.a===arq),cgi=datos[0];
+    let txt='<b>'+ARQ[arq].nombre+'</b>: '+ARQ[arq].nota+' ';
+    if(url!=='ver'){txt+=arq==='srv'?'Las tres URL entran por la misma clase, que reparte con un <code>switch</code>: la sesión y los errores se resuelven una vez. ':'Cada URL es un archivo distinto, y cada uno repite la lectura de la sesión. ';}
+    txt+='Con '+r+' peticiones por segundo, ocupa '+nf(d.cpu,1)+' núcleos de CPU y unos '+nf(d.mem)+' MB';
+    if(arq!=='cgi')txt+=', contra '+nf(cgi.cpu,1)+' núcleos y '+nf(cgi.mem)+' MB de CGI.';else txt+=': '+nf(d.enCurso,1)+' procesos vivos a la vez, cada uno con su copia de Perl.';
+    $('#w3l1-out').innerHTML='<span>'+txt+'</span>';
+  }
+  function grupo(sel,cb){raiz.querySelectorAll(sel+' button').forEach(b=>b.addEventListener('click',()=>{raiz.querySelectorAll(sel+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(b);pintar();}));}
+  grupo('#w3l1-arq',b=>arq=b.dataset.a);
+  grupo('#w3l1-url',b=>url=b.dataset.u);
+  $('#w3l1-r').addEventListener('input',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-3"]');
+  const $=s=>raiz.querySelector(s);
+  let modo='sin',tareas,hist,pos,posts,pendiente=null,aviso='';
+  const INI=()=>['Comprar pan','Pagar la luz','Llamar a la abuela'];
+  function log(html){const li=document.createElement('li');li.innerHTML=html;$('#w3l3-log').appendChild(li);$('#w3l3-log').scrollTop=1e6;}
+  function reset(){tareas=INI();hist=[{m:'GET',u:'/tareas'}];pos=0;posts=0;aviso='';$('#w3l3-log').innerHTML='';log('<span class="w3l3-get">GET</span> /tareas → 200');mostrar();leer('Agrega la tarea con el formulario y después recarga.');}
+  function mostrar(){
+    const e=hist[pos];
+    $('#w3l3-url').textContent='localhost:8000'+e.u+(e.m==='POST'?'   (resultado de un POST)':'');
+    const veces=tareas.filter(t=>t==='Regar las plantas').length;let k=0;
+    $('#w3l3-pag').innerHTML=(aviso?'<p class="w3l3-aviso">'+aviso+'</p>':'')+'<h4>Mis tareas</h4><ul>'+tareas.map(t=>{if(t==='Regar las plantas'){k++;return '<li'+(k>1?' class="w3l3-dup"':'')+'>'+t+(k>1?' (repetida)':'')+'</li>';}return '<li>'+t+(t==='Pagar la luz'?' (hecha)':'')+'</li>';}).join('')+'</ul>'
+      +'<form onsubmit="return false"><button type="button" class="primary" id="w3l3-agregar">Agregar «Regar las plantas»</button></form>';
+    $('#w3l3-agregar').addEventListener('click',agregar);
+    aviso='';
+  }
+  function postAlServidor(){posts++;tareas.push('Regar las plantas');}
+  function agregar(){
+    postAlServidor();
+    if(modo==='sin'){log('<span class="w3l3-post">POST</span> /tareas → 200 con la página');hist=hist.slice(0,pos+1);hist.push({m:'POST',u:'/tareas'});pos++;mostrar();
+      leer('El POST respondió con la página. Para el navegador, lo que ves es el resultado de ese POST. Ahora recarga.');}
+    else{log('<span class="w3l3-post">POST</span> /tareas → <span class="w3l3-303">303 See Other</span>, Location: /tareas');log('<span class="w3l3-get">GET</span> /tareas → 200');
+      hist=hist.slice(0,pos+1);hist.push({m:'GET',u:'/tareas'});pos++;aviso='Agregada «Regar las plantas».';mostrar();
+      leer('El POST respondió 303 y el navegador pidió la lista con GET por su cuenta. El aviso verde es un mensaje flash: se guardó en la sesión y se muestra una vez. Ahora recarga.');}
+  }
+  function ir(e,origen){
+    if(e.m==='POST'){pendiente={e,origen};$('#w3l3-dlg').hidden=false;$('#w3l3-si').focus();return;}
+    log('<span class="w3l3-get">GET</span> '+e.u+' → 200'+(origen==='recargar'?' (recarga)':' (atrás)'));mostrar();
+    leer(origen==='recargar'?'Recargar repitió un GET: solo volvió a pedir la lista, sin aviso y sin duplicar nada.':'Volviste a una página que se obtuvo con GET: el navegador la pide de nuevo sin preguntar.');
+  }
+  $('#w3l3-recargar').addEventListener('click',()=>ir(hist[pos],'recargar'));
+  $('#w3l3-atras').addEventListener('click',()=>{if(pos===0){leer('No hay página anterior.');return;}pos--;ir(hist[pos],'atras');});
+  $('#w3l3-si').addEventListener('click',()=>{$('#w3l3-dlg').hidden=true;postAlServidor();log('<span class="w3l3-post">POST</span> /tareas → 200 <b style="color:var(--warm)">(reenviado)</b>');mostrar();pendiente=null;
+    leer('<span class="warn">El navegador repitió el POST y el servidor agregó la tarea otra vez.</span> En una lista es una molestia; en un pago sería un cobro doble.');});
+  $('#w3l3-no').addEventListener('click',()=>{$('#w3l3-dlg').hidden=true;pendiente=null;leer('Cancelaste: no se reenvió nada, pero tampoco se recargó la página. Sin PRG, el usuario tiene que entender qué significa ese aviso.');});
+  function leer(msg){
+    const veces=tareas.filter(t=>t==='Regar las plantas').length;
+    $('#w3l3-out').innerHTML='<span class="big">«Regar las plantas» está '+veces+' '+(veces===1?'vez':'veces')+' en el servidor</span><span>POST enviados: '+posts+' · modo: '+(modo==='sin'?'sin PRG':'con PRG')+'</span><span>'+msg+'</span>';
+  }
+  raiz.querySelectorAll('#w3l3-modo button').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.m;raiz.querySelectorAll('#w3l3-modo button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#w3l3-dlg').hidden=true;reset();}));
+  $('#w3l3-reset').addEventListener('click',reset);
+  reset();
+})();
+</script>
+</body>
+</html>

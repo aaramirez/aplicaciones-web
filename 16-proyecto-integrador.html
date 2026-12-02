@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proyecto integrador · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="proyecto-integrador">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 16 DE 16</span><h1>Proyecto integrador</h1><p class="lede">La lista de tareas que empezó como un documento estático en 1991 llega a su versión final: cada persona entra con su usuario, sus tareas viven en una base de datos, una API REST las sirve con los lineamientos de referencia y un frontend con señales las dibuja. Este capítulo recorre el proyecto completo, del clic a la base de datos y de vuelta, y muestra dónde quedó cada patrón del curso.</p></header>
+<section><h2>La lista de tareas, versión final</h2><div class="prose"><p>Durante quince capítulos reconstruiste la misma lista: «Comprar pan», «Pagar la luz» (hecha) y «Llamar a la abuela», a las que siempre agregabas «Regar las plantas». Fue un documento estático, un programa de CGI, una página PHP, una lista con Ajax, con jQuery, con AngularJS, con React, con señales, con islas. Cada versión resolvía un problema de la anterior y dejaba otro abierto.</p><p>La versión final junta lo que hace falta para que la lista sea una aplicación de verdad, que varias personas pueden usar a la vez sin ver las tareas de las otras:</p><ul><li><b>cuentas de usuario</b>: cada persona entra con su usuario y su contraseña;</li><li><b>persistencia</b>: las tareas se guardan en una base de datos y sobreviven a que el servidor se reinicie;</li><li><b>una API REST</b> con los lineamientos de referencia que el curso usa desde el capítulo 6;</li><li><b>un frontend</b> que dibuja la lista, la actualiza al instante y habla con la API;</li><li><b>seguridad</b> básica en cada capa, y un plan para ponerla en internet.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un restaurante. El comedor es el frontend: lo que el cliente ve y toca. El mesero es la API: toma el pedido, lo anota con un formato que la cocina entiende y trae el plato. La cocina es el servidor, con sus reglas. La despensa es la base de datos: allí está todo lo que se guarda. Y la recepción, que pide la reservación antes de dejarte pasar, es la autenticación. Cada parte tiene su oficio y se comunica con las demás con reglas fijas; si cambias la vajilla del comedor, la cocina no se entera.</p></div><figure class="fig fig-arquitectura" id="16-diagrama-1"><div class="lienzo"><svg viewBox="0 0 980 400" style="min-width:740px" role="img" aria-label="Arquitectura de la versión final: el navegador con el frontend: index.html, app.js con la vista, las acciones y la función api, senales.js y el token en sessionStorage; el servidor servidor.py con archivos estáticos y la API /api/v1 en capas de enrutado, autenticación, validación y acceso a datos; y la base SQLite tareas.db con las tablas usuarios y tareas. Entre navegador y API viaja HTTP con JSON y un token; entre API y base, SQL con parámetros">
+<defs><marker id="c16d1-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c16d1-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c16d1-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="20" y="20" width="270" height="330" rx="14" class="d-casa"/><text x="155" y="44" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text>
+<rect x="40" y="62" width="230" height="54" rx="10" class="caja"/>
+<text x="155" y="85" class="t t-s t-b t-mono" text-anchor="middle">index.html</text>
+<text x="155" y="101" class="t t-xs t-m" text-anchor="middle">las dos pantallas</text>
+<rect x="40" y="130" width="230" height="54" rx="10" class="caja"/>
+<text x="155" y="153" class="t t-s t-b t-mono" text-anchor="middle">app.js</text>
+<text x="155" y="169" class="t t-xs t-m" text-anchor="middle">vista, acciones y api()</text>
+<rect x="40" y="198" width="230" height="54" rx="10" class="caja"/>
+<text x="155" y="221" class="t t-s t-b t-mono" text-anchor="middle">senales.js</text>
+<text x="155" y="237" class="t t-xs t-m" text-anchor="middle">signal, computed, effect</text>
+<rect x="40" y="266" width="230" height="54" rx="10" class="caja"/>
+<text x="155" y="289" class="t t-s t-b t-mono" text-anchor="middle">sessionStorage</text>
+<text x="155" y="305" class="t t-xs t-m" text-anchor="middle">guarda el token</text>
+<rect x="360" y="20" width="300" height="330" rx="14" class="d-oper"/><text x="510" y="44" class="t t-xs t-b k-oper" text-anchor="middle">SERVIDOR · servidor.py</text>
+<rect x="380" y="62" width="260" height="54" rx="10" class="caja"/>
+<text x="510" y="85" class="t t-s t-b" text-anchor="middle">Enrutado</text>
+<text x="510" y="101" class="t t-xs t-m" text-anchor="middle">Front Controller: método + ruta</text>
+<rect x="380" y="130" width="260" height="54" rx="10" class="caja"/>
+<text x="510" y="153" class="t t-s t-b" text-anchor="middle">Autenticación</text>
+<text x="510" y="169" class="t t-xs t-m" text-anchor="middle">verifica el JWT (HMAC-SHA256)</text>
+<rect x="380" y="198" width="260" height="54" rx="10" class="caja"/>
+<text x="510" y="221" class="t t-s t-b" text-anchor="middle">Validación</text>
+<text x="510" y="237" class="t t-xs t-m" text-anchor="middle">el cuerpo JSON, códigos 4xx</text>
+<rect x="380" y="266" width="260" height="54" rx="10" class="caja"/>
+<text x="510" y="289" class="t t-s t-b" text-anchor="middle">Acceso a datos</text>
+<text x="510" y="305" class="t t-xs t-m" text-anchor="middle">sqlite3 con parámetros ?</text>
+<text x="510" y="342" class="t t-xs t-m" text-anchor="middle">también sirve los archivos de publico/</text>
+<rect x="730" y="80" width="230" height="210" rx="14" class="d-sis"/><text x="845" y="104" class="t t-xs t-b k-sis" text-anchor="middle">SQLITE · tareas.db</text>
+<rect x="740" y="116" width="210" height="70" rx="10" class="caja"/>
+<text x="845" y="139" class="t t-s t-b t-mono" text-anchor="middle">usuarios</text>
+<text x="845" y="155" class="t t-xs t-mono" text-anchor="middle">id, usuario, sal,</text>
+<text x="845" y="171" class="t t-xs t-mono" text-anchor="middle">hash, creado_en</text>
+<rect x="740" y="200" width="210" height="70" rx="10" class="caja"/>
+<text x="845" y="223" class="t t-s t-b t-mono" text-anchor="middle">tareas</text>
+<text x="845" y="239" class="t t-xs t-mono" text-anchor="middle">id, usuario_id, titulo,</text>
+<text x="845" y="255" class="t t-xs t-mono" text-anchor="middle">hecha, creada_en</text>
+<path d="M292 160L356 160" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d1-apl)"/><text x="324" y="150" class="t t-s t-b k-apl" text-anchor="middle">HTTP + JSON</text>
+<text x="324" y="182" class="t t-xs t-m" text-anchor="middle">Bearer</text>
+<path d="M356 230L292 230" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d1-apl)"/><text x="324" y="222" class="t t-s t-b k-apl" text-anchor="middle">{"data"}</text>
+<path d="M662 300L728 230" class="ln s-fis" style="stroke-width:2" marker-end="url(#c16d1-fis)"/>
+<text x="700" y="300" class="t t-xs t-b k-fis">SQL ?</text>
+<text x="20" y="380" class="t t-s t-m">Todo corre en una computadora: Python 3.11 o más nuevo (solo la biblioteca estándar) y un navegador. http://localhost:8000</text>
+</svg></div><figcaption><b>La arquitectura de la versión final.</b> De izquierda a derecha: el navegador, con el frontend en <code>publico/</code> (<code>index.html</code>, <code>app.js</code> con la vista, las acciones y la función <code>api()</code>, <code>senales.js</code> y el token guardado en <code>sessionStorage</code>); el servidor <code>servidor.py</code>, que sirve esos archivos y la API <code>/api/v1</code>, con sus capas (enrutado, autenticación, validación, acceso a datos); y la base SQLite <code>tareas.db</code>, con las tablas de usuarios y tareas. Las flechas muestran el formato de cada tramo: HTTP con JSON y un token entre el navegador y la API, SQL con parámetros entre la API y la base. Todo corre en una sola computadora con Python y un navegador.</figcaption></figure><div class="prose"><p>El proyecto está en la carpeta <code>cap16-final</code> del código de ejemplo y usa <b>solo la biblioteca estándar de Python</b>: <code>http.server</code> para atender peticiones, <code>sqlite3</code> para la base, <code>hashlib</code> y <code>hmac</code> para las contraseñas y los tokens. No es la forma en que se arma un sistema en producción, donde se usaría un framework de servidor y otro de frontend, pero tiene una ventaja para aprender: no hay nada escondido. Cada patrón del curso está a la vista en un archivo que se puede leer de punta a punta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre la versión final y mira una petición completa</h3></div><p>Vas a arrancar el proyecto, entrar con el usuario de demostración y seguir en el navegador la petición que agrega una tarea. Necesitas Python 3.11 o más nuevo y la carpeta <code>tareas-ejemplo</code> descargada de <a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">tareas-ejemplo.zip</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd tareas-ejemplo\cap16-final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap16-final</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre http://localhost:8000 y entra con el usuario <code>demo</code> y la contraseña <code>demo1234</code>.</span></li><li><span>Abre las herramientas de desarrollador (F12), ve a <b>Red</b> (<i>Network</i>) y filtra por <b>Fetch/XHR</b>.</span></li><li><span>Agrega «Regar las plantas». Haz clic en la petición <code>tareas</code> que aparece y revisa <b>Encabezados</b> (<i>Headers</i>), <b>Carga útil</b> (<i>Payload</i>) y <b>Respuesta</b> (<i>Response</i>).</span></li><li><span>Detén el servidor con Ctrl+C, vuelve a correrlo y recarga la página.</span></li></ol><p><b>Qué observar:</b> la petición es un <code>POST /api/v1/tareas</code> con el cuerpo <code>{"titulo": "Regar las plantas"}</code> y la cabecera <code>Authorization: Bearer ...</code>; la respuesta es <code>201 Created</code>, con la cabecera <code>Location</code> y el sobre <code>{"data": ...}</code>. Después de reiniciar el servidor, «Regar las plantas» sigue ahí: ya no vive en memoria, como en los capítulos 6 a 13, sino en el archivo <code>tareas.db</code>. Como el secreto que firma los tokens se genera al arrancar, quizás tengas que volver a entrar.</p></div></section>
+<section><h2>El frontend con un framework actual</h2><div class="prose"><p>El frontend de la versión final está escrito con módulos de JavaScript (<i>ES Modules</i>) y con las señales del capítulo 13: <code>signal</code>, <code>computed</code> y <code>effect</code>, en un archivo de pocas líneas, <code>publico/senales.js</code>, que lee y cambia cada señal con su propiedad <code>.value</code>. Todo lo demás vive en <code>publico/app.js</code>: el estado, la función <code>api()</code> que habla con el servidor, los efectos que dibujan y las acciones. Es una versión mínima propia, como las de los capítulos anteriores, para que se pueda leer entera; en un proyecto real se usaría un framework de los que el curso recorrió.</p><p>La estructura es la misma que tendría con cualquier framework actual, aunque aquí las piezas no se llamen componentes: un estado que vive en señales, unas funciones que crean nodos a partir de ese estado y un flujo en una sola dirección.</p></div><figure class="fig fig-esquema" id="16-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 400" style="min-width:740px" role="img" aria-label="El frontend: index.html muestra la pantalla de entrada o la de tareas según el usuario; la de tareas tiene el formulario agregar, la lista armada con una fila por tarea y el contador de pendientes. A la derecha, las señales token y tareas y las derivadas pendientes y usuario. Los datos bajan de las señales a la página por efectos y los eventos suben por la función api antes de cambiar una señal">
+<defs><marker id="c16d2-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c16d2-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker><marker id="c16d2-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<path d="M335 66L135 120" class="ln"/>
+<path d="M335 66L505 120" class="ln"/>
+<path d="M505 166L295 230" class="ln"/>
+<path d="M505 166L505 230" class="ln"/>
+<path d="M505 166L715 230" class="ln"/>
+<path d="M505 276L505 330" class="ln"/>
+<rect x="260" y="20" width="150" height="46" rx="10" class="c-tra"/>
+<text x="335" y="39" class="t t-s t-b t-mono" text-anchor="middle">index.html</text>
+<text x="335" y="55" class="t t-xs t-m" text-anchor="middle">efecto: ¿hay usuario?</text>
+<rect x="60" y="120" width="150" height="46" rx="10" class="c-tra"/>
+<text x="135" y="139" class="t t-s t-b t-mono" text-anchor="middle">#pantalla-entrar</text>
+<text x="135" y="155" class="t t-xs t-m" text-anchor="middle">form #entrar</text>
+<rect x="430" y="120" width="150" height="46" rx="10" class="c-tra"/>
+<text x="505" y="139" class="t t-s t-b t-mono" text-anchor="middle">#pantalla-tareas</text>
+<text x="505" y="155" class="t t-xs t-m" text-anchor="middle">la lista del usuario</text>
+<rect x="220" y="230" width="150" height="46" rx="10" class="c-tra"/>
+<text x="295" y="249" class="t t-s t-b t-mono" text-anchor="middle">#agregar</text>
+<text x="295" y="265" class="t t-xs t-m" text-anchor="middle">formulario</text>
+<rect x="430" y="230" width="150" height="46" rx="10" class="c-tra"/>
+<text x="505" y="249" class="t t-s t-b t-mono" text-anchor="middle">#lista</text>
+<text x="505" y="265" class="t t-xs t-m" text-anchor="middle">efecto: lee tareas</text>
+<rect x="640" y="230" width="150" height="46" rx="10" class="c-tra"/>
+<text x="715" y="249" class="t t-s t-b t-mono" text-anchor="middle">#pendientes</text>
+<text x="715" y="265" class="t t-xs t-m" text-anchor="middle">efecto: lee pendientes</text>
+<rect x="430" y="330" width="150" height="46" rx="10" class="c-tra"/>
+<text x="505" y="349" class="t t-s t-b t-mono" text-anchor="middle">fila(t) ×3</text>
+<text x="505" y="365" class="t t-xs t-m" text-anchor="middle">casilla, texto, borrar</text>
+<text x="20" y="114" class="t t-xs t-m">sin token</text><text x="380" y="114" class="t t-xs t-m">con token</text>
+<path d="M830 20V390" class="vida"/>
+<text x="900" y="30" class="t t-xs t-b" text-anchor="middle">SEÑALES</text>
+<rect x="845" y="50" width="120" height="50" rx="10" class="c-red"/>
+<text x="905" y="71" class="t t-s t-b t-mono" text-anchor="middle">token</text>
+<text x="905" y="87" class="t t-xs t-mono" text-anchor="middle">signal</text>
+<rect x="845" y="130" width="120" height="50" rx="10" class="c-red"/>
+<text x="905" y="151" class="t t-s t-b t-mono" text-anchor="middle">tareas</text>
+<text x="905" y="167" class="t t-xs t-mono" text-anchor="middle">signal</text>
+<rect x="845" y="210" width="120" height="50" rx="10" class="c-red"/>
+<text x="905" y="231" class="t t-s t-b t-mono" text-anchor="middle">pendientes</text>
+<text x="905" y="247" class="t t-xs t-mono" text-anchor="middle">computed</text>
+<rect x="845" y="290" width="120" height="50" rx="10" class="c-red"/>
+<text x="905" y="311" class="t t-s t-b t-mono" text-anchor="middle">usuario</text>
+<text x="905" y="327" class="t t-xs t-mono" text-anchor="middle">computed</text>
+<path d="M845 75C780 60 520 20 412 32" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c16d2-red)"/>
+<path d="M845 155C760 170 640 200 582 236" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c16d2-red)"/>
+<path d="M870 230C860 250 820 250 792 252" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c16d2-red)"/>
+<path d="M905 182V208" class="ln ln-d"/>
+<rect x="220" y="340" width="150" height="40" rx="10" class="c-fis"/>
+<text x="295" y="356" class="t t-s t-b t-mono" text-anchor="middle">api()</text>
+<text x="295" y="372" class="t t-xs t-m" text-anchor="middle">fetch a /api/v1</text>
+<path d="M295 278V336" class="ln s-fis" style="stroke-width:1.6" marker-end="url(#c16d2-fis)"/>
+<path d="M428 354H374" class="ln s-fis" style="stroke-width:1.6" marker-end="url(#c16d2-fis)"/>
+<path d="M372 372C600 396 834 396 837 320L837 172Q837 160 841 158" class="ln s-fis ln-d" style="stroke-width:1.6" marker-end="url(#c16d2-fis)"/>
+<text x="560" y="374" class="t t-xs t-b k-fis">la respuesta cambia la señal</text>
+<text x="640" y="196" class="t t-xs t-b k-red">los datos bajan</text>
+<text x="120" y="320" class="t t-xs t-b k-fis">los eventos suben</text>
+</svg></div><figcaption><b>El frontend y su estado.</b> A la izquierda, las piezas de <code>index.html</code>: la pantalla de entrada (el formulario <code>#entrar</code>) y la de tareas, con el formulario <code>#agregar</code>, la lista <code>#lista</code>, que se arma con una <code>fila(t)</code> por tarea, y el contador <code>#pendientes</code>. A la derecha, el estado en señales: <code>token</code> y <code>tareas</code>, y las derivadas <code>usuario</code> (se lee del token) y <code>pendientes</code>, que se recalculan solas. Las flechas azules bajan los datos de las señales a la página por medio de efectos; las ámbar suben los eventos (entrar, agregar, marcar, borrar), que pasan por la función <code>api()</code> antes de cambiar una señal. Es el flujo unidireccional del capítulo 12 con la reactividad del capítulo 13.</figcaption></figure><div class="prose"><p>Así se ven, simplificados, el contador de pendientes y una fila de la lista, tal como están en <code>app.js</code>. Fíjate en que el DOM se toca solo con <code>createElement</code> y <code>textContent</code>, nunca con <code>innerHTML</code> y datos del usuario: un título como <code>&lt;img src=x onerror=...&gt;</code> se muestra como texto, no se ejecuta.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">// Estado: una señal con las tareas y otra derivada (capítulo 13)</span>
+<span class="ln">const tareas = signal([]);</span>
+<span class="ln">const pendientes = computed(() =&gt; tareas.value.filter((t) =&gt; !t.hecha).length);</span>
+<span class="ln"></span>
+<span class="ln">// Una fila de la lista: crea nodos, nunca escribe HTML con datos</span>
+<span class="ln">function fila(t) {</span>
+<span class="ln">  const li = document.createElement("li");</span>
+<span class="ln">  const casilla = document.createElement("input");</span>
+<span class="ln">  casilla.type = "checkbox";</span>
+<span class="ln">  casilla.checked = t.hecha;</span>
+<span class="ln">  casilla.addEventListener("change", () =&gt; intentar(async () =&gt; {</span>
+<span class="ln">    const { data } = await api("PATCH", `/tareas/${t.id}`, { hecha: casilla.checked });</span>
+<span class="ln">    tareas.value = tareas.peek().map((x) =&gt; (x.id === data.id ? data : x));  // una lista nueva</span>
+<span class="ln">  }));</span>
+<span class="ln">  const titulo = document.createElement("span");</span>
+<span class="ln">  titulo.textContent = t.titulo;                 // textContent: nunca HTML</span>
+<span class="ln">  li.append(casilla, titulo);</span>
+<span class="ln">  return li;</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">// Los efectos se vuelven a ejecutar cuando cambia una señal que leen</span>
+<span class="ln">effect(() =&gt; { $("lista").replaceChildren(...tareas.value.map(fila)); });</span>
+<span class="ln">effect(() =&gt; { $("pendientes").textContent = String(pendientes.value); });</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 23 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en una simplificación: cuando cambia <code>tareas</code>, el efecto de la lista vuelve a crear todas las filas con <code>replaceChildren</code>. Con tres o cuatro tareas no se nota; con mil, haría falta comparar como React (capítulo 12) o actualizar fila por fila como Solid (capítulo 13). Es justo el trabajo que hace un framework. Con uno actual, la misma <code>fila</code> cambia de sintaxis pero no de idea. En React sería un componente que devuelve JSX (<code>&lt;li&gt;&lt;input type="checkbox" checked={t.hecha} onChange={...} /&gt; {t.titulo}&lt;/li&gt;</code>) y el contador se recalcularía con cada render; en Solid, Svelte 5, Vue o Angular, el contador sería una señal derivada como la nuestra. Todos escapan el texto por defecto, así que la regla de no usar <code>innerHTML</code> la cumplen solos, salvo que uses a propósito sus salidas sin escapar (<code>dangerouslySetInnerHTML</code> en React, <code>v-html</code> en Vue, <code>{@html}</code> en Svelte).</p><p>¿Cuál elegir para una aplicación así? Depende de la pantalla, como en el capítulo 14. Una lista de tareas con usuarios es privada y cambia en cada clic: encaja con un metaframework como Next.js, Nuxt o SvelteKit, que renderiza la primera vista en el servidor y después actúa como SPA, o con un servidor de plantillas y HTMX si casi todo son formularios. Cómo se construye con cada framework, con pruebas, estilos y accesibilidad, es tema de <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>; los tipos de TypeScript que usaría un proyecto real, de <a href="https://aaramirez.github.io/typescript/temario.html" target="_blank" rel="noopener">TypeScript</a>.</p></div></section>
+<section><h2>Una API REST con los lineamientos de referencia</h2><div class="prose"><p>La API de la versión final sigue los mismos lineamientos de referencia que la API compartida de los capítulos 6 a 13, y agrega lo que hace falta para varios usuarios: cuentas, sesiones y paginación.</p><div class="tbl"><table><thead><tr><th>Método y ruta</th><th>Qué hace</th><th>Éxito</th><th>Errores típicos</th></tr></thead><tbody><tr><td><code>POST /api/v1/usuarios</code></td><td>Crea una cuenta</td><td><code>201</code></td><td><code>409 usuario-existe</code>, <code>422</code></td></tr><tr><td><code>POST /api/v1/sesiones</code></td><td>Inicia sesión y devuelve un token</td><td><code>201</code> <code>{"data": {"token", "expiraEn"}}</code></td><td><code>401 credenciales-invalidas</code></td></tr><tr><td><code>GET /api/v1/tareas?pagina=1&amp;tamano=20</code></td><td>Lista las tareas del usuario</td><td><code>200</code> <code>{"data": [...], "paginacion": {...}}</code></td><td><code>401 no-autenticado</code></td></tr><tr><td><code>POST /api/v1/tareas</code></td><td>Crea una tarea</td><td><code>201</code> con <code>Location</code></td><td><code>401</code>, <code>422 titulo-invalido</code></td></tr><tr><td><code>PATCH /api/v1/tareas/{id}</code></td><td>Cambia el título o el estado</td><td><code>200</code></td><td><code>401</code>, <code>404</code>, <code>422</code></td></tr><tr><td><code>DELETE /api/v1/tareas/{id}</code></td><td>Borra una tarea</td><td><code>204</code></td><td><code>401</code>, <code>404</code></td></tr></tbody></table></div><p>Los <b>lineamientos de referencia</b> que sigue, y que el curso de Backend desarrolla a fondo, son estos:</p><ul><li><b>recursos en plural</b> y en <code>kebab-case</code>, bajo una versión en la ruta: <code>/api/v1/tareas</code>;</li><li><b>JSON en <code>camelCase</code></b>: <code>expiraEn</code>, no <code>expira_en</code>;</li><li><b>códigos de estado con significado</b>: <code>201</code> cuando se crea algo (con <code>Location</code>), <code>204</code> cuando se borra y no hay nada que devolver, <code>401</code> sin credenciales válidas, <code>404</code> si la tarea no existe <b>o es de otro usuario</b>, <code>409</code> ante un conflicto, <code>422</code> cuando el cuerpo se entiende pero no sirve;</li><li><b>un sobre sin campos redundantes</b>: el éxito va en <code>{"data": ...}</code>, y los errores en <code>{"error": {"codigo", "mensaje"}, "traceId": "..."}</code>; el <code>traceId</code> también viaja en la cabecera <code>X-Trace-Id</code> y aparece en el registro del servidor, para encontrar el caso cuando alguien reporta un problema;</li><li><b>paginación</b> con <code>pagina</code> y <code>tamano</code>, y el total en la respuesta, para que una lista de mil tareas no viaje entera.</li></ul></div><figure class="fig fig-comparacion" id="16-diagrama-3"><div class="lienzo"><svg viewBox="0 0 980 380" style="min-width:740px" role="img" aria-label="Tres peticiones POST /api/v1/tareas: con token y título, la respuesta es 201 Created con Location y el sobre data; sin token, 401 con WWW-Authenticate Bearer y un error con traceId; con el título vacío, 422 con el código titulo-invalido">
+<text x="165" y="24" class="t t-xs t-b" text-anchor="middle">BIEN</text>
+<rect x="20" y="34" width="290" height="104" rx="10" class="caja"/>
+<text x="32" y="58" class="t t-s t-b t-mono">POST /api/v1/tareas</text>
+<text x="32" y="80" class="t t-xs t-mono">Authorization: Bearer eyJ…</text>
+<text x="32" y="98" class="t t-xs t-mono">Content-Type: application/json</text>
+<text x="32" y="122" class="t t-xs t-mono">{"titulo": "Regar las plantas"}</text>
+<path d="M165 142V170" class="ln" style="stroke-width:1.6"/><path d="M159 162L165 172L171 162" class="ln" style="stroke-width:1.6"/>
+<rect x="20" y="178" width="290" height="150" rx="10" class="c-fis"/>
+<text x="32" y="204" class="t t-b t-mono">201 Created</text>
+<text x="32" y="230" class="t t-xs t-mono">Location: /api/v1/tareas/4</text>
+<text x="32" y="252" class="t t-xs t-mono">{"data": {"id": 4,</text>
+<text x="32" y="274" class="t t-xs t-mono"> "titulo": "Regar las plantas",</text>
+<text x="32" y="296" class="t t-xs t-mono"> "hecha": false}}</text>
+<text x="485" y="24" class="t t-xs t-b" text-anchor="middle">SIN TOKEN</text>
+<rect x="340" y="34" width="290" height="104" rx="10" class="caja"/>
+<text x="352" y="58" class="t t-s t-b t-mono">POST /api/v1/tareas</text>
+<text x="352" y="80" class="t t-xs t-mono">(sin Authorization)</text>
+<text x="352" y="98" class="t t-xs t-mono">Content-Type: application/json</text>
+<text x="352" y="122" class="t t-xs t-mono">{"titulo": "Regar las plantas"}</text>
+<path d="M485 142V170" class="ln" style="stroke-width:1.6"/><path d="M479 162L485 172L491 162" class="ln" style="stroke-width:1.6"/>
+<rect x="340" y="178" width="290" height="150" rx="10" class="c-red"/>
+<text x="352" y="204" class="t t-b t-mono">401 Unauthorized</text>
+<text x="352" y="230" class="t t-xs t-mono">WWW-Authenticate: Bearer</text>
+<text x="352" y="252" class="t t-xs t-mono">{"error": {"codigo":</text>
+<text x="352" y="274" class="t t-xs t-mono"> "no-autenticado", …},</text>
+<text x="352" y="296" class="t t-xs t-mono"> "traceId": "9b1f04c2…"}</text>
+<text x="805" y="24" class="t t-xs t-b" text-anchor="middle">TÍTULO VACÍO</text>
+<rect x="660" y="34" width="290" height="104" rx="10" class="caja"/>
+<text x="672" y="58" class="t t-s t-b t-mono">POST /api/v1/tareas</text>
+<text x="672" y="80" class="t t-xs t-mono">Authorization: Bearer eyJ…</text>
+<text x="672" y="98" class="t t-xs t-mono">Content-Type: application/json</text>
+<text x="672" y="122" class="t t-xs t-mono">{"titulo": ""}</text>
+<path d="M805 142V170" class="ln" style="stroke-width:1.6"/><path d="M799 162L805 172L811 162" class="ln" style="stroke-width:1.6"/>
+<rect x="660" y="178" width="290" height="150" rx="10" class="c-apl"/>
+<text x="672" y="204" class="t t-b t-mono">422</text>
+<text x="672" y="230" class="t t-xs t-mono">X-Trace-Id: 9b1f04c2…</text>
+<text x="672" y="252" class="t t-xs t-mono">{"error": {"codigo":</text>
+<text x="672" y="274" class="t t-xs t-mono"> "titulo-invalido", …},</text>
+<text x="672" y="296" class="t t-xs t-mono"> "traceId": "9b1f04c2…"}</text>
+<text x="20" y="362" class="t t-s t-m">El frontend decide qué hacer mirando el código de estado y el campo codigo; el traceId se busca en el registro del servidor.</text>
+</svg></div><figcaption><b>Una petición que sale bien y dos que salen mal.</b> Tres columnas con la misma forma: la petición arriba y la respuesta abajo. A la izquierda, <code>POST /api/v1/tareas</code> con un token válido y un título: <code>201 Created</code>, <code>Location: /api/v1/tareas/4</code> y el sobre <code>{"data": ...}</code>. En el centro, la misma petición sin token: <code>401 Unauthorized</code>, la cabecera <code>WWW-Authenticate: Bearer</code> y un error con su <code>traceId</code>. A la derecha, con el título vacío: <code>422</code> y el código <code>titulo-invalido</code>. El frontend decide qué hacer mirando solo el código de estado y el campo <code>codigo</code>.</figcaption></figure><div class="prose"><p>Una decisión merece atención: si alguien pide <code>GET /api/v1/tareas/2</code> y la tarea 2 existe pero es de otro usuario, la API responde <code>404</code>, no <code>403</code>. Así no revela que esa tarea existe. Es una de las reglas de la seguridad de las API que se ven en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>, dueño de los lineamientos completos (cap. 14 «Algunos lineamientos de referencia»).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Habla con la API sin el navegador</h3></div><p>Con el servidor de la práctica anterior corriendo, vas a iniciar sesión desde la terminal, guardar el token y usarlo para pedir y crear tareas. En Windows usa PowerShell; en macOS y Linux, la terminal.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$sesion = Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/v1/sesiones -ContentType "application/json" -Body '{"usuario": "demo", "contrasena": "demo1234"}'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$token = $sesion.data.token</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Invoke-RestMethod -Uri http://localhost:8000/api/v1/tareas -Headers @{Authorization = "Bearer $token"} | ConvertTo-Json -Depth 5</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/v1/tareas -Headers @{Authorization = "Bearer $token"} -ContentType "application/json" -Body '{"titulo": "Regar las plantas"}' | ConvertTo-Json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -i http://localhost:8000/api/v1/tareas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -i -X POST http://localhost:8000/api/v1/tareas -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d '{\"titulo\": \"\"}'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>TOKEN=$(curl -s -X POST http://localhost:8000/api/v1/sesiones -H "Content-Type: application/json" -d '{"usuario": "demo", "contrasena": "demo1234"}' | python3 -c "import sys, json; print(json.load(sys.stdin)['data']['token'])")</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s http://localhost:8000/api/v1/tareas -H "Authorization: Bearer $TOKEN"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -X POST http://localhost:8000/api/v1/tareas -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"titulo": "Regar las plantas"}'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -i http://localhost:8000/api/v1/tareas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -i -X POST http://localhost:8000/api/v1/tareas -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"titulo": ""}'</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre las líneas en orden. La primera inicia sesión y guarda el token en una variable.</span></li><li><span>Compara la respuesta de la lista con la del capítulo 6: además de <code>data</code>, ahora trae <code>paginacion</code>.</span></li><li><span>Mira las dos últimas: una petición sin token y otra con el título vacío.</span></li></ol><p><b>Qué observar:</b> sin token, la API responde <code>401</code> con la cabecera <code>WWW-Authenticate: Bearer</code> y un error con <code>traceId</code>; con el título vacío, <code>422</code> y el código <code>titulo-invalido</code>. En la terminal donde corre el servidor aparece el mismo <code>traceId</code> de cada error: es lo que pediría un equipo de soporte para encontrar el caso. Si corriste la práctica anterior, «Regar las plantas» quedará dos veces en la lista, porque la API no impide títulos repetidos.</p></div></section>
+<section><h2>Base de datos y autenticación</h2><div class="prose"><p>Hasta el capítulo 14, las tareas vivían en la memoria del servidor y volvían a las tres iniciales cada vez que se reiniciaba. La versión final las guarda en <b>SQLite</b>, una base de datos relacional que vive en un solo archivo y viene incluida en Python (<code>sqlite3</code>). Es la base de datos más usada del mundo, presente en cada teléfono y en cada navegador, y alcanza de sobra para una aplicación pequeña o para aprender. Cómo se diseñan las tablas, se escriben las consultas y se garantizan las transacciones es tema de <a href="https://aaramirez.github.io/bases-de-datos/temario.html" target="_blank" rel="noopener">Bases de datos</a>.</p></div><figure class="fig fig-esquema" id="16-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 400" style="min-width:740px" role="img" aria-label="Modelo de datos con dos tablas: usuarios con id, usuario, sal, hash y creado_en; tareas con id, usuario_id, titulo, hecha y creada_en; un usuario tiene muchas tareas. Abajo, la misma inserción escrita pegando el texto al SQL, vulnerable a inyección, y con parámetros, segura">
+<rect x="40" y="20" width="300" height="164" rx="10" class="caja"/>
+<rect x="40" y="20" width="300" height="34" rx="10" class="c-red"/>
+<text x="54" y="42" class="t t-b t-mono">usuarios</text>
+<text x="54" y="74" class="t t-s t-mono">id</text><text x="326" y="74" class="t t-xs t-m" text-anchor="end">clave primaria</text>
+<text x="54" y="100" class="t t-s t-mono">usuario</text><text x="326" y="100" class="t t-xs t-m" text-anchor="end">único</text>
+<text x="54" y="126" class="t t-s t-mono">sal</text><text x="326" y="126" class="t t-xs t-m" text-anchor="end">16 bytes al azar</text>
+<text x="54" y="152" class="t t-s t-mono">hash</text><text x="326" y="152" class="t t-xs t-m" text-anchor="end">PBKDF2, no la contraseña</text>
+<text x="54" y="178" class="t t-s t-mono">creado_en</text><text x="326" y="178" class="t t-xs t-m" text-anchor="end">fecha</text>
+<rect x="560" y="20" width="300" height="164" rx="10" class="caja"/>
+<rect x="560" y="20" width="300" height="34" rx="10" class="c-tra"/>
+<text x="574" y="42" class="t t-b t-mono">tareas</text>
+<text x="574" y="74" class="t t-s t-mono">id</text><text x="846" y="74" class="t t-xs t-m" text-anchor="end">clave primaria</text>
+<text x="574" y="100" class="t t-s t-mono">usuario_id</text><text x="846" y="100" class="t t-xs t-m" text-anchor="end">→ usuarios.id</text>
+<text x="574" y="126" class="t t-s t-mono">titulo</text><text x="846" y="126" class="t t-xs t-m" text-anchor="end">texto</text>
+<text x="574" y="152" class="t t-s t-mono">hecha</text><text x="846" y="152" class="t t-xs t-m" text-anchor="end">0 o 1</text>
+<text x="574" y="178" class="t t-s t-mono">creada_en</text><text x="846" y="178" class="t t-xs t-m" text-anchor="end">fecha</text>
+<path d="M340 80H556" class="ln" style="stroke-width:1.6"/><text x="352" y="72" class="t t-s t-b">1</text><text x="540" y="72" class="t t-s t-b">N</text>
+<text x="448" y="100" class="t t-xs t-m" text-anchor="middle">un usuario tiene muchas tareas</text>
+<rect x="40" y="200" width="900" height="80" rx="10" class="c-apl"/>
+<text x="56" y="224" class="t t-xs t-b k-apl">MAL: PEGAR EL TEXTO AL SQL</text>
+<text x="56" y="248" class="t t-s t-mono">sql = "INSERT INTO tareas (usuario_id, titulo, hecha, creada_en) VALUES (1, '" + titulo + "', 0, ...)"</text>
+<text x="56" y="268" class="t t-xs">con titulo = "x', 0); DROP TABLE tareas; --" la comilla cierra el texto y el resto se ejecuta como SQL</text>
+<rect x="40" y="300" width="900" height="80" rx="10" class="c-fis"/>
+<text x="56" y="324" class="t t-xs t-b k-fis">BIEN: CONSULTA PARAMETRIZADA</text>
+<text x="56" y="348" class="t t-s t-mono">bd.ejecutar("INSERT INTO tareas (usuario_id, titulo, hecha, creada_en) VALUES (?, ?, 0, ?)", (usuario_id, titulo, fecha))</text>
+<text x="56" y="368" class="t t-xs">el título viaja aparte: cualquier comilla se guarda como un carácter más</text>
+</svg></div><figcaption><b>El modelo de datos y una consulta parametrizada.</b> Dos tablas unidas por una relación de uno a muchos: <code>usuarios</code> (<code>id</code>, <code>usuario</code>, <code>sal</code>, <code>hash</code>, <code>creado_en</code>) y <code>tareas</code> (<code>id</code>, <code>usuario_id</code>, <code>titulo</code>, <code>hecha</code>, <code>creada_en</code>). Cada tarea pertenece a un usuario y un usuario tiene muchas tareas. Abajo, la misma consulta escrita de dos maneras: primero, pegando el texto del usuario al SQL (vulnerable: un título con una comilla cambia la consulta); después, con parámetros <code>?</code> (segura: el título viaja aparte y nunca se interpreta como SQL).</figcaption></figure><div class="prose"><p>Dos decisiones del proyecto tienen que ver con la seguridad de los datos:</p><ul><li><b>Consultas parametrizadas.</b> Ninguna consulta pega un texto del usuario dentro del SQL. Se escribe <code>INSERT INTO tareas (usuario_id, titulo, hecha, creada_en) VALUES (?, ?, 0, ?)</code> y los valores van aparte, en una tupla <code>(usuario_id, titulo, fecha)</code>, y la biblioteca manda el título por separado. Así, un título como <code>'); DROP TABLE tareas; --</code> se guarda como texto, sin consecuencias.</li><li><b>Contraseñas que no se guardan.</b> La tabla de usuarios no tiene la contraseña, sino un <b>resumen</b> (<i>hash</i>) calculado con PBKDF2 (<code>hashlib.pbkdf2_hmac</code>, con 600.000 iteraciones) y una <b>sal</b> (<i>salt</i>) distinta para cada usuario: un valor al azar que se mezcla con la contraseña para que dos personas con la misma clave tengan resúmenes distintos. Al entrar, el servidor repite el cálculo con la contraseña escrita y compara. Cómo se eligen los algoritmos y los parámetros está en el curso de Protección de datos del área de Computación.</li></ul><p>La autenticación usa <b>tokens JWT</b> (<i>JSON Web Token</i>, token web de JSON): una cadena con tres partes separadas por puntos, cabecera, carga y firma, cada una codificada en Base64URL. La carga dice quién es el usuario (<code>sub</code>, su número, y <code>usr</code>, su nombre), cuándo se emitió el token (<code>iat</code>) y cuándo vence (<code>exp</code>). La firma es un HMAC-SHA256 de las dos primeras partes, calculado con un secreto que solo conoce el servidor.</p></div><figure class="fig fig-flujo" id="16-diagrama-5"><div class="lienzo"><svg viewBox="0 0 980 470" style="min-width:740px" role="img" aria-label="Diagrama de secuencia de la autenticación con JWT: el navegador manda usuario y contraseña a POST /api/v1/sesiones, la API busca la sal y el hash en la base, recalcula con PBKDF2 y responde 201 con el token; luego cada petición lleva Authorization Bearer, la API verifica firma y vencimiento sin guardar nada en memoria, consulta las tareas del usuario y responde; si el token no sirve, corta con 401">
+<defs><marker id="c16d5-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c16d5-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker><marker id="c16d5-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker></defs>
+<rect x="30" y="14" width="200" height="50" rx="12" class="d-casa"/><text x="130" y="36" class="t t-xs t-b k-casa" text-anchor="middle">NAVEGADOR</text><text x="130" y="54" class="t t-s t-mono" text-anchor="middle">app.js · api()</text>
+<path d="M130 64V440" class="vida"/>
+<rect x="380" y="14" width="200" height="50" rx="12" class="d-oper"/><text x="480" y="36" class="t t-xs t-b k-oper" text-anchor="middle">API</text><text x="480" y="54" class="t t-s t-mono" text-anchor="middle">servidor.py</text>
+<path d="M480 64V440" class="vida"/>
+<rect x="720" y="14" width="200" height="50" rx="12" class="d-sis"/><text x="820" y="36" class="t t-xs t-b k-sis" text-anchor="middle">BASE</text><text x="820" y="54" class="t t-s t-mono" text-anchor="middle">tareas.db</text>
+<path d="M820 64V440" class="vida"/>
+<path d="M133 96H476" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d5-apl)"/><text x="305" y="89" class="t t-s t-b k-apl" text-anchor="middle">① POST /api/v1/sesiones {usuario, contrasena}</text>
+<path d="M483 132H816" class="ln s-fis" style="stroke-width:2" marker-end="url(#c16d5-fis)"/><text x="650" y="125" class="t t-s t-b k-fis" text-anchor="middle">② SELECT id, sal, hash … WHERE usuario = ?</text>
+<path d="M817 168H484" class="ln s-fis" style="stroke-width:2" marker-end="url(#c16d5-fis)"/><text x="650" y="161" class="t t-s t-b k-fis" text-anchor="middle">③ la fila del usuario</text>
+<rect x="490" y="180" width="250" height="26" rx="6" class="caja"/><text x="615" y="197" class="t t-xs" text-anchor="middle">PBKDF2(contraseña, sal) == hash ?</text>
+<path d="M477 230H134" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d5-apl)"/><text x="305" y="223" class="t t-s t-b k-apl" text-anchor="middle">④ 201 {"data": {"token": "eyJ…", "expiraEn"}}</text>
+<path d="M20 248H960" class="ln ln-d"/><text x="24" y="264" class="t t-xs t-m">DESDE AHORA, EN CADA PETICIÓN</text>
+<path d="M133 296H476" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d5-apl)"/><text x="305" y="289" class="t t-s t-b k-apl" text-anchor="middle">⑤ GET /api/v1/tareas  Authorization: Bearer eyJ…</text>
+<rect x="490" y="306" width="270" height="40" rx="6" class="caja"/><text x="625" y="322" class="t t-xs" text-anchor="middle">verifica la firma HMAC y exp, sin guardar</text><text x="625" y="337" class="t t-xs" text-anchor="middle">nada (solo confirma que el usuario existe)</text>
+<path d="M483 374H816" class="ln s-fis" style="stroke-width:2" marker-end="url(#c16d5-fis)"/><text x="650" y="367" class="t t-s t-b k-fis" text-anchor="middle">⑥ SELECT … WHERE usuario_id = ?</text>
+<path d="M477 414H134" class="ln s-apl" style="stroke-width:2" marker-end="url(#c16d5-apl)"/><text x="305" y="407" class="t t-s t-b k-apl" text-anchor="middle">⑦ 200 {"data": [...], "paginacion": {...}}</text>
+<rect x="20" y="300" width="96" height="44" rx="6" class="c-red"/><text x="68" y="318" class="t t-xs t-b" text-anchor="middle">si no sirve:</text><text x="68" y="334" class="t t-xs t-mono" text-anchor="middle">401</text>
+<text x="20" y="462" class="t t-s t-m">El token se firma con el secreto TAREAS_SECRETO; quien no lo conoce no puede fabricar uno válido.</text>
+</svg></div><figcaption><b>El flujo de la autenticación con JWT.</b> Tres participantes: el navegador, la API y la base. ① El navegador manda <code>POST /api/v1/sesiones</code> con usuario y contraseña. ② La API busca al usuario y su sal en la base y ③ recibe la fila. La API recalcula el resumen con PBKDF2 y lo compara. ④ Si coinciden, responde <code>201</code> con el token firmado. ⑤ Desde entonces, cada petición lleva <code>Authorization: Bearer &lt;token&gt;</code>. La API verifica la firma y el vencimiento <b>sin guardar nada en memoria</b> (solo confirma que el usuario todavía existe), ⑥ hace la consulta con el <code>usuario_id</code> del token y ⑦ responde. Si la firma no coincide o el token venció, corta con <code>401</code>.</figcaption></figure><div class="prose"><p>El JWT cambia una idea del capítulo 3. Allí, la sesión vivía en el servidor: la cookie solo llevaba un identificador, y el servidor guardaba en su memoria quién era cada visitante. Con un JWT, el servidor no guarda nada: toda la información viaja en el token, y la firma impide falsificarla. Eso permite tener varios servidores sin compartir memoria, pero tiene un costo: un token robado sirve hasta que vence, porque el servidor no tiene dónde «cerrar» esa sesión. Por eso los tokens del proyecto duran solo una hora. Las sesiones, los JWT, OAuth 2.0 y sus compromisos se ven a fondo en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs, cap. 11 «Autenticación y autorización»</a>.</p></div><div class="lab" id="16-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El recorrido completo de una petición, del clic a la base de datos y de vuelta</h3></div><p class="hint">Elige qué hace la persona y avanza paso a paso. En cada paso se enciende dónde está la petición (navegador, red, API o base de datos) y aparece exactamente lo que viaja o se ejecuta: el manejador de eventos, la petición HTTP, la verificación del token, el SQL y la respuesta. Prueba también los casos que fallan: ¿en qué paso se corta cada uno y qué ve la persona?</p><style>
+[id="16-lab-1"] .c16r-carriles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+[id="16-lab-1"] .c16r-car{border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;background:var(--paper);text-align:center;min-width:0}
+[id="16-lab-1"] .c16r-car b{display:block;font:700 .7rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="16-lab-1"] .c16r-car span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+[id="16-lab-1"] .c16r-car.on{border-color:var(--accent);background:var(--accent-soft)}
+[id="16-lab-1"] .c16r-car.on b{color:var(--accent)}
+[id="16-lab-1"] .c16r-car.err{border-color:var(--warm);background:var(--warm-soft)}
+[id="16-lab-1"] .c16r-car.err b{color:var(--warm)}
+[id="16-lab-1"] .c16r-pasos{display:flex;flex-wrap:wrap;gap:4px}
+[id="16-lab-1"] .c16r-pasos button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font:700 .8rem var(--f-mono);cursor:pointer;padding:0}
+[id="16-lab-1"] .c16r-pasos button.hecho{border-color:var(--good);color:var(--good)}
+[id="16-lab-1"] .c16r-pasos button.act{background:var(--accent);border-color:var(--accent);color:var(--card)}
+[id="16-lab-1"] .c16r-pasos button.err{background:var(--warm);border-color:var(--warm);color:var(--card)}
+[id="16-lab-1"] .c16r-pasos button.salto{opacity:.3}
+[id="16-lab-1"] .c16r-msg{margin:0;font:500 .8rem/1.45 var(--f-mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:7em}
+[id="16-lab-1"] .c16r-tit{font:700 .95rem var(--f-display);margin:0}
+[id="16-lab-1"] .c16r-lista{display:grid;gap:4px;font-size:.88rem}
+[id="16-lab-1"] .c16r-lista div{padding:4px 8px;border-radius:6px;background:var(--paper)}
+[id="16-lab-1"] .c16r-lista div.nueva{background:var(--good-soft);outline:1.5px solid var(--good)}
+[id="16-lab-1"] .c16r-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:4px 0}
+[id="16-lab-1"] .c16r-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+</style>
+<div class="opciones">
+  <label>Qué hace la persona <select id="c16r-esc">
+    <option value="crear">Agregar «Regar las plantas»</option>
+    <option value="marcar">Marcar la 2 como pendiente</option>
+    <option value="vacio">Agregar con título vacío</option>
+    <option value="sintoken">Agregar con token vencido</option>
+  </select></label>
+</div>
+<div class="btns"><button type="button" id="c16r-ant">← Paso anterior</button><button type="button" id="c16r-sig">Paso siguiente →</button><button type="button" id="c16r-auto" aria-pressed="false">Reproducir</button></div>
+<div class="c16r-pasos" id="c16r-pasos" role="group" aria-label="Pasos del recorrido"></div>
+<div class="c16r-carriles" id="c16r-car" aria-hidden="true">
+  <div class="c16r-car" data-c="nav"><b>Navegador</b><span>componentes y señales</span></div>
+  <div class="c16r-car" data-c="red"><b>Red</b><span>HTTP</span></div>
+  <div class="c16r-car" data-c="api"><b>API</b><span>servidor.py</span></div>
+  <div class="c16r-car" data-c="bd"><b>SQLite</b><span>tareas.db</span></div>
+</div>
+<div class="c16r-dos">
+  <div><p class="c16r-tit" id="c16r-tit"></p><span class="c16r-rot" id="c16r-qr">Lo que viaja o se ejecuta</span><pre class="c16r-msg" id="c16r-msg"></pre></div>
+  <div><span class="c16r-rot">Lo que ve la persona</span><div class="c16r-lista" id="c16r-lista"></div></div>
+</div>
+<div class="readout texto" id="c16r-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Lee un JWT por dentro</h3></div><p>Con la sesión abierta en http://localhost:8000, vas a ver que el contenido de un JWT se lee sin la clave.</p><ol class="steps"><li><span>En <b>Red</b>, haz clic en cualquier petición a <code>/api/v1/tareas</code> y copia el valor de la cabecera <code>Authorization</code>, sin la palabra <code>Bearer</code>.</span></li><li><span>El token tiene tres partes separadas por puntos. Copia la del medio y pégala en la <b>Consola</b> así: <code>JSON.parse(atob('PEGA_AQUI_LA_PARTE_DEL_MEDIO'.replace(/-/g, '+').replace(/_/g, '/')))</code>.</span></li><li><span>Copia el token entero, cambia una sola letra de la última parte y úsalo con <code>curl</code> como en la práctica anterior.</span></li></ol><p><b>Qué observar:</b> la parte del medio es un JSON legible con <code>sub</code>, <code>usr</code>, <code>iat</code> y <code>exp</code> (los dos últimos, en segundos desde 1970): un JWT está <b>codificado</b>, no cifrado, así que nunca debe llevar datos secretos. Lo que lo protege es la firma: con una letra cambiada, la API responde <code>401</code> con el código <code>token-invalido</code>. Resta <code>iat</code> de <code>exp</code>: da 3600, una hora. El frontend usa ese mismo truco para mostrar «Hola, demo» sin preguntarle al servidor.</p></div></section>
+<section><h2>La seguridad web (XSS, CSRF, inyección) está en Seguridad informática, cap. 7 «Ataques web: inyección, XSS, CSRF y SSRF desde el lado del atacante»</h2><div class="prose"><p>Los ataques a una aplicación web, cómo se encuentran y cómo se explotan, se estudian en <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática, cap. 7 «Ataques web: inyección, XSS, CSRF y SSRF desde el lado del atacante»</a>. Aquí basta con nombrar las defensas que ya tiene el proyecto, cada una en su capa: el frontend crea nodos con <code>textContent</code> y nunca mete datos con <code>innerHTML</code> (contra el XSS); el servidor manda una <b>política de seguridad de contenido</b> (<i>Content-Security-Policy</i>, CSP) que solo permite scripts propios y la cabecera <code>X-Content-Type-Options: nosniff</code>; todas las consultas a la base son parametrizadas (contra la inyección de SQL); y como el token viaja en una cabecera que el navegador no agrega solo, una página ajena no puede hacer peticiones en nombre del usuario, que es lo que busca el CSRF con las cookies. La contracara es que el token se guarda en <code>sessionStorage</code>, donde cualquier script de la página podría leerlo: por eso importan tanto el <code>textContent</code> y la CSP.</p></div></section>
+<section><h2>Despliegue</h2><div class="prose"><p>La aplicación corre en tu computadora. Ponerla en internet, para que otras personas la usen, agrega preguntas nuevas: dónde corre el proceso, cómo se reinicia si se cae, cómo llega el HTTPS, dónde se guarda el secreto de los tokens y cómo se respalda la base. Todo eso, a fondo, es tema de <a href="https://aaramirez.github.io/devops/temario.html" target="_blank" rel="noopener">DevOps</a> (en especial el cap. 6 «Entrega y despliegue continuo» y el cap. 8 «La nube: cómputo, almacenamiento, redes y costos»). Aquí va el mapa.</p></div><figure class="fig fig-arquitectura" id="16-diagrama-6"><div class="lienzo"><svg viewBox="0 0 980 380" style="min-width:740px" role="img" aria-label="Despliegue sencillo: el repositorio con el código se lleva a un servidor en la nube; allí un proxy inverso recibe HTTPS en el puerto 443 con un certificado gratuito y reenvía a servidor.py, que escucha en localhost; un gestor de servicios lo reinicia; el secreto va en la variable TAREAS_SECRETO y tareas.db se respalda cada noche; los usuarios ven https://tareas.ejemplo.com">
+<defs><marker id="c16d6-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c16d6-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker></defs>
+<rect x="20" y="140" width="150" height="70" rx="10" class="caja"/>
+<text x="95" y="163" class="t t-s t-b" text-anchor="middle">Repositorio</text>
+<text x="95" y="179" class="t t-xs t-m" text-anchor="middle">el código, sin</text>
+<text x="95" y="195" class="t t-xs t-m" text-anchor="middle">secretos ni tareas.db</text>
+<path d="M172 175H226" class="ln" style="stroke-width:1.8" marker-end="url(#c16d6-mu)"/><text x="199" y="166" class="t t-xs t-m" text-anchor="middle">publicar</text>
+<rect x="230" y="20" width="520" height="330" rx="14" class="d-oper"/><text x="490" y="44" class="t t-xs t-b k-oper" text-anchor="middle">SERVIDOR EN LA NUBE</text>
+<rect x="250" y="70" width="200" height="80" rx="10" class="c-apl"/>
+<text x="350" y="98" class="t t-s t-b" text-anchor="middle">Proxy inverso</text>
+<text x="350" y="114" class="t t-xs t-m" text-anchor="middle">HTTPS en el puerto 443</text>
+<text x="350" y="130" class="t t-xs t-m" text-anchor="middle">certificado de Let's Encrypt</text>
+<rect x="520" y="70" width="210" height="80" rx="10" class="caja"/>
+<text x="625" y="98" class="t t-s t-b t-mono" text-anchor="middle">servidor.py</text>
+<text x="625" y="114" class="t t-xs t-m" text-anchor="middle">escucha solo en</text>
+<text x="625" y="130" class="t t-xs t-m" text-anchor="middle">localhost:8000</text>
+<path d="M452 110H516" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#c16d6-apl)"/><text x="484" y="102" class="t t-xs t-m" text-anchor="middle">HTTP</text>
+<rect x="250" y="180" width="200" height="60" rx="10" class="caja"/>
+<text x="350" y="206" class="t t-s t-b" text-anchor="middle">Gestor de servicios</text>
+<text x="350" y="222" class="t t-xs t-m" text-anchor="middle">arranca y reinicia (systemd)</text>
+<rect x="520" y="180" width="210" height="60" rx="10" class="caja"/>
+<text x="625" y="206" class="t t-s t-b t-mono" text-anchor="middle">TAREAS_SECRETO</text>
+<text x="625" y="222" class="t t-xs t-m" text-anchor="middle">variable de entorno</text>
+<rect x="250" y="266" width="480" height="60" rx="10" class="caja"/>
+<text x="490" y="292" class="t t-s t-b" text-anchor="middle">tareas.db en un disco que se respalda cada noche</text>
+<text x="490" y="308" class="t t-xs t-m" text-anchor="middle">SQLite: muchos lectores, un escritor a la vez; si crece, PostgreSQL</text>
+<path d="M350 152V178" class="ln ln-d"/>
+<path d="M625 152V178" class="ln ln-d"/><path d="M625 242V264" class="ln ln-d"/>
+<rect x="800" y="70" width="160" height="80" rx="10" class="c-apl"/>
+<text x="880" y="98" class="t t-s t-b" text-anchor="middle">Usuarios</text>
+<text x="880" y="114" class="t t-xs t-mono" text-anchor="middle">https://</text>
+<text x="880" y="130" class="t t-xs t-mono" text-anchor="middle">tareas.ejemplo.com</text>
+<path d="M880 68C880 36 360 36 352 66" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#c16d6-apl)"/><text x="620" y="34" class="t t-xs t-b k-apl" text-anchor="middle">HTTPS cifrado</text>
+<text x="20" y="372" class="t t-s t-m">Un mapa, no una receta: cada pieza se ve a fondo en DevOps. Una plataforma de aplicaciones resuelve varias de ellas por ti.</text>
+</svg></div><figcaption><b>Un despliegue sencillo de la versión final.</b> A la izquierda, el repositorio con el código. Una flecha lleva cada versión a un servidor en la nube (una máquina virtual o una plataforma que corre aplicaciones). En el servidor, de afuera hacia adentro: un <b>proxy inverso</b> que recibe el HTTPS en el puerto 443, con un certificado gratuito, y reenvía las peticiones a <code>servidor.py</code>, que escucha solo en <code>localhost</code>; el gestor de servicios que lo reinicia si se cae; la variable de entorno <code>TAREAS_SECRETO</code>; y el archivo <code>tareas.db</code> en un disco que se respalda cada noche. A la derecha, los usuarios, que solo ven <code>https://tareas.ejemplo.com</code>.</figcaption></figure><div class="prose"><p>Las piezas de ese mapa, de afuera hacia adentro:</p><ol class="steps"><li><span><b>Un lugar donde corra.</b> Una máquina virtual en la nube, con Python instalado, o una plataforma que corre aplicaciones a partir del código (Render, Fly.io o Railway son ejemplos del mercado). La plataforma resuelve casi todo lo de abajo a cambio de menos control.</span></li><li><span><b>HTTPS con un proxy inverso</b> (<i>reverse proxy</i>). Un programa como Caddy o nginx recibe las conexiones cifradas, con un certificado gratuito de Let's Encrypt, y se las pasa al servidor de la aplicación, que no queda expuesto directamente. Sin HTTPS, el token viajaría a la vista de cualquiera en la red.</span></li><li><span><b>Un proceso que no se muere.</b> Un gestor de servicios, como systemd en Linux, arranca la aplicación al encender la máquina y la reinicia si falla.</span></li><li><span><b>Configuración fuera del código.</b> El secreto de los tokens se lee de la variable de entorno <code>TAREAS_SECRETO</code>. Si no se define, el proyecto genera uno al arrancar y todos los tokens se invalidan en cada reinicio: está bien en tu computadora, no en producción. Nunca se escribe en el código ni se sube al repositorio.</span></li><li><span><b>Datos que sobreviven.</b> <code>tareas.db</code> es un archivo: hay que respaldarlo. SQLite atiende bien a muchos lectores, pero escribe de a uno a la vez; cuando la aplicación crezca o necesite varios servidores, se cambia por una base cliente-servidor como PostgreSQL, y gracias a que todo el SQL está en un solo módulo, el cambio queda acotado.</span></li><li><span><b>Un servidor de verdad.</b> El <code>http.server</code> de Python es didáctico y la propia documentación advierte que no está pensado para producción. Un proyecto real usaría un framework de servidor y un servidor de aplicaciones probado, como los que compara <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>.</span></li></ol></div><div class="caso"><b>Un caso real</b><p>Muchas aplicaciones pequeñas en producción usan hoy SQLite en lugar de un servidor de base de datos aparte. Rails 8 (2024), por ejemplo, la propuso como opción por defecto también para producción, incluidas la caché y la cola de trabajos, y herramientas como Litestream copian el archivo de la base a un almacenamiento en la nube de forma continua para no perder datos si el servidor falla. Es un ejemplo más de una idea que vuelve: una aplicación en un solo servidor, con sus datos en un archivo, como en los años noventa, pero con respaldos automáticos y discos rápidos.</p></div><div class="ml"><b>En la práctica</b><p><b>Del ejemplo a un proyecto real.</b> Si mañana te pidieran convertir esta lista en el sistema de tareas de un equipo, el árbol de los patrones te da la lista de decisiones. El frontend: un metaframework con renderizado en el servidor e islas o componentes de cliente para las casillas. La API: la misma, con su contrato escrito primero en OpenAPI y pruebas automáticas. La base: PostgreSQL con migraciones. La autenticación: el inicio de sesión centralizado de la empresa en lugar de usuarios propios. El despliegue: integración continua que corre las pruebas en cada cambio y publica solo si pasan. Ninguna de esas piezas es nueva para ti: cada una es una rama del árbol que recorriste.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>El proyecto final no estrena un patrón: <b>los usa todos a la vez</b>, cada uno donde resuelve su problema. La petición sin estado del capítulo 1 es cada llamada con su token. El Front Controller del capítulo 3 es el manejador que reparte las rutas de <code>servidor.py</code>. El Observer y la delegación del capítulo 5 reciben los clics. La actualización parcial de Ajax (capítulo 6) es cada <code>fetch</code>. Los módulos del capítulo 9 ordenan el frontend. El flujo unidireccional del capítulo 12 y las señales del capítulo 13 mantienen la pantalla igual a los datos. Una aplicación web moderna es eso: treinta años de soluciones a problemas concretos, combinadas con criterio.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué la API responde <code>404</code> y no <code>403</code> cuando alguien pide una tarea que existe pero es de otro usuario?</summary><p>Para no revelar que esa tarea existe. Con <code>403</code>, un atacante podría recorrer los números de tarea y saber cuáles existen; con <code>404</code>, para él no hay diferencia entre una tarea ajena y una que no existe.</p></details><details><summary>¿Qué diferencia hay entre la sesión con cookie del capítulo 3 y el JWT del proyecto final?</summary><p>En la sesión con cookie, el servidor guarda quién es cada visitante y la cookie solo lleva un identificador. Con JWT, el servidor no guarda nada: el token lleva el usuario y el vencimiento, y la firma impide falsificarlo. A cambio, un token robado sirve hasta que vence.</p></details><details><summary>¿Por qué el contenido de un JWT se puede leer sin la clave? ¿Qué lo protege, entonces?</summary><p>Porque la cabecera y la carga solo están codificadas en Base64URL, no cifradas. Lo que lo protege es la firma HMAC, que solo puede calcular quien tiene el secreto: si alguien cambia una letra, la firma deja de coincidir.</p></details><details><summary>¿Qué hace una consulta parametrizada y qué ataque evita?</summary><p>Manda los valores del usuario aparte del texto del SQL, de modo que nunca se interpretan como parte de la consulta. Evita la inyección de SQL.</p></details><details><summary>¿Por qué el proyecto guarda un resumen con sal en lugar de la contraseña?</summary><p>Para que, si alguien roba la base, no tenga las contraseñas. La sal, distinta para cada usuario, hace que dos personas con la misma contraseña tengan resúmenes distintos y que no sirvan tablas precalculadas.</p></details><details><summary>¿Qué pasaría con los usuarios conectados si se reinicia el servidor sin definir <code>TAREAS_SECRETO</code>?</summary><p>El servidor generaría un secreto nuevo, las firmas de los tokens viejos dejarían de coincidir y todos tendrían que volver a entrar.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <i>refresh token</i> y por qué se usa junto con un JWT de vida corta?<small>Pista: busca «access token refresh token rotation».</small></li><li>¿Por qué se discute si guardar un JWT en <code>localStorage</code> o en una cookie <code>HttpOnly</code>?<small>Pista: busca «JWT localStorage vs HttpOnly cookie XSS CSRF».</small></li><li>¿Qué es el modo WAL de SQLite y cómo cambia la concurrencia entre lectores y escritores?<small>Pista: busca «SQLite write-ahead logging concurrency».</small></li><li>¿Qué es OpenAPI y qué significa diseñar una API «contrato primero»?<small>Pista: busca «OpenAPI contract first design».</small></li><li>¿Cómo emite certificados gratuitos Let's Encrypt y qué es el protocolo ACME?<small>Pista: busca «Let's Encrypt ACME challenge».</small></li><li>¿Por qué PBKDF2, bcrypt y Argon2 son lentos a propósito?<small>Pista: busca «password hashing key stretching work factor».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://datatracker.ietf.org/doc/html/rfc7519" target="_blank" rel="noopener">RFC 7519: JSON Web Token <small>la especificación de los JWT, con sus campos <code>sub</code>, <code>iat</code> y <code>exp</code>, en inglés</small></a><a class="vid" href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">sqlite3, la biblioteca de Python <small>la documentación oficial, con la sección sobre consultas con parámetros, en inglés</small></a><a class="vid" href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">OWASP Cheat Sheet Series <small>guías breves sobre contraseñas, sesiones, XSS e inyección, en inglés</small></a><a class="vid" href="https://www.sqlite.org/whentouse.html" target="_blank" rel="noopener">Appropriate Uses For SQLite <small>cuándo conviene SQLite y cuándo una base cliente-servidor, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP" target="_blank" rel="noopener">MDN: Content Security Policy <small>qué es la CSP y cómo se escribe, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="16-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* Carga del JWT en Base64URL: {"sub":"1","usr":"demo","iat":...,"exp":...}, vigente (una hora) o vencida. */
+  const CARGA='eyJzdWIiOiIxIiwidXNyIjoiZGVtbyIsImlhdCI6MTc2NDY3MDQwMCwiZXhwIjoxNzY0Njc0MDAwfQ';
+  const CARGA_VENCIDA='eyJzdWIiOiIxIiwidXNyIjoiZGVtbyIsImlhdCI6MTc2NDY2NjgwMCwiZXhwIjoxNzY0NjcwNDAwfQ';
+  const TRACE='9b1f04c2e7a35d18';
+  /* Los mensajes son ilustrativos: siguen el código de cap16-final, pero el token, la firma y las fechas son inventados. */
+  function pasos(esc){
+    const crear=esc!=='marcar';
+    const titulo=esc==='vacio'?'':'Regar las plantas';
+    const cuerpo=crear?'{"titulo": "'+titulo+'"}':'{"hecha": false}';
+    const metodo=crear?'POST /api/v1/tareas':'PATCH /api/v1/tareas/2';
+    const auth='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+(esc==='sintoken'?CARGA_VENCIDA:CARGA)+'.3q2-firma';
+    const P=[
+      {c:'nav',t:'1. El clic llega al manejador',ms:1,m:crear?
+        '$("agregar").addEventListener("submit", (ev) => {\n  ev.preventDefault();\n  intentar(async () => {\n    const { data } = await api("POST", "/tareas", { titulo: caja.value });  // "'+titulo+'"\n    …\n  });\n});':
+        'casilla.addEventListener("change", () => intentar(async () => {\n  const { data } = await api("PATCH", "/tareas/2", { hecha: casilla.checked });  // false\n  …\n}));',
+       x:'Un manejador de eventos (el Observer del capítulo 5) recibe el clic. Todavía no se toca el DOM: primero se le pide el cambio al servidor con la función api() de app.js.'},
+      {c:'red',t:'2. fetch arma la petición HTTP',ms:2,m:metodo+' HTTP/1.1\nHost: localhost:8000\nAuthorization: Bearer '+auth+'\nContent-Type: application/json\n\n'+cuerpo,
+       x:'La petición es sin estado (capítulo 1): lleva todo lo que el servidor necesita, incluido el token JWT en la cabecera Authorization. No hay cookie de sesión.'},
+      {c:'api',t:'3. El Front Controller elige la ruta',ms:1,m:'# servidor.py: todas las peticiones entran por _atender()\nurl.path = "'+metodo.split(' ')[1]+'"  →  _api("'+metodo.split(' ')[0]+'", url)\n→ '+(crear?'ruta /api/v1/tareas, método POST':'ruta /api/v1/tareas/(\\d+), método PATCH, id = 2'),
+       x:'Todas las peticiones entran por el mismo manejador, que mira la ruta y el método y decide qué código las atiende: el Front Controller del capítulo 3.'},
+      {c:'api',t:'4. Verifica el token',ms:1,m:'cabecera, carga, firma = token.split(".")\nhmac.compare_digest(firma, HMAC_SHA256(secreto, cabecera + "." + carga))  → firma correcta\ncarga = {"sub": "1", "usr": "demo", "iat": '+(esc==='sintoken'?'1764666800':'1764670400')+', "exp": '+(esc==='sintoken'?'1764670400':'1764674000')+'}\nahora = 1764670800  →  '+(esc==='sintoken'?'exp <= ahora: VENCIDO':'exp > ahora: vigente')+(esc==='sintoken'?'':'\nSELECT 1 FROM usuarios WHERE id = ?   -- (1): el usuario existe\nusuario_id = 1'),
+       x:'El servidor recalcula la firma con su secreto y la compara; después revisa que el token no haya vencido y que el usuario siga existiendo. No guarda nada en memoria: todo lo que necesita viene en el token.'},
+      {c:'api',t:'5. Valida el cuerpo',ms:1,m:'datos = json.loads(cuerpo)   # '+cuerpo+'\n'+(crear?'titulo = validar_titulo(datos.get("titulo"))\n# vacío o de más de 200 caracteres → error 422 "titulo-invalido"':'hecha = datos["hecha"]\nif not isinstance(hecha, bool): → error 422 "hecha-invalida"')+'\n→ '+(esc==='vacio'?'el título está vacío':'datos válidos'),
+       x:'Nunca se confía en lo que manda el navegador: el servidor revisa el JSON aunque el formulario ya lo haya validado.'},
+      {c:'bd',t:'6. Consulta parametrizada a SQLite',ms:3,m:crear?
+        'INSERT INTO tareas (usuario_id, titulo, hecha, creada_en)\nVALUES (?, ?, 0, ?)\n-- parámetros: (1, "Regar las plantas", "2026-12-02T15:00:00Z")\n-- id nuevo → 4':
+        'SELECT * FROM tareas WHERE id = ? AND usuario_id = ?   -- (2, 1)\nUPDATE tareas SET titulo = ?, hecha = ?\nWHERE id = ? AND usuario_id = ?\n-- parámetros: ("Pagar la luz", 0, 2, 1)',
+       x:'Los valores van como parámetros (?), nunca pegados al texto del SQL: así un título con comillas no puede cambiar la consulta. El WHERE con usuario_id hace que cada persona toque solo sus tareas.'},
+      {c:'red',t:'7. La respuesta vuelve',ms:2,m:crear?
+        'HTTP/1.1 201 Created\nLocation: /api/v1/tareas/4\nContent-Type: application/json; charset=utf-8\n\n{"data": {"id": 4, "titulo": "Regar las plantas", "hecha": false,\n          "creadaEn": "2026-12-02T15:00:00Z"}}':
+        'HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{"data": {"id": 2, "titulo": "Pagar la luz", "hecha": false,\n          "creadaEn": "2026-12-02T14:00:00Z"}}',
+       x:'Un código de estado con significado ('+(crear?'201: se creó algo, y Location dice dónde':'200: todo bien')+') y el sobre {"data": ...} de los lineamientos de referencia.'},
+      {c:'nav',t:'8. La señal cambia y la pantalla la sigue',ms:1,m:crear?
+        'tareas.value = [...tareas.peek(), data];   // una lista nueva, sin mutar la vieja\n// efecto de la lista: replaceChildren(...tareas.value.map(fila))\n// computed: pendientes 2 → 3; efecto del contador: textContent = "3"':
+        'tareas.value = tareas.peek().map((x) => (x.id === data.id ? data : x));\n// efecto de la lista: vuelve a crear las filas\n// computed: pendientes 2 → 3; efecto del contador: textContent = "3"',
+       x:'El estado es una señal (capítulo 13) y se reemplaza sin mutarlo (capítulo 8). Solo se vuelven a ejecutar los efectos que leen esa señal: el de la lista, que rehace las filas, y el del contador. El ciclo terminó.'}
+    ];
+    let corte=null;
+    if(esc==='sintoken')corte={en:3,m:'HTTP/1.1 401 Unauthorized\nX-Trace-Id: '+TRACE+'\nWWW-Authenticate: Bearer error="invalid_token"\n\n{"error": {"codigo": "token-vencido",\n           "mensaje": "El token venció. Inicia sesión otra vez."},\n "traceId": "'+TRACE+'"}',
+      x:'El token venció: el servidor corta en el paso 4, sin tocar las tareas, y responde 401 con un traceId que también queda en la terminal del servidor. La función api() del frontend ve el 401, borra el token y el efecto de las pantallas muestra la de entrada.'};
+    if(esc==='vacio')corte={en:4,m:'HTTP/1.1 422 Unprocessable Content\nX-Trace-Id: '+TRACE+'\n\n{"error": {"codigo": "titulo-invalido",\n           "mensaje": "El título es obligatorio y debe ser texto."},\n "traceId": "'+TRACE+'"}',
+      x:'El cuerpo no sirve: el servidor corta en el paso 5 y responde 422 con un código de error que el frontend muestra como mensaje, y el traceId para buscar el caso en el registro.'};
+    return {P,corte};
+  }
+  let esc='crear',i=0,auto=null,D=pasos(esc);
+  const pasosBox=$('#c16r-pasos');
+  function botones(){pasosBox.innerHTML='';D.P.forEach((p,k)=>{const b=document.createElement('button');b.type='button';b.textContent=k+1;b.setAttribute('aria-label','Paso '+(k+1)+': '+p.t.replace(/^\d+\. /,''));b.addEventListener('click',()=>{i=k;pintar();});pasosBox.appendChild(b);});}
+  function tareasVista(final){
+    const L=[['Comprar pan',false],['Pagar la luz',true],['Llamar a la abuela',false]];
+    if(final&&esc==='crear')L.push(['Regar las plantas',false]);
+    if(final&&esc==='marcar')L[1][1]=false;
+    return L;
+  }
+  function pintar(){
+    const ult=D.corte?D.corte.en:D.P.length-1;
+    if(i>ult)i=ult;
+    const p=D.P[i],err=D.corte&&i===D.corte.en;
+    [...pasosBox.children].forEach((b,k)=>{b.className=k===i?(err?'err':'act'):(k<i?'hecho':(k>ult?'salto':''));b.setAttribute('aria-current',k===i?'step':'false');});
+    raiz.querySelectorAll('.c16r-car').forEach(c=>{c.className='c16r-car'+(c.dataset.c===p.c?(err?' err':' on'):'')+(err&&c.dataset.c==='nav'?' err':'');});
+    $('#c16r-tit').textContent=p.t+(err?' → se corta aquí':'');
+    $('#c16r-msg').textContent=p.m+(err?'\n\n— respuesta de error —\n'+D.corte.m:'');
+    const final=!D.corte&&i===D.P.length-1;
+    const L=tareasVista(final);
+    const pend=L.filter(x=>!x[1]).length;
+    $('#c16r-lista').innerHTML=L.map((x,k)=>'<div class="'+(final&&esc==='crear'&&k===3?'nueva':'')+'">'+(x[1]?'✔ ':'☐ ')+(k+1)+'. '+x[0]+'</div>').join('')+'<div>'+pend+' pendientes</div>'+
+      (err?'<div style="color:var(--warm)">'+(esc==='sintoken'?'Tu sesión venció. Vuelve a entrar.':'Escribe un título para la tarea.')+'</div>':'');
+    let ms=0;for(let k=0;k<=i;k++)ms+=D.P[k].ms;
+    $('#c16r-out').innerHTML='<span class="big">Paso '+(i+1)+' de '+(ult+1)+' · '+({nav:'en el navegador',red:'en la red',api:'en el servidor',bd:'en la base de datos'})[p.c]+' · '+ms+' ms acumulados (simulado, en localhost)</span>'+
+      '<span>'+(err?D.corte.x:p.x)+'</span>'+(final?'<span class="ok">Ida y vuelta completa: navegador → red → API → SQLite → API → red → navegador.</span>':'');
+    $('#c16r-ant').disabled=i===0;$('#c16r-sig').disabled=i===ult;
+  }
+  function parar(){if(auto){clearInterval(auto);auto=null;}$('#c16r-auto').setAttribute('aria-pressed','false');$('#c16r-auto').textContent='Reproducir';}
+  $('#c16r-ant').addEventListener('click',()=>{parar();if(i>0)i--;pintar();});
+  $('#c16r-sig').addEventListener('click',()=>{parar();i++;pintar();});
+  $('#c16r-auto').addEventListener('click',()=>{if(auto){parar();return;}const ult=D.corte?D.corte.en:D.P.length-1;if(i>=ult)i=0;
+    $('#c16r-auto').setAttribute('aria-pressed','true');$('#c16r-auto').textContent='Pausa';pintar();
+    auto=setInterval(()=>{const u=D.corte?D.corte.en:D.P.length-1;if(i>=u){parar();return;}i++;pintar();},1400);});
+  $('#c16r-esc').addEventListener('change',()=>{parar();esc=$('#c16r-esc').value;D=pasos(esc);i=0;botones();pintar();});
+  botones();pintar();
+})();
+</script>
+</body>
+</html>

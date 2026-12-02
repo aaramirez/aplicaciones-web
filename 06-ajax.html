@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajax · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ajax">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 16</span><h1>Ajax: la página que no se recarga (1999-2005)</h1><p class="lede">Hasta aquí, guardar algo era recargar la página: enviar un formulario, ver la pantalla en blanco y esperar la respuesta entera del servidor. Este capítulo cuenta cómo un objeto escondido en Internet Explorer 5, pensado para un cliente de correo, terminó cambiando la web: la página pide datos por su cuenta, en segundo plano, y actualiza solo lo que cambió. Gmail y Google Maps lo hicieron famoso, un ensayo de 2005 le puso nombre y trajo con él problemas que la web todavía está resolviendo.</p></header>
+<section><h2>XMLHttpRequest nace en Outlook Web Access</h2><div class="prose"><p>En el capítulo 5 la lista de tareas aprendió a cambiar en pantalla sin pedir nada al servidor. Pero lo que cambiaba no se guardaba: al recargar, «Llamar a la abuela» volvía a estar pendiente. Para guardar había que hacer lo de siempre desde el capítulo 1: enviar un formulario, que el servidor respondiera con una página nueva y que el navegador la dibujara desde cero. Cada clic costaba una pantalla en blanco.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un restaurante. En la web clásica, cada vez que quieres algo (otra servilleta, la cuenta) el mozo se lleva tu mesa entera a la cocina y te trae otra, ya servida, con la servilleta nueva. Con Ajax, el mozo toma tu pedido, va a la cocina mientras tú sigues comiendo y vuelve solo con la servilleta. La mesa, los platos y la conversación se quedan donde estaban.</p></div><div class="prose"><p>La pieza que lo hizo posible nació en Microsoft, en el equipo de Exchange, el servidor de correo de la empresa. En 1998 ese equipo preparaba <b>Outlook Web Access</b> (OWA), la versión web de Outlook para Exchange 2000, y quería que el correo en el navegador se sintiera como un programa de escritorio: que la bandeja de entrada se actualizara sin recargar toda la página. Alex Hopmann, uno de sus ingenieros, contó años después cómo él y un compañero escribieron un componente para hacer peticiones HTTP desde JavaScript y que, como el lugar más rápido para que llegara a los usuarios era la biblioteca de XML que venía con Internet Explorer 5, lo llamaron <b>XMLHTTP</b>. De ahí el nombre, que tiene más que ver con el calendario de lanzamientos que con el XML.</p><p>Internet Explorer 5 salió en marzo de 1999 con ese componente, como un objeto <b>ActiveX</b> (la tecnología de Microsoft para incrustar componentes en el navegador), que se creaba así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var xhr = new ActiveXObject('Microsoft.XMLHTTP');   // solo Internet Explorer 5 y 6</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Durante años casi nadie fuera de Microsoft lo usó. El proyecto Mozilla lo copió con otro nombre, como un objeto propio de JavaScript, <b><code>XMLHttpRequest</code></b> (petición HTTP desde XML), en Mozilla 1.0 (2002); después llegaron Safari 1.2 (2004) y Opera 8 (2005), y Microsoft adoptó la misma forma en Internet Explorer 7 (2006). En 2006 el W3C empezó a escribir el estándar, que hoy mantiene el WHATWG. El código de la época empezaba con una detección de capacidades como las del capítulo 4:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var xhr = window.XMLHttpRequest</span>
+<span class="ln">  ? new XMLHttpRequest()                        // Mozilla, Safari, Opera, IE 7 en adelante</span>
+<span class="ln">  : new ActiveXObject('Microsoft.XMLHTTP');     // Internet Explorer 5 y 6</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 920 320" style="min-width:720px" role="img" aria-label="Línea de tiempo de 1998 a 2015. Arriba, navegadores y estándares: XMLHTTP como objeto ActiveX en Internet Explorer 5 en 1999, XMLHttpRequest en Mozilla 1.0 en 2002, el borrador del W3C y JSON en el RFC 4627 en 2006, JSON.parse con ECMAScript 5 en 2009, la History API desde 2010 y fetch en 2015. Abajo, aplicaciones y textos: Outlook Web Access para Exchange 2000, Gmail el 1 de abril de 2004 y, en 2005, Google Maps y el ensayo que le puso nombre a Ajax. Una franja marca de 1999 a 2004 los años en que la técnica existía pero casi nadie la usaba.">
+<rect x="146" y="140" width="230" height="54" rx="6" class="d-inet" style="opacity:.4"/>
+<text x="215" y="152" class="t t-xs t-b t-m" text-anchor="middle">EXISTE, PERO</text><text x="215" y="164" class="t t-xs t-b t-m" text-anchor="middle">CASI NADIE LA USA</text>
+<text x="12" y="40" class="t t-xs t-b k-red">NAVEGADORES Y ESTÁNDARES</text>
+<text x="12" y="312" class="t t-xs t-b k-apl">APLICACIONES Y TEXTOS QUE LO HICIERON FAMOSO</text>
+<path d="M80 170H900" class="ln" style="stroke-width:2"/>
+<g class="t t-s t-m" text-anchor="middle"><text x="100" y="186">1998</text><text x="146" y="186">1999</text><text x="192" y="186">2000</text><text x="238" y="186">2001</text><text x="284" y="186">2002</text><text x="330" y="186">2003</text><text x="376" y="186">2004</text><text x="422" y="186">2005</text><text x="468" y="186">2006</text><text x="514" y="186">2007</text><text x="560" y="186">2008</text><text x="606" y="186">2009</text><text x="652" y="186">2010</text><text x="698" y="186">2011</text><text x="744" y="186">2012</text><text x="790" y="186">2013</text><text x="836" y="186">2014</text><text x="882" y="186">2015</text></g>
+<path d="M146 86V166" class="ln"/><text x="146" y="66" class="t t-s t-b k-red" text-anchor="middle">Internet Explorer 5</text><text x="146" y="80" class="t t-s" text-anchor="middle">XMLHTTP (ActiveX)</text><circle cx="146" cy="170" r="5" class="c-red"/><path d="M284 132V166" class="ln"/><text x="284" y="112" class="t t-s t-b k-red" text-anchor="middle">Mozilla 1.0</text><text x="284" y="126" class="t t-s t-mono" text-anchor="middle">XMLHttpRequest</text><circle cx="284" cy="170" r="5" class="c-red"/><path d="M468 86V166" class="ln"/><text x="468" y="66" class="t t-s t-b k-red" text-anchor="middle">borrador del W3C;</text><text x="468" y="80" class="t t-s" text-anchor="middle">JSON en el RFC 4627</text><circle cx="468" cy="170" r="5" class="c-red"/><path d="M606 132V166" class="ln"/><text x="606" y="112" class="t t-s t-b k-red" text-anchor="middle">ECMAScript 5</text><text x="606" y="126" class="t t-s t-mono" text-anchor="middle">JSON.parse</text><circle cx="606" cy="170" r="5" class="c-red"/><path d="M652 86V166" class="ln"/><text x="652" y="66" class="t t-s t-b k-red" text-anchor="middle">History API</text><text x="652" y="80" class="t t-s" text-anchor="middle">pushState (2010-2012)</text><circle cx="652" cy="170" r="5" class="c-red"/><path d="M882 132V166" class="ln"/><text x="908" y="112" class="t t-s t-b k-red" text-anchor="end">fetch</text><text x="908" y="126" class="t t-s" text-anchor="end">Chrome y Firefox</text><circle cx="882" cy="170" r="5" class="c-red"/><path d="M192 174V227" class="ln"/><text x="192" y="240" class="t t-s t-b k-apl" text-anchor="middle">Outlook Web Access</text><text x="192" y="254" class="t t-s" text-anchor="middle">para Exchange 2000</text><circle cx="192" cy="170" r="5" class="c-apl"/><path d="M376 174V227" class="ln"/><text x="370" y="240" class="t t-s t-b k-apl" text-anchor="end">Gmail</text><text x="370" y="254" class="t t-s" text-anchor="end">1 de abril de 2004</text><circle cx="376" cy="170" r="5" class="c-apl"/><path d="M422 174V273" class="ln"/><text x="422" y="286" class="t t-s t-b k-apl" text-anchor="middle">Google Maps y el ensayo</text><text x="422" y="300" class="t t-s" text-anchor="middle">que le pone nombre: Ajax</text><circle cx="422" cy="170" r="5" class="c-apl"/>
+</svg></div><figcaption><b>De un componente de correo a <code>fetch</code>, 1998-2015.</b> La línea de tiempo va de izquierda a derecha. Arriba, los navegadores y los estándares: XMLHTTP en Internet Explorer 5 (1999), <code>XMLHttpRequest</code> en Mozilla (2002), el primer borrador del W3C (2006), <code>JSON.parse</code> en los navegadores (2009), la History API (2010) y <code>fetch</code> (2015). Abajo, las aplicaciones y los textos que lo hicieron famoso: Outlook Web Access (2000), Gmail (2004), Google Maps y el ensayo que le puso nombre (2005). La franja del centro marca los años en que la técnica existía pero casi nadie la usaba.</figcaption></figure></section>
+<section><h2>Gmail, Google Maps y el artículo que le puso nombre (2005)</h2><div class="prose"><p>El 1 de abril de 2004, Google presentó <b>Gmail</b>, un correo web con un gigabyte de espacio, que muchos tomaron por una broma de ese día. Lo que sorprendía al usarlo no era solo el espacio: abrir un mensaje, archivarlo o buscar no recargaba la página. La aplicación entera se cargaba una vez y después pedía al servidor solo los datos de cada mensaje.</p><p>El 8 de febrero de 2005 llegó <b>Google Maps</b>. Antes, en los mapas en línea, cada desplazamiento era un clic en una flecha y una página nueva, con el mapa corrido unos centímetros. En Google Maps se arrastraba el mapa con el ratón y las partes nuevas aparecían mientras se movía. Por debajo, el mapa estaba cortado en <b>teselas</b> (<i>tiles</i>), imágenes cuadradas pequeñas, y la página pedía en segundo plano solo las que estaban por entrar en la pantalla.</p><p>Diez días después, el 18 de febrero de 2005, Jesse James Garrett, de la consultora Adaptive Path, publicó el ensayo «Ajax: A New Approach to Web Applications» (Ajax: un nuevo enfoque para las aplicaciones web). Garrett no inventó nada técnico, y lo dijo: todas las piezas existían desde hacía años. Lo que hizo fue darles un nombre corto. <b>Ajax</b> era la abreviatura de <i>Asynchronous JavaScript + XML</i> (JavaScript y XML asíncronos), y en una respuesta posterior explicó que necesitaba algo más corto que «JavaScript asíncrono + CSS + DOM + XMLHttpRequest» para hablar con sus clientes. <b>Asíncrono</b> (<i>asynchronous</i>) significa que la página no se detiene a esperar la respuesta: pide y sigue funcionando, y cuando la respuesta llega, una función la atiende.</p><p>El nombre prendió en semanas. De pronto había libros, conferencias y bibliotecas de Ajax, y las empresas pedían «una página con Ajax» como antes habían pedido «una página con DHTML».</p></div><figure class="fig fig-flujo" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Dos diagramas de secuencia. A la izquierda, el modelo clásico: cada clic del navegador envía una petición HTTP al servidor y recibe una página HTML completa, y mientras tanto el usuario espera frente a una pantalla en blanco. A la derecha, el modelo Ajax: el usuario interactúa con el código de JavaScript, que responde al instante, pide en segundo plano solo los datos al servidor y actualiza solo la parte de la página que cambió; el usuario nunca deja de interactuar.">
+<defs>
+<marker id="aw06d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="aw06d2-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker>
+<marker id="aw06d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+</defs>
+<text x="20" y="18" class="t t-xs t-b t-m">EL MODELO CLÁSICO</text>
+<text x="470" y="18" class="t t-xs t-b t-m">EL MODELO AJAX</text>
+<path d="M448 8V392" class="ln ln-d"/>
+
+<rect x="40" y="28" width="150" height="38" rx="8" class="d-casa"/><text x="115" y="51" class="t t-s t-b k-casa" text-anchor="middle">navegador</text>
+<rect x="270" y="28" width="150" height="38" rx="8" class="d-sis"/><text x="345" y="51" class="t t-s t-b k-sis" text-anchor="middle">servidor</text>
+<path d="M115 66V360M345 66V360" class="vida"/>
+<rect x="64" y="92" width="20" height="74" rx="3" class="d-inet"/>
+<rect x="64" y="208" width="20" height="74" rx="3" class="d-inet"/>
+<text x="56" y="126" class="t t-s t-m" text-anchor="end">espera</text>
+<text x="56" y="242" class="t t-s t-m" text-anchor="end">espera</text>
+<path d="M117 96H341" class="ln s-red" style="stroke-width:2" marker-end="url(#aw06d2-r)"/>
+<text x="230" y="90" class="t t-s t-b k-red" text-anchor="middle">① clic: petición HTTP</text>
+<rect x="337" y="100" width="16" height="56" rx="3" class="d-sis"/>
+<text x="362" y="132" class="t t-s t-m">arma la</text><text x="362" y="146" class="t t-s t-m">página</text>
+<path d="M343 162H119" class="ln s-apl" style="stroke-width:2" marker-end="url(#aw06d2-a)"/>
+<text x="230" y="156" class="t t-s t-b k-apl" text-anchor="middle">② página HTML completa</text>
+<path d="M117 212H341" class="ln s-red" style="stroke-width:2" marker-end="url(#aw06d2-r)"/>
+<text x="230" y="206" class="t t-s t-b k-red" text-anchor="middle">③ otro clic: otra petición</text>
+<rect x="337" y="216" width="16" height="56" rx="3" class="d-sis"/>
+<path d="M343 278H119" class="ln s-apl" style="stroke-width:2" marker-end="url(#aw06d2-a)"/>
+<text x="230" y="272" class="t t-s t-b k-apl" text-anchor="middle">④ otra página completa</text>
+<text x="230" y="318" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="20" y="376" class="t t-s">Cada acción: una página entera y una pantalla en blanco.</text>
+
+<rect x="458" y="28" width="120" height="38" rx="8" class="d-casa"/><text x="518" y="51" class="t t-s t-b k-casa" text-anchor="middle">usuario y DOM</text>
+<rect x="604" y="28" width="140" height="38" rx="8" class="c-tra"/><text x="674" y="45" class="t t-s t-b k-tra" text-anchor="middle">JavaScript</text><text x="674" y="59" class="t t-xs k-tra" text-anchor="middle">«MOTOR AJAX»</text>
+<rect x="770" y="28" width="120" height="38" rx="8" class="d-sis"/><text x="830" y="51" class="t t-s t-b k-sis" text-anchor="middle">servidor</text>
+<path d="M518 66V360M674 66V360M830 66V360" class="vida"/>
+<rect x="510" y="80" width="16" height="270" rx="3" style="fill:var(--good-soft);stroke:var(--good)"/>
+<text x="502" y="215" class="t t-s" style="fill:var(--good)" text-anchor="middle" transform="rotate(-90 502 215)">sigue usando la página</text>
+<path d="M528 92H670" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d2-t)"/>
+<text x="598" y="86" class="t t-s t-b k-tra" text-anchor="middle">① clic</text>
+<path d="M678 108H826" class="ln ln-d s-red" style="stroke-width:2" marker-end="url(#aw06d2-r)"/>
+<text x="752" y="102" class="t t-s t-b k-red" text-anchor="middle">② pide datos</text>
+<path d="M528 140H670" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d2-t)"/>
+<text x="598" y="134" class="t t-s t-b k-tra" text-anchor="middle">③ otro clic</text>
+<rect x="822" y="112" width="16" height="44" rx="3" class="d-sis"/>
+<path d="M826 168H678" class="ln ln-d s-apl" style="stroke-width:2" marker-end="url(#aw06d2-a)"/>
+<text x="752" y="162" class="t t-s t-b k-apl" text-anchor="middle">④ solo datos (JSON)</text>
+<path d="M670 190H530" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d2-t)"/>
+<text x="598" y="184" class="t t-s t-b k-tra" text-anchor="middle">⑤ cambia un li</text>
+<path d="M678 222H826" class="ln ln-d s-red" style="stroke-width:2" marker-end="url(#aw06d2-r)"/>
+<text x="752" y="216" class="t t-s t-b k-red" text-anchor="middle">⑥ guarda</text>
+<path d="M528 246H670" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d2-t)"/>
+<text x="598" y="240" class="t t-s t-b k-tra" text-anchor="middle">⑦ escribe</text>
+<rect x="822" y="226" width="16" height="40" rx="3" class="d-sis"/>
+<path d="M826 278H678" class="ln ln-d s-apl" style="stroke-width:2" marker-end="url(#aw06d2-a)"/>
+<text x="752" y="272" class="t t-s t-b k-apl" text-anchor="middle">⑧ listo (201)</text>
+<path d="M670 300H530" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d2-t)"/>
+<text x="598" y="294" class="t t-s t-b k-tra" text-anchor="middle">⑨ agrega un li</text>
+<text x="470" y="376" class="t t-s">Las peticiones (punteadas) van en segundo plano; nunca hay pantalla en blanco.</text>
+</svg></div><figcaption><b>El modelo clásico y el modelo Ajax, como en el ensayo de Garrett.</b> A la izquierda, la web clásica: cada acción del usuario envía una petición HTTP al servidor, que responde con una página HTML completa; mientras tanto el usuario espera frente a una pantalla en blanco (las franjas grises). A la derecha, el modelo Ajax: entre el usuario y el servidor aparece un intermediario dentro del navegador, el código de JavaScript, que atiende al usuario al instante, pide al servidor solo los datos en segundo plano y actualiza solo la parte de la página que cambió. El usuario nunca deja de interactuar.</figcaption></figure><div class="prose"><p>Para la lista de tareas del curso, el cambio se ve así. Al agregar «Regar las plantas», la página ya no envía un formulario: el código de JavaScript manda los datos de la tarea nueva a la API del curso, espera la respuesta en segundo plano y, cuando llega, agrega un <code>li</code> a la lista. El resto de la página no se toca.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var xhr = new XMLHttpRequest();</span>
+<span class="ln">xhr.open('POST', '/api/v1/tareas');                      // el método y la dirección</span>
+<span class="ln">xhr.setRequestHeader('Content-Type', 'application/json');</span>
+<span class="ln">xhr.onload = function () {                                // se llama cuando llega la respuesta</span>
+<span class="ln">  if (xhr.status === 201) {</span>
+<span class="ln">    var tarea = JSON.parse(xhr.responseText).data;        // {"data": {"id": 4, ...}}</span>
+<span class="ln">    agregarFila(tarea);                                   // solo se toca la lista</span>
+<span class="ln">  }</span>
+<span class="ln">};</span>
+<span class="ln">xhr.send(JSON.stringify({ titulo: 'Regar las plantas' }));</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La API que responde sigue algunos lineamientos de referencia que el curso usa en todos sus capítulos: los recursos en plural bajo una versión en la ruta (<code>/api/v1/tareas</code>), JSON con nombres en <code>camelCase</code>, códigos de estado con significado (<code>201 Created</code> al crear), el éxito dentro de un sobre <code>{"data": …}</code> y los errores con un <code>traceId</code>, un identificador para encontrar el error en los registros del servidor. Por qué cada regla es así, y cómo se diseña una API REST completa, está en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs, cap. 14 «Algunos lineamientos de referencia»</a>.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La lista de tareas que guarda sin recargar, con la petición a la vista</h3></div><p class="hint">Agrega «Regar las plantas», marca tareas como hechas o bórralas, y mira la petición y la respuesta de cada acción. El servidor es simulado, dentro de la página. Mueve la latencia de la red, haz que el servidor falle y compara con el modo clásico, que recarga la página entera en cada acción.</p><style>
+[id="06-lab-1"] .w61-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="06-lab-1"] .w61-pag{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;display:grid;gap:8px;min-height:250px}
+[id="06-lab-1"] .w61-url{font:400 .74rem var(--f-mono);color:var(--muted);background:var(--paper);border-radius:6px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[id="06-lab-1"] .w61-form{display:flex;gap:6px;flex-wrap:wrap}
+[id="06-lab-1"] .w61-form input{flex:1 1 140px;min-width:0;font:500 .9rem var(--f-display);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+[id="06-lab-1"] .w61-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+[id="06-lab-1"] .w61-lista li{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;background:var(--paper);font:500 .88rem var(--f-display)}
+[id="06-lab-1"] .w61-lista li span{flex:1;min-width:0;overflow-wrap:anywhere}
+[id="06-lab-1"] .w61-lista li.w61-hecha span{text-decoration:line-through;color:var(--muted)}
+[id="06-lab-1"] .w61-lista li.w61-esp{opacity:.55}
+[id="06-lab-1"] .w61-lista li small{font:500 .7rem var(--f-mono);color:var(--accent)}
+[id="06-lab-1"] .w61-lista button{font:600 .72rem var(--f-display);padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="06-lab-1"] .w61-nota{width:100%;box-sizing:border-box;font:400 .82rem var(--f-display);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);resize:vertical;min-height:40px}
+[id="06-lab-1"] .w61-blanco{position:absolute;inset:0;border-radius:10px;background:var(--card);display:none;place-items:center;font:600 .9rem var(--f-display);color:var(--muted)}
+[id="06-lab-1"] .w61-pag.w61-cargando .w61-blanco{display:grid}
+[id="06-lab-1"] .w61-aviso{font:600 .8rem var(--f-display);color:var(--warm);min-height:1.2em}
+[id="06-lab-1"] .w61-http{margin:0;font:400 .74rem/1.45 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow:auto;color:var(--ink)}
+[id="06-lab-1"] .w61-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="06-lab-1"] .w61-ok{color:var(--good)} [id="06-lab-1"] .w61-err{color:var(--warm)}
+[id="06-lab-1"] .w61-chk{display:flex;align-items:center;gap:6px;font:500 .84rem var(--f-display)}
+</style>
+<div class="btns" role="group" aria-label="Modelo de aplicación" id="w61-modo">
+  <button type="button" data-m="ajax" aria-pressed="true">Con Ajax</button>
+  <button type="button" data-m="clasico" aria-pressed="false">Clásico: recarga la página</button>
+</div>
+<div class="ctls">
+  <label class="ctl">Latencia de la red (simulada) <output id="w61-olat">600 ms</output><input type="range" id="w61-lat" min="0" max="3000" step="100" value="600"></label>
+  <div style="display:grid;gap:4px">
+    <label class="w61-chk"><input type="checkbox" id="w61-falla"> El servidor responde con un error 500</label>
+    <label class="w61-chk"><input type="checkbox" id="w61-red"> La red está caída</label>
+  </div>
+</div>
+<div class="w61-cols">
+  <div class="w61-pag" id="w61-pag">
+    <div class="w61-url" id="w61-url">http://localhost:8000/</div>
+    <form class="w61-form" id="w61-form"><input id="w61-tit" value="Regar las plantas" aria-label="Título de la tarea nueva"><button type="submit">Agregar</button></form>
+    <ul class="w61-lista" id="w61-lista" aria-label="Lista de tareas" aria-live="polite"></ul>
+    <div class="w61-aviso" id="w61-aviso" role="status"></div>
+    <label class="w61-rot" for="w61-nota">Una nota a medio escribir (mira qué le pasa)</label>
+    <textarea class="w61-nota" id="w61-nota">Llevar las bolsas de tela</textarea>
+    <div class="w61-blanco" aria-hidden="true">Cargando la página entera…</div>
+  </div>
+  <div style="display:grid;gap:8px;min-width:0">
+    <span class="w61-rot">La última petición</span>
+    <pre class="w61-http" id="w61-req" aria-label="Petición HTTP">Todavía no hubo ninguna.</pre>
+    <span class="w61-rot">La última respuesta</span>
+    <pre class="w61-http" id="w61-res" aria-label="Respuesta HTTP">—</pre>
+  </div>
+</div>
+<div class="readout" id="w61-tot" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La lista que guarda sin recargar, en tu computadora</h3></div><p>Vas a correr la API del curso y la lista de tareas con Ajax, y a mirar cada petición en la pestaña Red mientras usas la página. Necesitas Python 3.11 o más reciente y el código de ejemplo (<a href="https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip" target="_blank" rel="noopener">tareas-ejemplo.zip</a>, como en el capítulo 1).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap06-ajax</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap06-ajax</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code> y las herramientas del desarrollador en la pestaña <b>Red</b> (<i>Network</i>). Activa el filtro <b>Fetch/XHR</b>.</span></li><li><span>Agrega la tarea «Regar las plantas» y márcala como hecha. Haz clic en cada petición que aparece y mira sus pestañas <b>Encabezados</b> (<i>Headers</i>), <b>Carga útil</b> (<i>Payload</i>) y <b>Respuesta</b> (<i>Response</i>).</span></li><li><span>Mira la terminal donde corre el servidor: cada petición deja una línea.</span></li><li><span>Deja el servidor corriendo y, en otra terminal, pide a la API una tarea que no existe:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -i http://localhost:8000/api/v1/tareas/99</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -i http://localhost:8000/api/v1/tareas/99</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la página no se recarga nunca: en Red aparecen solo un <code>POST /api/v1/tareas</code> con estado <code>201</code> y un <code>PATCH /api/v1/tareas/4</code> con estado <code>200</code>, de unos pocos cientos de bytes, y la respuesta trae la tarea dentro del sobre <code>{"data": …}</code>. La respuesta del <code>POST</code> incluye además la cabecera <code>Location: /api/v1/tareas/4</code>, la dirección de la tarea nueva. La tarea 99 devuelve <code>404</code> con un cuerpo <code>{"error": …, "traceId": "…"}</code>, y el mismo <code>traceId</code> aparece en la terminal del servidor y en la cabecera <code>X-Trace-Id</code>. En PowerShell se escribe <code>curl.exe</code> porque <code>curl</code> sin extensión es otro comando de PowerShell. Al detener el servidor con Ctrl+C y volver a correrlo, la tarea nueva desaparece: los datos viven en la memoria del servidor.</p></div></section>
+<section><h2>XML frente a JSON</h2><div class="prose"><p>La X de Ajax era de XML, el <b>lenguaje de marcado extensible</b> (<i>eXtensible Markup Language</i>), el formato que a fines de los noventa se suponía que iba a servir para intercambiar cualquier dato. <code>XMLHttpRequest</code> traía incluso una propiedad, <code>responseXML</code>, que entregaba la respuesta ya convertida en un árbol de DOM. La lista de tareas en XML se ve así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;tareas&gt;</span>
+<span class="ln">  &lt;tarea id="1" hecha="false"&gt;Comprar pan&lt;/tarea&gt;</span>
+<span class="ln">  &lt;tarea id="2" hecha="true"&gt;Pagar la luz&lt;/tarea&gt;</span>
+<span class="ln">  &lt;tarea id="3" hecha="false"&gt;Llamar a la abuela&lt;/tarea&gt;</span>
+<span class="ln">&lt;/tareas&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y para usarla en JavaScript había que recorrer ese árbol con los métodos del capítulo 5, y convertir a mano cada atributo, porque en XML todo es texto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var nodos = xhr.responseXML.getElementsByTagName('tarea');</span>
+<span class="ln">for (var i = 0; i &lt; nodos.length; i++) {</span>
+<span class="ln">  var tarea = {</span>
+<span class="ln">    id: Number(nodos[i].getAttribute('id')),</span>
+<span class="ln">    titulo: nodos[i].textContent,</span>
+<span class="ln">    hecha: nodos[i].getAttribute('hecha') === 'true'    // el texto "false" no es el valor false</span>
+<span class="ln">  };</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al mismo tiempo crecía una alternativa. A comienzos de la década de 2000, Douglas Crockford notó que la sintaxis con que JavaScript escribe sus objetos y arreglos literales servía, tal cual, como formato de datos, y la describió en un sitio de una sola página, json.org. La llamó <b>JSON</b> (<i>JavaScript Object Notation</i>, notación de objetos de JavaScript). La misma lista, con el sobre de la API del curso:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">{</span>
+<span class="ln">  "data": [</span>
+<span class="ln">    { "id": 1, "titulo": "Comprar pan", "hecha": false },</span>
+<span class="ln">    { "id": 2, "titulo": "Pagar la luz", "hecha": true },</span>
+<span class="ln">    { "id": 3, "titulo": "Llamar a la abuela", "hecha": false }</span>
+<span class="ln">  ]</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-comparacion" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="La misma lista de tareas en XML, con etiquetas y atributos de texto, y en JSON, con objetos, arreglos, números y valores verdadero y falso. Para leer el XML hay que recorrer el árbol con getElementsByTagName y getAttribute; para leer el JSON basta JSON.parse. Tamaño sin espacios: XML con cada dato en su etiqueta, 243 bytes; XML con atributos, 165; JSON, 155. Líneas para leerlo: siete en XML y una en JSON.">
+<text x="20" y="20" class="t t-xs t-b k-fis">XML</text>
+<rect x="20" y="28" width="420" height="168" rx="10" class="c-fis"/>
+<g class="t t-s t-mono" style="white-space:pre">
+<text x="32" y="54">&lt;tareas&gt;</text>
+<text x="32" y="76">  &lt;tarea id="1" hecha="false"&gt;Comprar pan&lt;/tarea&gt;</text>
+<text x="32" y="98">  &lt;tarea id="2" hecha="true"&gt;Pagar la luz&lt;/tarea&gt;</text>
+<text x="32" y="120">  &lt;tarea id="3" hecha="false"&gt;Llamar a la abuela&lt;/tarea&gt;</text>
+<text x="32" y="142">&lt;/tareas&gt;</text>
+</g>
+<text x="32" y="170" class="t t-s">para leerlo: <tspan class="t-mono">getElementsByTagName</tspan>, <tspan class="t-mono">getAttribute</tspan></text>
+<text x="32" y="186" class="t t-s">y convertir cada texto: <tspan class="t-mono">"false"</tspan> no es <tspan class="t-mono">false</tspan></text>
+<text x="460" y="20" class="t t-xs t-b k-enl">JSON</text>
+<rect x="460" y="28" width="425" height="168" rx="10" class="c-enl"/>
+<g class="t t-s t-mono" style="white-space:pre">
+<text x="472" y="54">{"data": [</text>
+<text x="472" y="76">  {"id": 1, "titulo": "Comprar pan", "hecha": false},</text>
+<text x="472" y="98">  {"id": 2, "titulo": "Pagar la luz", "hecha": true},</text>
+<text x="472" y="120">  {"id": 3, "titulo": "Llamar a la abuela", "hecha": false}</text>
+<text x="472" y="142">]}</text>
+</g>
+<text x="472" y="170" class="t t-s">para leerlo: <tspan class="t-mono">JSON.parse(texto).data</tspan></text>
+<text x="472" y="186" class="t t-s">números y verdadero o falso llegan con su tipo</text>
+<text x="20" y="226" class="t t-xs t-b t-m">TAMAÑO DE LA LISTA, SIN ESPACIOS NI SALTOS DE LÍNEA</text>
+<text x="210" y="251" class="t t-s" text-anchor="end">XML, cada dato en su etiqueta</text><rect x="220" y="238" width="400" height="18" rx="3" class="c-fis"/><text x="628" y="251" class="t t-s t-b">243 bytes</text>
+<text x="210" y="277" class="t t-s" text-anchor="end">XML, con atributos (arriba)</text><rect x="220" y="264" width="272" height="18" rx="3" class="c-fis"/><text x="500" y="277" class="t t-s t-b">165 bytes</text>
+<text x="210" y="303" class="t t-s" text-anchor="end">JSON, con el sobre data</text><rect x="220" y="290" width="255" height="18" rx="3" class="c-enl"/><text x="483" y="303" class="t t-s t-b">155 bytes</text>
+<text x="20" y="336" class="t t-xs t-b t-m">LÍNEAS DE CÓDIGO PARA CONVERTIRLA EN OBJETOS</text>
+<text x="210" y="359" class="t t-s" text-anchor="end">XML</text><rect x="220" y="346" width="350" height="18" rx="3" class="c-fis"/><text x="578" y="359" class="t t-s t-b">7 líneas (el bucle del texto)</text>
+<text x="210" y="385" class="t t-s" text-anchor="end">JSON</text><rect x="220" y="372" width="50" height="18" rx="3" class="c-enl"/><text x="278" y="385" class="t t-s t-b">1 línea</text>
+</svg></div><figcaption><b>La misma lista en XML y en JSON.</b> A la izquierda, el XML: etiquetas que se abren y se cierran, atributos con valores siempre de texto y un recorrido del árbol para sacar cada dato. A la derecha, el JSON: objetos y arreglos, con números y valores verdadero y falso de verdad, que se convierten en objetos de JavaScript con una sola llamada. Abajo, las barras comparan el tamaño en bytes de cada versión, sin espacios ni saltos de línea, y las líneas de código que hacen falta para leerla.</figcaption></figure><div class="prose"><p>JSON ganó por tres razones. Suele ser más corto, porque no repite el nombre de cada etiqueta al cerrarla: con cada dato en su propia etiqueta, la lista de tareas ocupa 243 bytes en XML y 155 en JSON sin espacios (con los datos en atributos, como arriba, la diferencia se achica a 165 contra 155). Distingue tipos: <code>false</code> es un valor lógico y <code>1</code> es un número, no el texto «false» ni el texto «1». Y, sobre todo, en JavaScript se lee en una línea: al principio, de forma peligrosa, con <code>eval()</code>, que ejecutaba el texto como código (y por lo tanto cualquier código que viniera en él); desde ECMAScript 5 (2009), los navegadores traen <code>JSON.parse()</code>, que solo acepta datos. JSON se publicó como <a href="https://www.rfc-editor.org/rfc/rfc4627" target="_blank" rel="noopener">RFC 4627</a> en 2006 y hoy es el estándar ECMA-404 y el <a href="https://www.rfc-editor.org/rfc/rfc8259" target="_blank" rel="noopener">RFC 8259</a> (2017). La X quedó en el nombre por costumbre: casi todo lo que hoy se llama Ajax viaja en JSON.</p></div></section>
+<section><h2>Callbacks, estados de la petición y errores</h2><div class="prose"><p>Que la petición sea asíncrona significa que <code>xhr.send()</code> regresa enseguida, antes de que llegue la respuesta. El programa no se queda esperando: sigue con lo siguiente, y el navegador avisa después llamando a una función que el programa dejó registrada. Esa función se llama <b>callback</b> (función de retorno, la que «te devuelve la llamada»).</p><p>Mientras tanto, la petición pasa por varias etapas, y <code>XMLHttpRequest</code> las cuenta en una propiedad, <b><code>readyState</code></b>, que vale de 0 a 4. Cada vez que cambia, el navegador llama a <code>onreadystatechange</code>:</p><div class="tbl"><table><thead><tr><th><code>readyState</code></th><th>Nombre</th><th>Qué pasó</th></tr></thead><tbody><tr><td>0</td><td><code>UNSENT</code></td><td>El objeto existe, pero todavía no se llamó a <code>open()</code>.</td></tr><tr><td>1</td><td><code>OPENED</code></td><td>Se llamó a <code>open()</code>: se sabe el método y la dirección. Todavía se pueden poner cabeceras.</td></tr><tr><td>2</td><td><code>HEADERS_RECEIVED</code></td><td>Se envió la petición y llegaron la línea de estado y las cabeceras de la respuesta. Ya se conoce <code>status</code>.</td></tr><tr><td>3</td><td><code>LOADING</code></td><td>Está llegando el cuerpo. <code>responseText</code> tiene lo recibido hasta ahora. Puede repetirse varias veces.</td></tr><tr><td>4</td><td><code>DONE</code></td><td>Terminó: llegó todo o falló.</td></tr></tbody></table></div></div><figure class="fig fig-flujo" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:740px" role="img" aria-label="Los cinco estados de una petición XMLHttpRequest en el tiempo. Al crear el objeto, readyState 0, UNSENT. Al llamar a open, 1, OPENED. send envía GET /api/v1/tareas al servidor y el código sigue. Cuando llegan el estado 200 y las cabeceras, 2, HEADERS_RECEIVED, y ya se puede leer status. Mientras llega el cuerpo, 3, LOADING, una o varias veces, con responseText parcial. Al terminar, 4, DONE, y el callback lee la respuesta completa con JSON.parse.">
+<defs>
+<marker id="aw06d4-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker>
+<marker id="aw06d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+</defs>
+<rect x="160" y="18" width="120" height="40" rx="8" class="d-casa"/><text x="220" y="36" class="t t-s t-b k-casa" text-anchor="middle">la página</text><text x="220" y="51" class="t t-xs k-casa" text-anchor="middle">JAVASCRIPT</text>
+<rect x="460" y="18" width="120" height="40" rx="8" class="d-sis"/><text x="520" y="36" class="t t-s t-b k-sis" text-anchor="middle">servidor</text><text x="520" y="51" class="t t-xs k-sis" text-anchor="middle">LA API</text>
+<text x="660" y="42" class="t t-xs t-b t-m">QUÉ SE PUEDE LEER YA</text>
+<path d="M220 58V390M520 58V390" class="vida"/>
+<path d="M645 30V390" class="ln ln-d"/>
+<rect x="20" y="78" width="140" height="24" rx="6" class="c-tra"/><text x="30" y="95" class="t t-s t-b t-mono k-tra">0 <tspan class="t-xs">UNSENT</tspan></text><path d="M160 90H216" class="ln ln-d s-tra"/><text x="232" y="88" class="t t-s"><tspan class="t-b">①</tspan> <tspan class="t-mono">new XMLHttpRequest()</tspan></text>
+<text x="660" y="95" class="t t-s">nada todavía</text>
+<rect x="20" y="120" width="140" height="24" rx="6" class="c-tra"/><text x="30" y="137" class="t t-s t-b t-mono k-tra">1 <tspan class="t-xs">OPENED</tspan></text><path d="M160 132H216" class="ln ln-d s-tra"/><text x="232" y="130" class="t t-s"><tspan class="t-b">②</tspan> <tspan class="t-mono">open('GET', '/api/v1/tareas')</tspan></text>
+<text x="660" y="137" class="t t-s">ya se pueden poner cabeceras</text>
+<path d="M222 176H516" class="ln s-red" style="stroke-width:2" marker-end="url(#aw06d4-r)"/>
+<text x="370" y="170" class="t t-s t-b k-red" text-anchor="middle">③ send(): GET /api/v1/tareas</text>
+<text x="232" y="196" class="t t-s t-m">el código sigue con otra cosa</text>
+<rect x="512" y="182" width="16" height="50" rx="3" class="d-sis"/>
+<text x="536" y="212" class="t t-s t-m">busca las tareas</text>
+<path d="M518 242H224" class="ln s-apl" style="stroke-width:2" marker-end="url(#aw06d4-a)"/>
+<text x="370" y="236" class="t t-s t-b k-apl" text-anchor="middle">④ 200 OK y las cabeceras</text>
+<rect x="20" y="230" width="140" height="24" rx="6" class="c-tra"/><text x="30" y="247" class="t t-s t-b t-mono k-tra">2 <tspan class="t-xs">HEADERS_RECEIVED</tspan></text><path d="M160 242H216" class="ln ln-d s-tra"/>
+<text x="660" y="247" class="t t-s">status = 200, las cabeceras</text>
+<path d="M518 286H224" class="ln ln-d s-apl" style="stroke-width:2" marker-end="url(#aw06d4-a)"/>
+<path d="M518 308H224" class="ln ln-d s-apl" style="stroke-width:2" marker-end="url(#aw06d4-a)"/>
+<text x="370" y="280" class="t t-s t-b k-apl" text-anchor="middle">⑤ trozos del cuerpo</text>
+<rect x="20" y="284" width="140" height="24" rx="6" class="c-tra"/><text x="30" y="301" class="t t-s t-b t-mono k-tra">3 <tspan class="t-xs">LOADING</tspan></text><path d="M160 296H216" class="ln ln-d s-tra"/>
+<text x="660" y="301" class="t t-s">responseText a medias</text>
+<path d="M518 352H224" class="ln s-apl" style="stroke-width:2" marker-end="url(#aw06d4-a)"/>
+<text x="370" y="346" class="t t-s t-b k-apl" text-anchor="middle">⑥ el último trozo</text>
+<rect x="20" y="340" width="140" height="24" rx="6" class="c-tra"/><text x="30" y="357" class="t t-s t-b t-mono k-tra">4 <tspan class="t-xs">DONE</tspan></text><path d="M160 352H216" class="ln ln-d s-tra"/>
+<text x="660" y="357" class="t t-s">responseText completo: JSON.parse</text>
+<text x="232" y="378" class="t t-s">el callback lee la respuesta y actualiza la lista</text>
+<text x="20" y="412" class="t t-s t-m">Si la red falla, la petición salta al estado 4 con status 0 y sin respuesta.</text>
+</svg></div><figcaption><b>Los cinco estados de una petición, en el tiempo.</b> A la izquierda, el código de la página; a la derecha, el servidor de la API; el tiempo corre hacia abajo. ① Se crea el objeto (estado 0). ② <code>open('GET', '/api/v1/tareas')</code> lo pasa al estado 1. ③ <code>send()</code> envía la petición y el código sigue con otra cosa. ④ Llegan el estado <code>200</code> y las cabeceras (estado 2). ⑤ Llegan los primeros trozos del cuerpo (estado 3, una o varias veces). ⑥ Llega el final (estado 4) y el callback lee la respuesta completa. A la derecha, una barra por fase con lo que la página ya puede leer en cada una.</figcaption></figure><div class="prose"><p>Con la forma clásica, el código revisaba el estado en cada aviso y solo actuaba en el 4:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">xhr.onreadystatechange = function () {</span>
+<span class="ln">  if (xhr.readyState !== 4) return;            // todavía no terminó</span>
+<span class="ln">  if (xhr.status &gt;= 200 &amp;&amp; xhr.status &lt; 300) {</span>
+<span class="ln">    mostrar(JSON.parse(xhr.responseText).data);</span>
+<span class="ln">  } else if (xhr.status === 0) {</span>
+<span class="ln">    avisar('No hay conexión con el servidor.'); // la red falló: no llegó ninguna respuesta</span>
+<span class="ln">  } else {</span>
+<span class="ln">    var error = JSON.parse(xhr.responseText);</span>
+<span class="ln">    avisar(error.error.mensaje + ' (traceId ' + error.traceId + ')');</span>
+<span class="ln">  }</span>
+<span class="ln">};</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay dos clases de fallas, y el código tiene que atender las dos. Si el servidor responde con un error (<code>404</code>, <code>422</code>, <code>500</code>), la petición llega al estado 4 con ese código en <code>status</code>: la red funcionó y el error está en el contenido. Si la red falla (no hay conexión, el servidor está apagado), la petición también llega al estado 4, pero con <code>status</code> igual a 0 y sin respuesta. Después se agregaron eventos más cómodos, <code>onload</code>, <code>onerror</code>, <code>ontimeout</code> y <code>onprogress</code>, que separan esos casos sin revisar números.</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Los cinco valores de <code>readyState</code> en cámara lenta</h3></div><p class="hint">Envía una petición simulada y mírala avanzar estado por estado, en automático o paso a paso. En cada estado, el laboratorio muestra qué propiedades ya tienen valor y cuáles todavía no. Cambia el tamaño de la respuesta y el tipo de falla (ninguna, un <code>404</code> o la red caída) y compara los recorridos.</p><style>
+[id="06-lab-2"] .w62-pista{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+[id="06-lab-2"] .w62-est{border:2px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:var(--card);display:grid;gap:2px;transition:background .25s,border-color .25s;min-width:0}
+[id="06-lab-2"] .w62-est b{font:700 1.3rem var(--f-mono);color:var(--muted)}
+[id="06-lab-2"] .w62-est span{font:600 .62rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="06-lab-2"] .w62-est.w62-hecho{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="06-lab-2"] .w62-est.w62-hecho b{color:var(--c-tra)}
+[id="06-lab-2"] .w62-est.w62-ahora{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+[id="06-lab-2"] .w62-est.w62-ahora b{color:var(--accent)}
+[id="06-lab-2"] .w62-est.w62-salto{opacity:.4;border-style:dashed}
+@media (prefers-reduced-motion: reduce){[id="06-lab-2"] .w62-est{transition:none}}
+[id="06-lab-2"] .w62-props{width:100%;border-collapse:collapse;font:400 .8rem var(--f-mono)}
+[id="06-lab-2"] .w62-props td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top;overflow-wrap:anywhere}
+[id="06-lab-2"] .w62-props td:first-child{width:38%;font-weight:600;color:var(--ink)}
+[id="06-lab-2"] .w62-props td.w62-vacio{color:var(--muted)}
+[id="06-lab-2"] .w62-props td.w62-nuevo{color:var(--accent);font-weight:600}
+[id="06-lab-2"] .w62-barra{height:10px;background:var(--paper);border-radius:5px;overflow:hidden}
+[id="06-lab-2"] .w62-barra i{display:block;height:100%;width:0;background:var(--c-apl);transition:width .2s}
+[id="06-lab-2"] ol.w62-log{margin:0;padding-left:24px;font:400 .78rem/1.5 var(--f-mono);max-height:180px;overflow:auto}
+[id="06-lab-2"] .w62-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="06-lab-2"] .w62-rot{font:600 .74rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+</style>
+<div class="ctls">
+  <label class="ctl">Tamaño de la respuesta <output id="w62-otam">8 KB</output><input type="range" id="w62-tam" min="1" max="24" step="1" value="8"></label>
+  <label class="ctl">Velocidad de la cámara lenta <output id="w62-ovel">lenta</output><input type="range" id="w62-vel" min="1" max="3" step="1" value="2"></label>
+</div>
+<div class="btns" role="group" aria-label="Qué pasa con la petición" id="w62-falla">
+  <button type="button" data-f="ok" aria-pressed="true">Todo bien (200)</button>
+  <button type="button" data-f="404" aria-pressed="false">La tarea no existe (404)</button>
+  <button type="button" data-f="red" aria-pressed="false">La red se cae</button>
+</div>
+<div class="btns">
+  <button type="button" id="w62-auto">Enviar en automático</button>
+  <button type="button" id="w62-paso">Paso a paso: siguiente</button>
+  <button type="button" id="w62-rein">Reiniciar</button>
+</div>
+<div class="w62-pista" id="w62-pista" aria-label="Los cinco estados de readyState"></div>
+<div class="w62-barra" aria-hidden="true"><i id="w62-prog"></i></div>
+<div class="w62-cols">
+  <div style="min-width:0">
+    <span class="w62-rot">Lo que el código puede leer ahora</span>
+    <table class="w62-props"><tbody id="w62-props"></tbody></table>
+  </div>
+  <div style="min-width:0;display:grid;gap:6px">
+    <span class="w62-rot">Avisos que recibe el código</span>
+    <ol class="w62-log" id="w62-log"></ol>
+  </div>
+</div>
+<div class="readout texto" id="w62-out" aria-live="polite"></div></div><div class="prose"><p>El callback trae un problema propio cuando una acción depende de otra. Para «agregar una tarea, después volver a pedir la lista y después actualizar el contador», cada paso va dentro del callback del anterior, y el código se corre hacia la derecha con cada nivel. A esa forma se la llamó, con poco cariño, el <b>infierno de los callbacks</b> (<i>callback hell</i>). Las promesas y <code>async</code>/<code>await</code>, que lo resolvieron, se explican en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript, cap. 7 «Asincronía: callbacks, promesas y async/await»</a>, y cómo cambiaron la forma de encadenar resultados en el navegador, en el capítulo 8 de este curso.</p></div></section>
+<section><h2>Problemas nuevos: el botón Atrás, los marcadores y los buscadores</h2><div class="prose"><p>Ajax resolvió la pantalla en blanco, pero rompió tres cosas que la web de documentos daba por hechas, porque todas dependían de una idea simple: <b>cada estado de la página tiene su URL</b>.</p><ul><li><b>El botón Atrás.</b> En la web clásica, cada página nueva entra en el historial del navegador. Con Ajax, la página nunca cambia de dirección: si abres tres mensajes en un correo web y presionas Atrás, no vuelves al mensaje anterior, sino que sales de la aplicación.</li><li><b>Los marcadores y los enlaces compartidos.</b> Si la URL no cambia al abrir un mensaje o filtrar las tareas pendientes, no se puede guardar ni compartir ese estado: el enlace lleva siempre al principio.</li><li><b>Los buscadores.</b> Los robots de los buscadores de la época leían el HTML que enviaba el servidor y seguían sus enlaces, sin ejecutar JavaScript. Un contenido que llegaba por Ajax, después de cargada la página, para ellos no existía.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Es como un libro en el que todas las páginas tienen el mismo número. Puedes leerlo de corrido, pero no puedes poner un señalador, decirle a un amigo «mira la página 40» ni volver atrás una página: el índice no sirve para nada.</p></div><div class="prose"><p>La primera solución fue un truco con la parte de la URL que va después de <code>#</code>, el <b>fragmento</b> (<i>fragment</i> o <i>hash</i>). Cambiar el fragmento no recarga la página, pero sí entra en el historial. Así, al filtrar las pendientes, la aplicación cambiaba la dirección a <code>tareas.html#pendientes</code>, y al cargar la página leía el fragmento para restaurar el estado. Para los buscadores, Google propuso en 2009 una convención, las URL con <code>#!</code> (<i>hashbang</i>), que muchos sitios adoptaron y que la propia Google dejó de recomendar en 2015, cuando su robot ya ejecutaba JavaScript. La solución de fondo llegó con HTML5: la <b>History API</b>, con <code>history.pushState()</code>, que permite cambiar la URL completa sin recargar la página y responder al botón Atrás. Los navegadores la incorporaron entre 2010 y 2012. Cómo la usan los enrutadores de las aplicaciones de una sola página está en el capítulo 11.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Rompe el botón Atrás y compara JSON con XML</h3></div><p>Vas a comprobar en la lista del curso los dos lados de Ajax: lo que gana (menos datos) y lo que rompe (el historial). Usa el servidor de la práctica anterior, en <code>http://localhost:8000</code>, con la pestaña Red abierta.</p><ol class="steps"><li><span>Antes de abrir la lista, visita otra página cualquiera en esa misma pestaña (por ejemplo, <code>https://example.com</code>) y después vuelve a <code>http://localhost:8000</code>.</span></li><li><span>Agrega dos tareas y marca una como hecha. Mira la barra de direcciones: ¿cambió?</span></li><li><span>Presiona el botón Atrás del navegador. ¿Dónde terminas?</span></li><li><span>Vuelve a la lista. En el selector de formato, pide la lista en <b>JSON</b> y después en <b>XML</b>. En la pestaña Red, compara la columna <b>Tamaño</b> (<i>Size</i>) de las dos peticiones y abre sus respuestas.</span></li><li><span>Para ver los estados de <code>readyState</code> con tiempo, detén el servidor (Ctrl+C) y vuelve a correrlo con un retraso de dos segundos por respuesta:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python servidor.py --retraso 2000</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 servidor.py --retraso 2000</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la dirección nunca cambia y Atrás te saca de la aplicación, hasta <code>example.com</code>: Ajax no dejó nada en el historial. Al volver, las tareas que agregaste siguen ahí, porque están en el servidor, no en la página. Compara los tamaños sin sacar conclusiones apresuradas: aquí el XML pesa algo menos, porque la API pone los datos en atributos y envía el JSON con sangría para que se lea bien en la pestaña Respuesta; el tamaño depende de cómo se escribe cada formato. La diferencia que no cambia es la del código: el de JSON lee la respuesta con una línea y el de XML recorre el árbol. Con el retraso, el panel de la página muestra cada <code>readyState</code> con su tiempo: el salto grande está entre el 1 y el 2, que es lo que tarda el servidor en contestar.</p></div><div class="caso"><b>Un caso real</b><p>Google Maps fue el ejemplo más citado del ensayo de Garrett, y lo que hacía por dentro se convirtió en la manera estándar de mostrar mapas en la web. Dividir el mundo en teselas cuadradas, de 256 píxeles de lado, organizadas por nivel de acercamiento, y pedir en segundo plano solo las que están por entrar en la pantalla es la técnica que siguen hoy los mapas en línea en general, incluido el proyecto abierto OpenStreetMap y bibliotecas libres como Leaflet y OpenLayers. Unos meses después del lanzamiento, aficionados que estudiaron su JavaScript ya lo usaban para dibujar sus propios datos sobre el mapa, y Google publicó en junio de 2005 una API oficial para hacerlo. La idea de fondo es la de todo este capítulo: la página se carga una vez y después solo viajan los datos que faltan.</p></div></section>
+<section><h2>De XMLHttpRequest a <code>fetch</code></h2><div class="prose"><p><code>XMLHttpRequest</code> funcionó durante veinte años, pero su diseño mostraba la edad: un objeto con estados numerados, eventos para cada caso, cabeceras que se ponen en un orden exacto y callbacks que se anidan. En 2015 los navegadores empezaron a incorporar su reemplazo, definido por el WHATWG en el <b>estándar Fetch</b> (<i>Fetch Standard</i>): la función <b><code>fetch</code></b>, que devuelve una <b>promesa</b> (<i>promise</i>), un objeto que representa un resultado que todavía no llegó y que se puede esperar con <code>await</code>. Chrome y Firefox la trajeron en 2015 y Safari en 2017.</p><p>La misma tarea nueva, con <code>fetch</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">async function agregarTarea(titulo) {</span>
+<span class="ln">  const respuesta = await fetch('/api/v1/tareas', {</span>
+<span class="ln">    method: 'POST',</span>
+<span class="ln">    headers: { 'Content-Type': 'application/json' },</span>
+<span class="ln">    body: JSON.stringify({ titulo })</span>
+<span class="ln">  });</span>
+<span class="ln">  const cuerpo = await respuesta.json();</span>
+<span class="ln">  if (!respuesta.ok) throw new Error(`${cuerpo.error.mensaje} (traceId ${cuerpo.traceId})`);</span>
+<span class="ln">  agregarFila(cuerpo.data);</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-flujo" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:740px" role="img" aria-label="Guardar una tarea con fetch. El usuario escribe Regar las plantas y presiona Agregar; la página avisa al código con un evento; el código envía POST /api/v1/tareas con el título; la API responde 201 Created con la cabecera Location y el sobre data con la tarea 4; el código agrega un solo li y el usuario ve la tarea nueva. En el camino del error, la API responde 422 con un traceId y el código muestra el mensaje sin tocar la lista.">
+<defs>
+<marker id="aw06d5-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker>
+<marker id="aw06d5-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker>
+<marker id="aw06d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker>
+<marker id="aw06d5-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker>
+</defs>
+<rect x="30" y="18" width="120" height="38" rx="8" class="d-casa"/><text x="90" y="41" class="t t-s t-b k-casa" text-anchor="middle">usuario</text>
+<rect x="240" y="18" width="120" height="38" rx="8" class="d-casa"/><text x="300" y="41" class="t t-s t-b k-casa" text-anchor="middle">la página (DOM)</text>
+<rect x="455" y="18" width="130" height="38" rx="8" class="c-tra"/><text x="520" y="41" class="t t-s t-b k-tra" text-anchor="middle">código (fetch)</text>
+<rect x="720" y="18" width="140" height="38" rx="8" class="d-sis"/><text x="790" y="35" class="t t-s t-b k-sis" text-anchor="middle">la API</text><text x="790" y="49" class="t t-xs k-sis" text-anchor="middle">/API/V1/TAREAS</text>
+<path d="M90 56V385M300 56V385M520 56V385M790 56V385" class="vida"/>
+<path d="M92 90H296" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d5-t)"/><text x="195.0" y="84" class="t t-s t-b k-tra" text-anchor="middle">① «Regar las plantas» + Agregar</text>
+<path d="M302 112H516" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d5-t)"/><text x="410.0" y="106" class="t t-s t-b k-tra" text-anchor="middle">evento submit</text>
+<path d="M522 150H786" class="ln s-red" style="stroke-width:2" marker-end="url(#aw06d5-r)"/><text x="655.0" y="144" class="t t-s t-b k-red t-mono" text-anchor="middle">② POST /api/v1/tareas</text>
+<text x="655" y="166" class="t t-s t-mono" text-anchor="middle">{"titulo": "Regar las plantas"}</text>
+<rect x="782" y="156" width="16" height="36" rx="3" class="d-sis"/>
+<path d="M788 206H524" class="ln s-apl" style="stroke-width:2" marker-end="url(#aw06d5-a)"/><text x="655.0" y="200" class="t t-s t-b k-apl t-mono" text-anchor="middle">③ 201 Created</text>
+<text x="655" y="222" class="t t-s t-mono" text-anchor="middle">Location: /api/v1/tareas/4</text>
+<text x="655" y="238" class="t t-s t-mono" text-anchor="middle">{"data": {"id": 4, …}}</text>
+<path d="M518 262H304" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d5-t)"/><text x="410.0" y="256" class="t t-s t-b k-tra" text-anchor="middle">④ agrega un solo li</text>
+<path d="M298 284H94" class="ln s-tra" style="stroke-width:2" marker-end="url(#aw06d5-t)"/><text x="195.0" y="278" class="t t-s t-b k-tra" text-anchor="middle">ve la tarea nueva</text>
+<path d="M20 304H880" class="ln ln-d"/>
+<text x="20" y="322" class="t t-xs t-b" style="fill:var(--warm)">SI ALGO FALLA</text>
+<path d="M788 340H524" class="ln " style="stroke-width:2;stroke:var(--warm)" marker-end="url(#aw06d5-w)"/><text x="655.0" y="334" style="fill:var(--warm)" class="t t-s t-b  t-mono" text-anchor="middle">422 {"error": …, "traceId": …}</text>
+<path d="M518 368H304" class="ln " style="stroke-width:2;stroke:var(--warm)" marker-end="url(#aw06d5-w)"/><text x="410.0" y="362" style="fill:var(--warm)" class="t t-s t-b " text-anchor="middle">muestra el mensaje</text><text x="410" y="383" class="t t-s" style="fill:var(--warm)" text-anchor="middle">la lista no cambia</text>
+<text x="20" y="396" class="t t-s t-m">En ningún caso se recarga la página: solo viajan los datos de una tarea.</text>
+</svg></div><figcaption><b>Guardar una tarea con <code>fetch</code>, del clic a la pantalla.</b> Cuatro participantes: el usuario, la página (el DOM), el código de JavaScript y la API del curso. ① El usuario escribe «Regar las plantas» y presiona Agregar. ② El código envía <code>POST /api/v1/tareas</code> con <code>{"titulo": …}</code>. ③ La API responde <code>201 Created</code> con <code>Location</code> y el sobre <code>{"data": {"id": 4, …}}</code>. ④ El código agrega un solo <code>li</code> a la lista. Abajo, el camino del error: la API responde <code>422</code> con un <code>traceId</code> y el código muestra el mensaje sin tocar la lista. El resto de la página no se recarga en ningún caso.</figcaption></figure><div class="prose"><p>Además de leerse mejor, <code>fetch</code> trae diferencias que conviene conocer. No falla con los errores del servidor: un <code>404</code> o un <code>500</code> son respuestas válidas, así que hay que revisar <code>respuesta.ok</code> (o <code>status</code>); la promesa solo se rechaza si falla la red. La respuesta se lee como un flujo de datos (<i>stream</i>), que puede procesarse a medida que llega. Y es la misma función en el navegador, en los <i>service workers</i> que trabajan sin conexión y en Node.js, que la incluye desde la versión 18. La carpeta <code>cap06-ajax</code> del código de ejemplo trae la lista dos veces: con <code>XMLHttpRequest</code> y callbacks (<code>index.html</code> y <code>xhr.js</code>) y con <code>fetch</code> y <code>async</code>/<code>await</code> (<code>fetch.html</code> y <code>fetch.js</code>).</p><p>Pedir datos a otro dominio tiene sus propias reglas de seguridad, la política del mismo origen y el mecanismo <b>CORS</b> (<i>Cross-Origin Resource Sharing</i>, intercambio de recursos entre orígenes), que se explican en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>. Y la pregunta que dejó abierta el capítulo 5, cómo mantener la pantalla igual a los datos, se volvió más urgente: ahora los datos cambian también cuando responde el servidor, a destiempo, y a veces en un orden distinto del que se pidieron.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p><b>Comunicación asíncrona con el servidor y actualización parcial de la página.</b></p><ul><li><b>Qué problema resolvía.</b> Cada acción del usuario costaba una página completa: una pantalla en blanco, todo el HTML de nuevo y el estado de la página perdido (el desplazamiento, lo que estaba escrito, lo que estaba abierto).</li><li><b>Cómo se veía en el código de la época.</b> <code>new XMLHttpRequest()</code> (o <code>ActiveXObject</code> en Internet Explorer 5 y 6), <code>open</code>, <code>send</code>, un callback en <code>onreadystatechange</code> que espera el estado 4 y un <code>innerHTML</code> o un <code>appendChild</code> que actualiza solo la parte que cambió. Al principio con XML, después con JSON.</li><li><b>Dónde sigue vivo.</b> En cada <code>fetch</code> de una aplicación actual y en las bibliotecas que lo envuelven. En las aplicaciones de una sola página (capítulo 11), que llevan la idea al extremo: la página se carga una vez y todo lo demás son datos. En los gestores de datos del servidor de React y Vue, que reintentan, guardan en caché y sincronizan esas peticiones. Y en HTMX y los frameworks del capítulo 14, que vuelven a pedir por Ajax, pero trozos de HTML en lugar de JSON.</li></ul></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué el objeto se llamó XMLHTTP si no tenía mucho que ver con XML?</summary><p>Porque se distribuyó dentro de la biblioteca de XML de Internet Explorer 5, que era la forma más rápida de que llegara a los usuarios. El nombre viene de ese vehículo, no de su función.</p></details><details><summary>¿Qué aportó el ensayo de Jesse James Garrett en 2005 si la técnica ya existía?</summary><p>Un nombre corto, Ajax, y una explicación del modelo con ejemplos famosos (Gmail, Google Suggest, Google Maps). Con el nombre, la técnica se volvió un tema del que se podía hablar, enseñar y vender.</p></details><details><summary>Da dos razones por las que JSON reemplazó a XML en las aplicaciones Ajax.</summary><p>Suele ser más corto, porque no repite el nombre de cada etiqueta al cerrarla; distingue tipos (números, verdadero y falso) en lugar de tratar todo como texto; y se convierte en objetos de JavaScript con una sola llamada a <code>JSON.parse</code>.</p></details><details><summary>¿En qué valor de <code>readyState</code> ya se puede leer el código de estado de la respuesta, y en cuál está completa?</summary><p>El código de estado (<code>status</code>) se conoce desde el estado 2, <code>HEADERS_RECEIVED</code>. La respuesta está completa en el estado 4, <code>DONE</code>.</p></details><details><summary>Una petición con <code>XMLHttpRequest</code> llega al estado 4 con <code>status</code> igual a 0. ¿Qué pasó?</summary><p>Falló la red o el servidor no respondió: no llegó ninguna respuesta HTTP. Un error del servidor, como un 404 o un 500, llega con su código en <code>status</code>.</p></details><details><summary>¿Por qué <code>fetch</code> no rechaza la promesa cuando el servidor responde 404?</summary><p>Porque para <code>fetch</code> una respuesta 404 es una respuesta válida: la red funcionó. Solo rechaza la promesa si la red falla; los errores del servidor se detectan con <code>respuesta.ok</code> o <code>respuesta.status</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la política del mismo origen (<i>same-origin policy</i>) y qué era JSONP, el truco que se usaba para saltarla antes de CORS?<small>Pista: busca «JSONP same-origin policy script tag».</small></li><li>¿Qué es el «sondeo largo» (<i>long polling</i>) y cómo hacían los primeros chats web para recibir mensajes sin que el usuario los pidiera?<small>Pista: busca «Comet long polling Ajax push».</small></li><li>¿Por qué una petición <code>XMLHttpRequest</code> síncrona (con el tercer argumento de <code>open</code> en <code>false</code>) congela la página, y por qué los navegadores la desaconsejan?<small>Pista: busca «synchronous XMLHttpRequest deprecated main thread».</small></li><li>¿Qué es <code>AbortController</code> y cómo se cancela una petición <code>fetch</code> que ya no hace falta?<small>Pista: busca «AbortController fetch cancel».</small></li><li>¿Qué es una condición de carrera (<i>race condition</i>) entre dos respuestas de Ajax que llegan en otro orden del que se pidieron?<small>Pista: busca «race condition autocomplete out of order responses».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://web.archive.org/web/2015/http://adaptivepath.org/ideas/ajax-new-approach-web-applications/" target="_blank" rel="noopener">Ajax: A New Approach to Web Applications <small>el ensayo de Jesse James Garrett (2005), en la copia del Internet Archive, en inglés</small></a><a class="vid" href="https://web.archive.org/web/2007/http://www.alexhopmann.com/xmlhttp.htm" target="_blank" rel="noopener">The story of XMLHTTP <small>Alex Hopmann cuenta cómo nació el objeto en el equipo de Outlook Web Access, en el Internet Archive, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/es/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noopener">Usando Fetch <small>la guía de MDN de <code>fetch</code>, en español</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/readyState" target="_blank" rel="noopener">XMLHttpRequest: readyState <small>los cinco estados, con un ejemplo, en MDN, en inglés</small></a><a class="vid" href="https://www.json.org/json-es.html" target="_blank" rel="noopener">Introducción a JSON <small>la página de Douglas Crockford con la gramática completa del formato, en español</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---------- El servidor simulado: la API del curso, en memoria ---------- */
+  const INICIALES=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+  let datos=INICIALES.map(t=>Object.assign({},t)),proximo=4;
+  const traza=()=>Array.from({length:16},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  const RAZON={200:'OK',201:'Created',204:'No Content',404:'Not Found',422:'Unprocessable Content',500:'Internal Server Error'};
+  const bytes=s=>new TextEncoder().encode(s).length;
+  function error(status,codigo,mensaje){const id=traza();return {status,headers:{'Content-Type':'application/json','X-Trace-Id':id},body:{error:{codigo,mensaje},traceId:id}};}
+  function api(metodo,ruta,cuerpo){
+    if($('#w61-falla').checked)return error(500,'error-interno','El servidor tuvo un problema (simulado).');
+    const m=ruta.match(/^\/api\/v1\/tareas(?:\/(\d+))?$/);
+    const id=m&&m[1]?Number(m[1]):null,t=id?datos.find(x=>x.id===id):null;
+    if(metodo==='GET'&&!id)return {status:200,headers:{'Content-Type':'application/json'},body:{data:datos}};
+    if(metodo==='POST'&&!id){
+      const tit=String((cuerpo||{}).titulo||'').trim();
+      if(!tit)return error(422,'titulo-invalido','El título no puede estar vacío.');
+      const nueva={id:proximo++,titulo:tit,hecha:false};datos.push(nueva);
+      return {status:201,headers:{'Content-Type':'application/json','Location':'/api/v1/tareas/'+nueva.id},body:{data:nueva}};
+    }
+    if(!t)return error(404,'tarea-no-encontrada','No existe la tarea '+id+'.');
+    if(metodo==='PATCH'){t.hecha=!!cuerpo.hecha;return {status:200,headers:{'Content-Type':'application/json'},body:{data:t}};}
+    if(metodo==='DELETE'){datos=datos.filter(x=>x!==t);return {status:204,headers:{},body:null};}
+    return error(404,'ruta-no-encontrada','No existe la ruta.');
+  }
+  /* ---------- La red simulada ---------- */
+  const tot={ajax:{n:0,b:0,blanco:0},clasico:{n:0,b:0,blanco:0}};
+  function pedir(metodo,ruta,cuerpo){
+    const txt=cuerpo?JSON.stringify(cuerpo):'';
+    $('#w61-req').textContent=metodo+' '+ruta+' HTTP/1.1\nHost: localhost:8000'+(txt?'\nContent-Type: application/json\n\n'+txt:'');
+    $('#w61-res').textContent='… esperando la respuesta ('+$('#w61-lat').value+' ms de latencia)';
+    return new Promise(listo=>{
+      setTimeout(()=>{
+        if($('#w61-red').checked){$('#w61-res').innerHTML='<span class="w61-err">(sin respuesta: falló la red)</span>\nXMLHttpRequest termina con status 0; fetch rechaza la promesa.';listo({status:0});return;}
+        const r=api(metodo,ruta,cuerpo);
+        const cuerpoTxt=r.body?JSON.stringify(r.body):'';
+        const cab=Object.entries(r.headers).map(([k,v])=>k+': '+v).join('\n');
+        const linea='HTTP/1.1 '+r.status+' '+RAZON[r.status];
+        $('#w61-res').innerHTML='';
+        const s=document.createElement('span');s.className=r.status<400?'w61-ok':'w61-err';s.textContent=linea;
+        $('#w61-res').append(s,document.createTextNode((cab?'\n'+cab:'')+(cuerpoTxt?'\n\n'+cuerpoTxt:'')));
+        tot.ajax.n++;tot.ajax.b+=bytes(linea+cab+cuerpoTxt)+bytes(metodo+ruta+txt);
+        r.texto=cuerpoTxt;listo(r);
+      },+$('#w61-lat').value);
+    });
+  }
+  /* ---------- La página ---------- */
+  let modo='ajax';
+  const lista=$('#w61-lista'),aviso=$('#w61-aviso');
+  function filaDe(t){
+    const li=document.createElement('li');li.dataset.id=t.id;if(t.hecha)li.classList.add('w61-hecha');
+    const c=document.createElement('input');c.type='checkbox';c.checked=t.hecha;c.setAttribute('aria-label','Marcar «'+t.titulo+'» como hecha');
+    const s=document.createElement('span');s.textContent=t.titulo;
+    const b=document.createElement('button');b.type='button';b.textContent='borrar';b.setAttribute('aria-label','Borrar «'+t.titulo+'»');
+    li.append(c,s,b);return li;
+  }
+  function dibujarTodo(){lista.textContent='';datos.forEach(t=>lista.appendChild(filaDe(t)));}
+  /* El modelo clásico: el servidor procesa el formulario y devuelve la página entera (Post/Redirect/Get). */
+  function htmlCompleto(){
+    return '<!DOCTYPE html>\n<html lang="es"><he'+'ad><meta charset="utf-8"><title>Mis tareas</title><link rel="stylesheet" href="/estilo.css"></head>\n<body><header><h1>Mis tareas</h1><nav><a href="/">Inicio</a> <a href="/ayuda">Ayuda</a></nav></header>\n<main><form method="post" action="/tareas"><input name="titulo"><button>Agregar</button></form>\n<ul id="lista">'+datos.map(t=>'<li'+(t.hecha?' class="hecha"':'')+'><form method="post" action="/tareas/'+t.id+'"><input type="checkbox" name="hecha"'+(t.hecha?' checked':'')+'> '+t.titulo.replace(/</g,'&lt;')+' <button name="borrar">borrar</button></form></li>').join('\n')+'</ul>\n<textarea name="nota"></textarea></main>\n<footer><p>Lista de tareas · ejemplo del curso</p></footer></bo'+'dy></ht'+'ml>';
+  }
+  async function clasico(metodo,ruta,cuerpo){
+    const pag=$('#w61-pag'),lat=+$('#w61-lat').value;
+    pag.classList.add('w61-cargando');
+    const t0=performance.now();
+    const form=cuerpo?Object.entries(cuerpo).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&'):'';
+    $('#w61-req').textContent=(metodo==='GET'?'GET':'POST')+' '+ruta.replace('/api/v1','')+' HTTP/1.1\nHost: localhost:8000\nContent-Type: application/x-www-form-urlencoded\n\n'+form;
+    $('#w61-res').textContent='… pantalla en blanco: esperando la página entera';
+    await new Promise(r=>setTimeout(r,lat));
+    let linea;
+    if($('#w61-red').checked){linea=null;}
+    else{const r=api(metodo,ruta,cuerpo);linea=r.status;}
+    await new Promise(r=>setTimeout(r,lat+250));/* Post/Redirect/Get: otra ida y vuelta, y el navegador vuelve a dibujar todo */
+    pag.classList.remove('w61-cargando');
+    $('#w61-nota').value='';
+    if(linea===null){$('#w61-res').innerHTML='<span class="w61-err">El navegador muestra su propia página de error: «No se puede acceder a este sitio».</span>';dibujarTodo();aviso.textContent='Se perdió la página.';}
+    else{
+      const html=htmlCompleto();
+      $('#w61-res').innerHTML='';
+      const s=document.createElement('span');s.className=linea<400?'w61-ok':'w61-err';
+      s.textContent=linea>=400?'HTTP/1.1 '+linea+' '+RAZON[linea]+' (página de error completa)':'HTTP/1.1 303 See Other  →  GET /  →  HTTP/1.1 200 OK';
+      $('#w61-res').append(s,document.createTextNode('\nContent-Type: text/html\n\n'+html.slice(0,260)+'…\n('+bytes(html).toLocaleString('es')+' bytes de HTML)'));
+      tot.clasico.n++;tot.clasico.b+=bytes(html)+bytes(ruta+form)+120;
+      dibujarTodo();
+      aviso.textContent=linea>=400?'El servidor devolvió una página de error.':'';
+    }
+    tot.clasico.blanco+=performance.now()-t0;
+    totales();
+  }
+  async function enviar(metodo,ruta,cuerpo,li){
+    aviso.textContent='';
+    if(modo==='clasico')return clasico(metodo,ruta,cuerpo);
+    if(li){li.classList.add('w61-esp');const sm=document.createElement('small');sm.textContent='guardando…';li.appendChild(sm);}
+    const r=await pedir(metodo,ruta,cuerpo);
+    if(li){li.classList.remove('w61-esp');const sm=li.querySelector('small');if(sm)sm.remove();}
+    totales();
+    return r;
+  }
+  function falla(r){
+    if(r.status===0){aviso.textContent='No hay conexión con el servidor. Tus datos no se guardaron.';return true;}
+    if(r.status>=400){aviso.textContent=r.body.error.mensaje+' (traceId '+r.body.traceId+')';return true;}
+    return false;
+  }
+  $('#w61-form').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const tit=$('#w61-tit').value;
+    if(modo==='clasico'){await enviar('POST','/api/v1/tareas',{titulo:tit});return;}
+    const prov=filaDe({id:'nueva',titulo:tit.trim()||'(vacía)',hecha:false});lista.appendChild(prov);
+    const r=await enviar('POST','/api/v1/tareas',{titulo:tit},prov);
+    if(falla(r)){prov.remove();return;}
+    prov.replaceWith(filaDe(r.body.data));
+  });
+  lista.addEventListener('change',async ev=>{
+    if(ev.target.type!=='checkbox')return;
+    const li=ev.target.closest('li'),hecha=ev.target.checked;
+    if(modo==='clasico'){await enviar('PATCH','/api/v1/tareas/'+li.dataset.id,{hecha});return;}
+    li.classList.toggle('w61-hecha',hecha);
+    const r=await enviar('PATCH','/api/v1/tareas/'+li.dataset.id,{hecha},li);
+    if(falla(r)){ev.target.checked=!hecha;li.classList.toggle('w61-hecha',!hecha);}
+  });
+  lista.addEventListener('click',async ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    const li=b.closest('li');
+    if(modo==='clasico'){await enviar('DELETE','/api/v1/tareas/'+li.dataset.id);return;}
+    const r=await enviar('DELETE','/api/v1/tareas/'+li.dataset.id,null,li);
+    if(!falla(r))li.remove();
+  });
+  function totales(){
+    const f=n=>n.toLocaleString('es');
+    const a=tot.ajax,c=tot.clasico,el=$('#w61-tot');el.textContent='';
+    const d=(t,cls)=>{const x=document.createElement('div');if(cls)x.className=cls;x.textContent=t;el.appendChild(x);};
+    d('Con Ajax:    '+f(a.n)+' peticiones, '+f(a.b)+' bytes, 0 ms de pantalla en blanco');
+    d('Clásico:     '+f(c.n)+' páginas, '+f(c.b)+' bytes, '+f(Math.round(c.blanco))+' ms de pantalla en blanco');
+    if(a.n&&c.n)d('Por acción, el modelo clásico transfirió unas '+f(Math.round((c.b/c.n)/(a.b/a.n)))+' veces más datos, y además perdió la nota que estabas escribiendo.','big');
+    else d(modo==='ajax'?'Prueba también el modo clásico para comparar.':'Prueba también el modo con Ajax para comparar.');
+  }
+  $('#w61-modo').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    $('#w61-modo').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    modo=b.dataset.m;aviso.textContent=modo==='clasico'?'Modo clásico: cada acción envía un formulario y el servidor responde con la página entera.':'';
+    totales();
+  });
+  $('#w61-lat').addEventListener('input',()=>{$('#w61-olat').textContent=$('#w61-lat').value+' ms';});
+  dibujarTodo();totales();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  const NOM=['UNSENT','OPENED','HEADERS_RECEIVED','LOADING','DONE'];
+  const pista=$('#w62-pista');
+  NOM.forEach((n,i)=>{const d=document.createElement('div');d.className='w62-est';d.innerHTML='<b>'+i+'</b><span>'+n+'</span>';pista.appendChild(d);});
+  const cajas=pista.children;
+  let falla='ok',pasos=[],k=-1,timer=null,props={};
+  const tam=()=>+$('#w62-tam').value;
+  const VEL={1:1400,2:800,3:350},VNOM={1:'muy lenta',2:'lenta',3:'rápida'};
+  /* Arma la secuencia de lo que pasaría con un XMLHttpRequest asíncrono real (los tiempos son simulados). */
+  function armar(){
+    const trozos=falla==='red'?0:Math.max(1,Math.ceil(tam()/4));
+    const total=falla==='404'?96:tam()*1024;
+    const cuerpo404='{"error": {"codigo": "tarea-no-encontrada", "mensaje": "No existe la tarea 99."}, "traceId": "7c1e0a93f25b4d68"}';
+    const ruta=falla==='404'?'/api/v1/tareas/99':'/api/v1/tareas';
+    const p=[];let t=0;
+    p.push({t,st:0,ev:false,txt:'const xhr = new XMLHttpRequest();',fetch:'(todavía no se llamó a fetch)',set:{readyState:'0',status:'0',statusText:'""',responseText:'""','getResponseHeader("Content-Type")':'null'}});
+    t+=1;p.push({t,st:1,ev:true,txt:"xhr.open('GET', '"+ruta+"');",fetch:"fetch('"+ruta+"') → promesa pendiente",set:{readyState:'1'}});
+    t+=2;p.push({t,st:1,ev:false,txt:'xhr.send();  (el código sigue con otra cosa)',fetch:'promesa pendiente',set:{}});
+    if(falla==='red'){
+      t+=1200;p.push({t,st:4,ev:true,txt:'la red falló: no llegó ninguna respuesta',fetch:'promesa rechazada: TypeError (Failed to fetch)',set:{readyState:'4',status:'0',statusText:'""',responseText:'""'},extra:'También se dispara el evento error.'});
+      return p;
+    }
+    t+=180;
+    const st=falla==='404'?'404':'200',stt=falla==='404'?'"Not Found"':'"OK"';
+    p.push({t,st:2,ev:true,txt:'llegaron la línea de estado y las cabeceras',fetch:'promesa resuelta: Response (status '+st+', ok '+(falla==='404'?'false':'true')+')',set:{readyState:'2',status:st,statusText:stt,'getResponseHeader("Content-Type")':'"application/json"'}});
+    const n=falla==='404'?1:trozos;
+    for(let i=1;i<=n;i++){
+      t+=falla==='404'?20:60;
+      const rec=Math.round(total*i/n);
+      p.push({t,st:3,ev:true,txt:'llegó un trozo del cuerpo: '+rec.toLocaleString('es')+' de '+total.toLocaleString('es')+' bytes',fetch:'respuesta.json() pendiente: el cuerpo sigue llegando',set:{readyState:'3',responseText:falla==='404'?'"'+cuerpo404.slice(0,40)+'…"':'"{\\"data\\": [{\\"id\\": 1, …" ('+rec.toLocaleString('es')+' bytes)'},prog:i/n});
+    }
+    t+=5;
+    p.push({t,st:4,ev:true,txt:'terminó: llegó todo',fetch:falla==='404'?'respuesta.json() resuelta: el objeto de error, con su traceId':'respuesta.json() resuelta: {data: [...]}',set:{readyState:'4',responseText:falla==='404'?'(completo) '+cuerpo404:'(completo, '+total.toLocaleString('es')+' bytes)'},prog:1,extra:falla==='404'?'También se dispara el evento load: un 404 es una respuesta válida para la red.':'También se disparan los eventos load y loadend.'});
+    return p;
+  }
+  const ORDEN=['readyState','status','statusText','getResponseHeader("Content-Type")','responseText','fetch'];
+  function pintarProps(nuevos){
+    const tb=$('#w62-props');tb.textContent='';
+    ORDEN.forEach(c=>{
+      const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');
+      a.textContent=c==='fetch'?'con fetch':'xhr.'+c;
+      b.textContent=props[c]===undefined?'—':props[c];
+      if(props[c]===undefined||props[c]==='""'||props[c]==='0'&&c==='status'||props[c]==='null')b.className='w62-vacio';
+      if(nuevos.includes(c))b.className='w62-nuevo';
+      tr.append(a,b);tb.appendChild(tr);
+    });
+  }
+  function reiniciar(){
+    clearTimeout(timer);timer=null;pasos=armar();k=-1;props={};
+    Array.from(cajas).forEach(c=>c.classList.remove('w62-hecho','w62-ahora','w62-salto'));
+    $('#w62-prog').style.width='0';$('#w62-log').textContent='';
+    pintarProps([]);
+    $('#w62-out').textContent='Elige qué pasa con la petición y envíala, en automático o paso a paso.';
+  }
+  function siguiente(){
+    if(k>=pasos.length-1)return false;
+    k++;const p=pasos[k],nuevos=[];
+    for(const c in p.set){if(props[c]!==p.set[c])nuevos.push(c);props[c]=p.set[c];}
+    props.fetch=p.fetch;nuevos.push('fetch');
+    Array.from(cajas).forEach((c,i)=>{c.classList.toggle('w62-ahora',i===p.st);if(i<p.st)c.classList.add('w62-hecho');});
+    if(p.st===4&&falla==='red'){cajas[2].classList.add('w62-salto');cajas[3].classList.add('w62-salto');cajas[2].classList.remove('w62-hecho');cajas[3].classList.remove('w62-hecho');}
+    if(p.prog!==undefined)$('#w62-prog').style.width=(p.prog*100)+'%';
+    pintarProps(nuevos);
+    const li=document.createElement('li');
+    li.textContent='t = '+p.t+' ms · '+(p.ev?'readystatechange → '+p.st+' ('+NOM[p.st]+') · ':'')+p.txt;
+    if(!p.ev)li.style.color='var(--muted)';
+    $('#w62-log').appendChild(li);li.scrollIntoView({block:'nearest'});
+    const avisos=pasos.slice(0,k+1).filter(x=>x.ev).length,tres=pasos.slice(0,k+1).filter(x=>x.st===3&&x.ev).length;
+    let t='Estado '+p.st+', '+NOM[p.st]+'. ';
+    if(p.st===0)t+='El objeto existe, pero no sabe adónde ir. Este estado no dispara ningún aviso.';
+    else if(p.st===1&&!p.ev)t+='send() regresa enseguida: el código no espera la respuesta, sigue con lo suyo y el navegador avisará después.';
+    else if(p.st===1)t+='open() fija el método y la dirección. Todavía se pueden poner cabeceras con setRequestHeader.';
+    else if(p.st===2)t+='Ya se conoce el código de estado ('+props.status+') y las cabeceras, pero el cuerpo todavía no llegó. Con fetch, aquí se resuelve la primera promesa.';
+    else if(p.st===3)t+='El cuerpo está llegando: responseText crece en cada aviso. Este estado se repitió '+tres+(tres===1?' vez':' veces')+'; con una respuesta más grande se repetiría más.';
+    else if(falla==='red')t+='Saltó del 1 al 4 sin pasar por el 2 ni el 3: no hubo respuesta. status vale 0. Con fetch, la promesa se rechaza.';
+    else if(falla==='404')t+='La petición terminó bien para la red, pero el servidor dijo 404: el error está en status y en el cuerpo, con su traceId. fetch no rechaza la promesa: hay que revisar respuesta.ok.';
+    else t+='La respuesta está completa: ahora sí, JSON.parse(xhr.responseText). En total, el código recibió '+avisos+' avisos de readystatechange.';
+    if(p.extra)t+=' '+p.extra;
+    $('#w62-out').textContent=t;
+    return k<pasos.length-1;
+  }
+  function auto(){
+    clearTimeout(timer);
+    if(k>=pasos.length-1)reiniciar();
+    const v=VEL[$('#w62-vel').value];
+    (function ciclo(){if(siguiente())timer=setTimeout(ciclo,v);else timer=null;})();
+  }
+  $('#w62-auto').addEventListener('click',auto);
+  $('#w62-paso').addEventListener('click',()=>{clearTimeout(timer);timer=null;if(k>=pasos.length-1)reiniciar();siguiente();});
+  $('#w62-rein').addEventListener('click',reiniciar);
+  $('#w62-falla').addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    $('#w62-falla').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    falla=b.dataset.f;reiniciar();
+  });
+  $('#w62-tam').addEventListener('input',()=>{$('#w62-otam').textContent=tam()+' KB';reiniciar();});
+  $('#w62-vel').addEventListener('input',()=>{$('#w62-ovel').textContent=VNOM[$('#w62-vel').value];});
+  reiniciar();
+})();
+</script>
+</body>
+</html>

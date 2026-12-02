@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplicaciones de una sola página · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="spa">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 16</span><h1>Aplicaciones de una sola página (SPA)</h1><p class="lede">Con modelos, vistas y enlaces de datos en el navegador, la lista de tareas ya no necesita pedirle al servidor una página nueva para cada pantalla: descarga una sola vez el HTML y el JavaScript y desde ahí solo pide datos. Este capítulo explica qué gana una aplicación de una sola página, cómo un enrutador en el cliente mantiene vivos el botón Atrás y los enlaces con el hash y la History API, dónde guardar el estado y qué cuesta todo esto: JavaScript inicial, pantallas en blanco, buscadores que no ven nada y lectores de pantalla que no se enteran del cambio.</p></header>
+<section><h2>Qué es una SPA y qué gana</h2><div class="prose"><p>Hasta ahora la lista de tareas tenía una sola pantalla. Supón que crece: una pantalla con la lista, otra con el detalle de cada tarea (<code>/tareas/2</code>, «Pagar la luz», con sus notas) y otra de informes. En la web del capítulo 3, cada una es una página distinta: el usuario hace clic en un enlace, el navegador pide un documento nuevo, el servidor arma todo el HTML (encabezado, menú, pie y el contenido), el navegador tira la página vieja y dibuja la nueva desde cero.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una obra de teatro clásica tiene un telón: entre escena y escena se baja, el público espera a oscuras y, cuando sube, el escenario entero es otro. En una obra con escenografía móvil, el telón nunca baja: los tramoyistas cambian solo los muebles que hacen falta mientras los actores siguen en escena. La página clásica es el telón; la aplicación de una sola página es la tramoya.</p></div><div class="prose"><p>Una <b>aplicación de una sola página</b> (<i>single-page application</i>, SPA) carga un único documento HTML al principio, junto con el JavaScript de la aplicación, y desde ese momento no vuelve a pedir páginas: cuando el usuario cambia de pantalla, el JavaScript reemplaza solo la parte que cambia y pide al servidor únicamente los datos que le faltan, en JSON. La alternativa, la web de siempre, se llama por contraste <b>aplicación de varias páginas</b> (<i>multi-page application</i>, MPA).</p><p>La idea es anterior a la sigla. En abril de 2002 un estudiante de la Universidad de Cardiff, Stuart Morris, publicó un sitio que se cargaba entero de una vez y cambiaba de sección sin recargar, y ese mismo año un grupo de ingenieros describió la técnica en una patente. Gmail (2004) fue, en la práctica, la primera SPA que usaron millones de personas. Pero hasta 2010 cada equipo armaba su propio mecanismo; los frameworks del capítulo 10 lo convirtieron en una pieza estándar: Backbone traía <code>Backbone.Router</code>, AngularJS el módulo <code>ngRoute</code> y Ember puso la URL en el centro de todo.</p><p>¿Qué gana una SPA?</p><ul><li><b>Transiciones inmediatas.</b> Pasar de la lista al detalle no espera un documento nuevo: el detalle se dibuja con lo que ya hay en memoria y, si falta algo, con una petición pequeña.</li><li><b>Estado que sobrevive.</b> Un formulario a medio llenar, la posición del desplazamiento, un reproductor de música que sigue sonando, una conexión abierta con el servidor: nada se pierde al cambiar de pantalla, porque la página nunca se descarga.</li><li><b>Menos bytes por navegación.</b> Después de la primera carga, cada pantalla cuesta un JSON de pocos cientos de bytes en lugar de un documento entero con su menú y su pie.</li><li><b>Una API para todos.</b> El servidor deja de armar HTML y solo sirve datos (<code>/api/v1/tareas</code>), los mismos que puede usar una aplicación móvil. El diseño de esa API es tema de <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs</a>.</li></ul></div><figure class="fig fig-flujo" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 744" style="min-width:640px" role="img" aria-label="Dos diagramas de secuencia entre el navegador y el servidor. Arriba, una aplicación de varias páginas: cada una de las tres navegaciones pide y recibe un documento HTML completo. Abajo, una SPA: la primera visita trae un HTML casi vacío y el paquete de JavaScript, después el JavaScript pide la lista a /api/v1/tareas; el clic en Pagar la luz cambia la URL con pushState y pide solo /api/v1/tareas/2; volver atrás no hace ninguna petición">
+<defs>
+<marker id="m11d1-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="m11d1-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m11d1-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="m11d1-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="m11d1-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="m11d1-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="m11d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">VARIAS PÁGINAS (MPA): TRES NAVEGACIONES, TRES DOCUMENTOS</text>
+<rect x="80" y="52" width="120" height="44" rx="8" class="caja"/>
+<text x="140" y="71" class="t t-s t-b" text-anchor="middle">Navegador</text>
+<line x1="140" y1="96" x2="140" y2="306" class="vida"/>
+<rect x="380" y="52" width="120" height="44" rx="8" class="caja"/>
+<text x="440" y="71" class="t t-s t-b" text-anchor="middle">Servidor</text>
+<line x1="440" y1="96" x2="440" y2="306" class="vida"/>
+<line x1="144" y1="130" x2="434" y2="130" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="123" class="t t-s k-red" text-anchor="middle">GET /</text>
+<line x1="436" y1="160" x2="146" y2="160" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="153" class="t t-s k-red" text-anchor="middle">HTML completo: la lista</text>
+<line x1="144" y1="190" x2="434" y2="190" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="183" class="t t-s k-red" text-anchor="middle">GET /tareas/2</text>
+<line x1="436" y1="220" x2="146" y2="220" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="213" class="t t-s k-red" text-anchor="middle">HTML completo: el detalle</text>
+<line x1="144" y1="250" x2="434" y2="250" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="243" class="t t-s k-red" text-anchor="middle">GET /</text>
+<line x1="436" y1="280" x2="146" y2="280" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="273" class="t t-s k-red" text-anchor="middle">HTML completo: la lista otra vez</text>
+<line x1="20" y1="316" x2="740" y2="316" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="342" class="t t-xs t-b t-m">UNA SOLA PÁGINA (SPA): UNA CARGA Y DESPUÉS SOLO DATOS</text>
+<rect x="80" y="356" width="120" height="44" rx="8" class="caja"/>
+<text x="140" y="375" class="t t-s t-b" text-anchor="middle">Navegador</text>
+<line x1="140" y1="400" x2="140" y2="730" class="vida"/>
+<rect x="380" y="356" width="120" height="44" rx="8" class="caja"/>
+<text x="440" y="375" class="t t-s t-b" text-anchor="middle">Servidor</text>
+<line x1="440" y1="400" x2="440" y2="730" class="vida"/>
+<line x1="144" y1="434" x2="434" y2="434" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="427" class="t t-s k-red" text-anchor="middle">① GET /</text>
+<line x1="436" y1="464" x2="146" y2="464" class="ln s-red ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-red)"/>
+<text x="290" y="457" class="t t-s k-red" text-anchor="middle">HTML casi vacío</text>
+<line x1="144" y1="494" x2="434" y2="494" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m11d1-tra)"/>
+<text x="290" y="487" class="t t-s k-tra" text-anchor="middle">② GET /assets/app.js</text>
+<line x1="436" y1="524" x2="146" y2="524" class="ln s-tra ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-tra)"/>
+<text x="290" y="517" class="t t-s k-tra" text-anchor="middle">paquete de JavaScript</text>
+<line x1="144" y1="554" x2="434" y2="554" class="ln s-enl" style="stroke-width:1.6" marker-end="url(#m11d1-enl)"/>
+<text x="290" y="547" class="t t-s k-enl" text-anchor="middle">③ GET /api/v1/tareas</text>
+<line x1="436" y1="584" x2="146" y2="584" class="ln s-enl ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-enl)"/>
+<text x="290" y="577" class="t t-s k-enl" text-anchor="middle">JSON: tres tareas</text>
+<path d="M140 606h34v16h-30" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m11d1-apl)"/>
+<text x="182" y="612" class="t t-s k-apl">④ clic: pushState(&#x27;/tareas/2&#x27;)</text>
+<line x1="144" y1="644" x2="434" y2="644" class="ln s-enl" style="stroke-width:1.6" marker-end="url(#m11d1-enl)"/>
+<text x="290" y="637" class="t t-s k-enl" text-anchor="middle">GET /api/v1/tareas/2</text>
+<line x1="436" y1="674" x2="146" y2="674" class="ln s-enl ln-d" style="stroke-width:1.6" marker-end="url(#m11d1-enl)"/>
+<text x="290" y="667" class="t t-s k-enl" text-anchor="middle">JSON: una tarea</text>
+<path d="M140 696h34v16h-30" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m11d1-apl)"/>
+<text x="182" y="702" class="t t-s k-apl">⑤ Atrás: dibuja la lista de memoria</text>
+<rect x="560" y="189" width="180" height="40" rx="7" class="caja"/><text x="572" y="205" class="t t-s t-b ">3 documentos enteros</text><text x="572" y="220" class="t t-xs t-m">cada clic repite todo</text><rect x="560" y="463" width="180" height="40" rx="7" class="caja"/><text x="572" y="479" class="t t-s t-b k-tra">mucho al principio</text><text x="572" y="494" class="t t-xs t-m">HTML + JavaScript</text><rect x="560" y="628" width="180" height="40" rx="7" class="caja"/><text x="572" y="644" class="t t-s t-b k-enl">poco después</text><text x="572" y="659" class="t t-xs t-m">solo JSON por pantalla</text><rect x="560" y="688" width="180" height="40" rx="7" class="caja"/><text x="572" y="704" class="t t-s t-b k-apl">nada</text><text x="572" y="719" class="t t-xs t-m">ninguna petición</text>
+</svg></div><figcaption><b>Tres navegaciones en una aplicación de varias páginas y en una SPA.</b> Dos diagramas de secuencia con el navegador y el servidor. Arriba, la MPA: cada clic (lista, detalle de «Pagar la luz», volver a la lista) es una petición <code>GET</code> que devuelve un documento HTML completo, y el navegador tira la página y la dibuja de nuevo; tres documentos enteros. Abajo, la SPA: ① la primera visita trae un HTML casi vacío y ② el paquete de JavaScript; ③ el JavaScript pide <code>GET /api/v1/tareas</code> y dibuja la lista; ④ el clic en «Pagar la luz» no va al servidor por una página: el enrutador cambia la URL y pide <code>GET /api/v1/tareas/2</code>; ⑤ volver a la lista no hace ninguna petición. A la derecha, los bytes de cada fase: la SPA paga mucho al principio y casi nada después.</figcaption></figure><div class="prose"><p>El precio está en ese primer viaje, y lo veremos en la sección del costo. Antes hay que resolver el problema que Ajax dejó abierto en el capítulo 6: si la página nunca cambia, ¿qué pasa con el botón Atrás, con los marcadores y con los enlaces que alguien comparte?</p></div></section>
+<section><h2>Enrutado en el cliente: el hash (<code>#</code>) y la History API</h2><div class="prose"><p>Un <b>enrutador en el cliente</b> (<i>client-side router</i>) es el código que traduce la URL en una pantalla, dentro del navegador. Hace tres cosas: lee la URL actual y elige qué pantalla dibujar; cambia la URL cuando el usuario navega dentro de la aplicación, sin pedir una página; y se entera cuando la URL cambia por fuera (el botón Atrás, un enlace copiado) para volver a elegir. Hay dos maneras de cambiar la URL sin recargar.</p><h3>El hash</h3><p>Toda URL puede terminar en un <b>fragmento</b> (<i>fragment</i>), lo que va después del signo <code>#</code>. Nació para saltar a una sección del mismo documento (<code>#capitulo-3</code>), y tiene dos propiedades que lo hicieron perfecto para las SPA: <b>el navegador nunca lo envía al servidor</b> y, al cambiarlo, <b>agrega una entrada al historial sin recargar</b>. Así, la lista vive en <code>index.html#/tareas</code> y el detalle en <code>index.html#/tareas/2</code>: el servidor siempre recibe <code>GET /index.html</code> y el JavaScript lee <code>location.hash</code> para decidir qué mostrar. Cuando el usuario pulsa Atrás, el hash cambia y el navegador dispara el evento <code>hashchange</code>, que llegó con HTML5 (Internet Explorer 8 lo tuvo en 2009).</p><p>El hash tenía un problema: los buscadores no lo veían, porque no se envía. En octubre de 2009 Google propuso un arreglo, las URL con <code>#!</code> (<i>hashbang</i>): si una SPA usaba <code>#!/tareas/2</code>, el rastreador de Google pedía en su lugar <code>?_escaped_fragment_=/tareas/2</code> y el servidor tenía que devolver una versión en HTML ya armada. Twitter, entre otros, adoptó el <code>#!</code> durante un tiempo. Google retiró ese esquema en octubre de 2015.</p><h3>La History API</h3><p>HTML5 trajo una salida más limpia: la <b>History API</b>, que permite cambiar la ruta <i>real</i> de la URL sin pedir nada al servidor.</p><ul><li><code>history.pushState(estado, '', '/tareas/2')</code> cambia la barra de direcciones a <code>/tareas/2</code> y agrega una entrada al historial. No hace ninguna petición y no dispara ningún evento: el enrutador tiene que dibujar la pantalla él mismo.</li><li><code>history.replaceState(estado, '', url)</code> hace lo mismo pero reemplaza la entrada actual en lugar de agregar otra (sirve, por ejemplo, para actualizar un filtro sin llenar el historial).</li><li>El evento <code>popstate</code> llega cuando el usuario se mueve por el historial (Atrás, Adelante) y trae el <code>estado</code> que se guardó con esa entrada.</li></ul><p>Las URL quedan limpias (<code>/tareas/2</code>, sin <code>#</code>) y se ven igual que las de una página clásica. Pero hay una consecuencia en el servidor: si el usuario recarga en <code>/tareas/2</code> o abre un enlace copiado, el navegador sí pide <code>GET /tareas/2</code>, y el servidor no tiene ningún archivo con ese nombre. Para que funcione, el servidor tiene que responder a cualquier ruta que no sea un archivo con el mismo <code>index.html</code>, y dejar que el enrutador del cliente decida. A eso se le llama a veces <b>respaldo de la History API</b> (<i>history API fallback</i>). Sin esa regla, la SPA funciona mientras se navega y da 404 al recargar.</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 566" style="min-width:640px" role="img" aria-label="Diagrama de secuencia del enrutador con la History API: el usuario hace clic en Pagar la luz, el enrutador cancela la navegación normal, llama a pushState y dibuja el detalle; al pulsar Atrás el navegador dispara popstate y el enrutador dibuja la lista sin pedir nada al servidor; al recargar en /tareas/2 el navegador pide esa ruta al servidor, que con respaldo devuelve index.html y sin respaldo responde 404. Abajo, con el hash la recarga pide siempre index.html y nunca falla">
+<defs>
+<marker id="m11d2-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="m11d2-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="m11d2-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="m11d2-enl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="m11d2-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+<marker id="m11d2-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-warm"/></marker>
+<marker id="m11d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="24" class="t t-xs t-b t-m">HISTORY API: NAVEGAR, VOLVER Y RECARGAR</text>
+<rect x="20" y="46" width="120" height="44" rx="8" class="caja"/>
+<text x="80" y="65" class="t t-s t-b" text-anchor="middle">Usuario</text>
+<line x1="80" y1="90" x2="80" y2="516" class="vida"/>
+<rect x="200" y="46" width="120" height="44" rx="8" class="caja"/>
+<text x="260" y="65" class="t t-s t-b" text-anchor="middle">Enrutador</text>
+<text x="260" y="81" class="t t-xs t-m t-mono" text-anchor="middle">JavaScript</text>
+<line x1="260" y1="90" x2="260" y2="516" class="vida"/>
+<rect x="384" y="46" width="152" height="44" rx="8" class="caja"/>
+<text x="460" y="65" class="t t-s t-b" text-anchor="middle">Barra e historial</text>
+<text x="460" y="81" class="t t-xs t-m t-mono" text-anchor="middle">navegador</text>
+<line x1="460" y1="90" x2="460" y2="516" class="vida"/>
+<rect x="610" y="46" width="120" height="44" rx="8" class="caja"/>
+<text x="670" y="65" class="t t-s t-b" text-anchor="middle">Servidor</text>
+<line x1="670" y1="90" x2="670" y2="516" class="vida"/>
+<line x1="84" y1="124" x2="254" y2="124" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m11d2-apl)"/>
+<text x="170" y="117" class="t t-s k-apl" text-anchor="middle">① clic en «Pagar la luz»</text>
+<text x="170" y="138" class="t t-xs t-m" text-anchor="middle">preventDefault()</text>
+<line x1="264" y1="168" x2="454" y2="168" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m11d2-tra)"/>
+<text x="360" y="161" class="t t-s k-tra" text-anchor="middle">② pushState(&#x27;/tareas/2&#x27;)</text>
+<text x="360" y="182" class="t t-xs t-m" text-anchor="middle">entrada nueva en el historial</text>
+<path d="M260 204h34v16h-30" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#m11d2-tra)"/>
+<text x="302" y="210" class="t t-s k-tra">③ dibuja el detalle</text>
+<line x1="84" y1="256" x2="454" y2="256" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m11d2-apl)"/>
+<text x="270" y="249" class="t t-s k-apl" text-anchor="middle">④ Atrás</text>
+<line x1="456" y1="292" x2="266" y2="292" class="ln s-tra ln-d" style="stroke-width:1.6" marker-end="url(#m11d2-tra)"/>
+<text x="360" y="285" class="t t-s k-tra" text-anchor="middle">popstate</text>
+<text x="360" y="306" class="t t-xs t-m" text-anchor="middle">dibuja la lista; el servidor no se entera</text>
+<line x1="84" y1="336" x2="454" y2="336" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#m11d2-apl)"/>
+<text x="270" y="329" class="t t-s k-apl" text-anchor="middle">⑤ recarga (F5) en /tareas/2</text>
+<line x1="464" y1="372" x2="664" y2="372" class="ln s-red" style="stroke-width:1.6" marker-end="url(#m11d2-red)"/>
+<text x="565" y="365" class="t t-s k-red" text-anchor="middle">GET /tareas/2</text>
+<line x1="666" y1="416" x2="466" y2="416" class="ln s-enl ln-d" style="stroke-width:1.6" marker-end="url(#m11d2-enl)"/>
+<text x="565" y="409" class="t t-s k-enl" text-anchor="middle">⑥ con respaldo: 200 index.html</text>
+<text x="565" y="430" class="t t-xs t-m" text-anchor="middle">el enrutador dibuja el detalle</text>
+<line x1="666" y1="460" x2="466" y2="460" class="ln s-warm ln-d" style="stroke-width:1.6" marker-end="url(#m11d2-warm)"/>
+<text x="565" y="453" class="t t-s k-warm" text-anchor="middle">sin respaldo: 404</text>
+<rect x="20" y="504" width="720" height="50" rx="8" class="c-red" style="stroke-width:1"/><text x="34" y="524" class="t t-s"><tspan class="t-b">Con el hash</tspan> (#/tareas/2), el paso ⑤ pide siempre GET /index.html: el fragmento no viaja</text><text x="34" y="542" class="t t-s">al servidor y la recarga nunca da 404. La navegación usa hashchange en lugar de popstate.</text>
+</svg></div><figcaption><b>El enrutador con la History API: navegar, volver y recargar.</b> Participantes: el usuario, el enrutador en el navegador, la barra de direcciones con el historial y el servidor. ① El usuario hace clic en «Pagar la luz»; el enrutador cancela la navegación normal del enlace. ② Llama a <code>pushState</code> y la barra pasa a <code>/tareas/2</code>, con una entrada nueva en el historial. ③ Dibuja el detalle (y pide la tarea a la API si no la tiene). ④ El usuario pulsa Atrás: el navegador dispara <code>popstate</code> y el enrutador dibuja la lista; el servidor no se entera. ⑤ El usuario recarga en <code>/tareas/2</code>: ahora sí hay una petición <code>GET /tareas/2</code>. ⑥ Con respaldo, el servidor devuelve <code>index.html</code> y el enrutador dibuja el detalle; sin respaldo, responde 404. Abajo, la diferencia con el hash: el paso ⑤ pide siempre <code>/index.html</code> y nunca falla.</figcaption></figure><div class="prose"><h3>Un enrutador por dentro</h3><p>Un enrutador mínimo tiene una tabla de rutas con patrones (<code>/tareas/:id</code>), una función que compara la ruta actual con cada patrón y saca los parámetros, un manejador que intercepta los clics en los enlaces internos y una función que dibuja la pantalla elegida en un contenedor:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const rutas = [</span>
+<span class="ln">  { patron: '/',            pantalla: lista },</span>
+<span class="ln">  { patron: '/tareas/:id',  pantalla: detalle },</span>
+<span class="ln">  { patron: '/informes',    pantalla: informes }</span>
+<span class="ln">];</span>
+<span class="ln"></span>
+<span class="ln">function resolver(ruta) {                                   // '/tareas/2' → { pantalla: detalle, params: { id: '2' } }</span>
+<span class="ln">  for (const r of rutas) {</span>
+<span class="ln">    const nombres = [];</span>
+<span class="ln">    const re = new RegExp('^' + r.patron.replace(/:(\w+)/g, (_, n) =&gt; (nombres.push(n), '([^/]+)')) + '$');</span>
+<span class="ln">    const m = ruta.match(re);</span>
+<span class="ln">    if (m) return { pantalla: r.pantalla, params: Object.fromEntries(nombres.map((n, i) =&gt; [n, m[i + 1]])) };</span>
+<span class="ln">  }</span>
+<span class="ln">  return { pantalla: noEncontrada, params: {} };</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">function dibujar() {</span>
+<span class="ln">  const { pantalla, params } = resolver(location.pathname);</span>
+<span class="ln">  pantalla(document.querySelector('#app'), params);</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">document.addEventListener('click', e =&gt; {                   // delegación de eventos, como en el capítulo 5</span>
+<span class="ln">  const a = e.target.closest('a[href^="/"]');</span>
+<span class="ln">  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target) return;   // dejar que el navegador abra pestañas nuevas</span>
+<span class="ln">  e.preventDefault();</span>
+<span class="ln">  history.pushState({}, '', a.getAttribute('href'));</span>
+<span class="ln">  dibujar();</span>
+<span class="ln">});</span>
+<span class="ln">window.addEventListener('popstate', dibujar);</span>
+<span class="ln">dibujar();</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 30 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Así de pequeño es el corazón de los enrutadores de los frameworks. Los de verdad agregan rutas anidadas (una pantalla dentro de otra), guardias (no entrar a <code>/informes</code> sin sesión), carga diferida de cada pantalla con <code>import()</code> (capítulo 9), la restauración de la posición del desplazamiento y transiciones animadas. Desde enero de 2026 los tres motores de navegador tienen además la <b>Navigation API</b>, un reemplazo más completo de la History API con un único evento <code>navigate</code> que avisa de <i>toda</i> navegación, también la de los enlaces comunes, lo que hace innecesario interceptar los clics a mano.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una SPA mínima con su enrutador, escrita en 60 líneas</h3></div><p class="hint">Un navegador simulado con su barra de direcciones, sus botones Atrás y Adelante y la lista de tareas como SPA. Navega por la lista, el detalle y los informes, y mira cómo crece la pila del historial y qué línea del enrutador se ejecuta en cada paso. Cambia entre el modo hash y el modo History, recarga en una ruta interna y apaga el respaldo del servidor para ver el 404.</p><style>
+[id="11-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="11-lab-1"] .a11l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="11-lab-1"] .a11l1-opc{display:grid;gap:6px;font:500 .85rem var(--f-display)}
+[id="11-lab-1"] .a11l1-opc label{display:flex;gap:8px;align-items:flex-start}
+[id="11-lab-1"] .a11l1-nav{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+[id="11-lab-1"] .a11l1-barra{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--paper);border-bottom:1px solid var(--line)}
+[id="11-lab-1"] .a11l1-barra button{padding:4px 9px;font:700 .9rem var(--f-display);line-height:1}
+[id="11-lab-1"] .a11l1-barra button:disabled{opacity:.4;cursor:default}
+[id="11-lab-1"] .a11l1-url{flex:1;min-width:0;display:flex}
+[id="11-lab-1"] .a11l1-url input{flex:1;min-width:0;font:500 .82rem var(--f-mono);padding:5px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+[id="11-lab-1"] .a11l1-pag{padding:12px 14px;min-height:190px;font:500 .92rem var(--f-body)}
+[id="11-lab-1"] .a11l1-pag h4{margin:0 0 8px;font:700 1.05rem var(--f-display)}
+[id="11-lab-1"] .a11l1-pag nav{display:flex;gap:12px;margin-bottom:10px;font:600 .85rem var(--f-display)}
+[id="11-lab-1"] .a11l1-pag a{color:var(--accent);cursor:pointer}
+[id="11-lab-1"] .a11l1-pag ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+[id="11-lab-1"] .a11l1-404{font:600 .9rem var(--f-mono)}
+[id="11-lab-1"] .a11l1-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="11-lab-1"] .a11l1-hist{display:grid;gap:4px;font:.8rem var(--f-mono)}
+[id="11-lab-1"] .a11l1-hist div{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);display:flex;justify-content:space-between;gap:8px}
+[id="11-lab-1"] .a11l1-hist div.yo{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+[id="11-lab-1"] .a11l1-hist small{color:var(--muted);font-family:var(--f-display)}
+[id="11-lab-1"] ol.a11l1-log{margin:0;padding-left:2.4em;font:.78rem/1.5 var(--f-mono);display:grid;gap:2px}
+[id="11-lab-1"] ol.a11l1-log .red{color:var(--warm)}
+[id="11-lab-1"] ol.a11l1-log .ok{color:var(--good)}
+[id="11-lab-1"] pre{margin:0;font:.72rem/1.45 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 0;overflow:auto;max-height:440px}
+[id="11-lab-1"] pre span{display:block;padding:0 10px;white-space:pre}
+[id="11-lab-1"] pre span.on{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
+[id="11-lab-1"] pre span i{font-style:normal;color:var(--muted);display:inline-block;width:2.2em;user-select:none}
+</style>
+<div class="opciones">
+  <label>Modo del enrutador
+    <select id="a11l1-modo"><option value="history" selected>History API (/tareas/2)</option><option value="hash">Hash (/#/tareas/2)</option></select></label>
+</div>
+<div class="a11l1-opc">
+  <label><input type="checkbox" id="a11l1-resp" checked> El servidor tiene respaldo: responde <code>index.html</code> a cualquier ruta que no sea un archivo</label>
+</div>
+<div class="a11l1-nav">
+  <div class="a11l1-barra">
+    <button type="button" id="a11l1-atras" aria-label="Atrás">←</button>
+    <button type="button" id="a11l1-adelante" aria-label="Adelante">→</button>
+    <button type="button" id="a11l1-recargar" aria-label="Recargar">⟳</button>
+    <form class="a11l1-url" id="a11l1-form"><input id="a11l1-url" aria-label="Barra de direcciones del navegador simulado" spellcheck="false"></form>
+  </div>
+  <div class="a11l1-pag" id="a11l1-app" aria-live="polite"></div>
+</div>
+<p class="hint" style="margin:0">Escribe una dirección en la barra y pulsa Intro para simular que pegas un enlace (por ejemplo <code>/tareas/3</code> o <code>/#/informes</code>).</p>
+<div class="a11l1-dos">
+  <div>
+    <span class="a11l1-rot">El historial del navegador</span>
+    <div class="a11l1-hist" id="a11l1-hist"></div>
+    <span class="a11l1-rot" style="margin-top:10px">Lo que pasó (los últimos 12 pasos)</span>
+    <ol class="a11l1-log" id="a11l1-log"></ol>
+  </div>
+  <div>
+    <span class="a11l1-rot">El enrutador (el código que corre dentro del navegador simulado)</span>
+    <pre id="a11l1-codigo"></pre>
+  </div>
+</div>
+<div class="readout texto" id="a11l1-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La SPA del código de ejemplo: navegar, volver y recargar</h3></div><p>Vas a correr la versión del capítulo 11, una SPA con un enrutador propio de 60 líneas (<code>enrutador.js</code>) que funciona con la History API o con el hash, y a mirar en las herramientas de desarrollador qué peticiones hace cada navegación. Necesitas Python 3.11 o más reciente y el proyecto <code>tareas-ejemplo</code> descargado.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap11-spa</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap11-spa</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre <code>http://localhost:8000</code> y las herramientas de desarrollador (F12) en la pestaña Red (<i>Network</i>). Marca la casilla «Conservar registro» (<i>Preserve log</i>).</span></li><li><span>Haz clic en «Pendientes», abre el detalle de «Llamar a la abuela» y después usa Atrás y Adelante del navegador. Mira qué peticiones aparecen en cada paso y de qué tipo son. Pulsa Tab después de cada cambio de pantalla y mira dónde está el foco.</span></li><li><span>Estando en <code>/tareas/3</code>, recarga la página con F5. Mira la primera petición de la lista y su respuesta. Después abre <code>http://localhost:8000/?modo=hash</code> y repite el recorrido.</span></li><li><span>En otra terminal, pide esa misma ruta y una que no existe en la API:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>curl.exe -i http://localhost:8000/tareas/3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -i http://localhost:8000/api/v1/tareas/99</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -i http://localhost:8000/tareas/3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -i http://localhost:8000/api/v1/tareas/99</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> al navegar dentro de la aplicación solo aparecen peticiones <code>fetch</code> a <code>/api/v1/tareas/…</code> con JSON, nunca un documento; al volver con Atrás puede no aparecer ninguna. Al recargar en <code>/tareas/3</code> el navegador sí pide <code>/tareas/3</code> como documento, y el servidor responde 200 con el mismo <code>index.html</code> de la portada: es el respaldo de la History API, que el servidor del ejemplo activa para esta carpeta. En modo hash las direcciones llevan <code>#/</code> y el servidor nunca ve lo que va después de <code>#</code>. Y el foco queda en el encabezado de cada pantalla nueva, como pide la última sección del capítulo. La API, en cambio, responde 404 de verdad para la tarea 99, con el error y su <code>traceId</code>: el respaldo vale para las pantallas, no para los datos.</p></div></section>
+<section><h2>El estado en el cliente y en la URL</h2><div class="prose"><p>En una página clásica el estado vivía en dos lugares: en el servidor (la base de datos, la sesión del capítulo 3) y en la URL. Una SPA agrega un tercero, la memoria del navegador, y la tentación es guardar todo ahí. La pregunta útil para decidir dónde va cada dato es: <b>¿qué espera el usuario que pase si recarga o comparte el enlace?</b></p><ul><li><b>En la URL</b>, lo que define <i>qué</i> está viendo: la pantalla (<code>/tareas/2</code>), el filtro (<code>/?estado=pendiente</code>), la búsqueda (<code>?q=pan</code>), la página de una lista larga. Si alguien copia el enlace, debe ver lo mismo. Fíjate que el filtro de la pantalla puede coincidir con el de la API: <code>/?estado=pendiente</code> en la barra lleva a <code>GET /api/v1/tareas?estado=pendiente</code>.</li><li><b>En la memoria</b>, lo pasajero: el texto que se está escribiendo en «Regar las plantas» antes de guardarlo, un menú abierto, la copia de las tareas que ya se descargaron para no volver a pedirlas.</li><li><b>En el almacenamiento del navegador</b> (<code>localStorage</code>, <code>sessionStorage</code>, IndexedDB), lo que debe sobrevivir a una recarga pero es solo de este navegador: el tema oscuro, un borrador.</li><li><b>En el servidor</b>, la verdad: las tareas mismas. Lo que hay en memoria es una copia que puede quedar vieja.</li></ul></div><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 410" style="min-width:640px" role="img" aria-label="Dónde vive cada dato de la lista de tareas, en cuatro franjas. La URL, con /tareas/2 y ?estado=pendiente, sobrevive a recargar y a compartir. El almacenamiento del navegador, con el tema y un borrador, sobrevive a recargar pero no se comparte. La memoria de la SPA, con el texto a medio escribir y la copia descargada de las tareas, se pierde al recargar. El servidor, /api/v1/tareas, es la fuente de verdad. Abajo, el error típico: guardar el filtro solo en memoria">
+<text x="20" y="24" class="t t-xs t-b t-m">DÓNDE VIVE CADA DATO DE LA LISTA DE TAREAS</text>
+<text x="590" y="46" class="t t-xs t-b t-m" text-anchor="middle">¿RECARGAR?</text>
+<text x="685" y="46" class="t t-xs t-b t-m" text-anchor="middle">¿COMPARTIR?</text>
+<rect x="20" y="56" width="720" height="62" rx="9" class="c-red"/>
+<text x="36" y="80" class="t t-b k-red">La URL</text><text x="36" y="98" class="t t-xs t-m">qué está viendo</text>
+<text x="200" y="80" class="t t-s t-mono">/tareas/2</text><text x="300" y="80" class="t t-s t-mono">/?estado=pendiente</text>
+<text x="200" y="100" class="t t-xs t-m">la pantalla, el filtro, la búsqueda, la página</text>
+<text x="590" y="93" class="t t-b k-enl" text-anchor="middle">✓ se conserva</text><text x="685" y="93" class="t t-b k-enl" text-anchor="middle">✓ igual</text>
+<rect x="20" y="128" width="720" height="62" rx="9" class="c-tra"/>
+<text x="36" y="152" class="t t-b k-tra">Almacenamiento</text><text x="36" y="170" class="t t-xs t-m">de este navegador</text>
+<text x="200" y="152" class="t t-s t-mono">localStorage · sessionStorage · IndexedDB</text>
+<text x="200" y="172" class="t t-xs t-m">el tema oscuro, un borrador guardado</text>
+<text x="590" y="165" class="t t-b k-enl" text-anchor="middle">✓ se conserva</text><text x="685" y="165" class="t t-b k-warm" text-anchor="middle">✗ no viaja</text>
+<rect x="20" y="200" width="720" height="62" rx="9" class="c-apl"/>
+<text x="36" y="224" class="t t-b k-apl">Memoria de la SPA</text><text x="36" y="242" class="t t-xs t-m">lo pasajero</text>
+<text x="200" y="224" class="t t-s">«Regar las pl…» a medio escribir</text>
+<text x="200" y="244" class="t t-xs t-m">un menú abierto, la copia descargada de las tareas</text>
+<text x="590" y="237" class="t t-b k-warm" text-anchor="middle">✗ se pierde</text><text x="685" y="237" class="t t-b k-warm" text-anchor="middle">✗ no viaja</text>
+<rect x="20" y="272" width="720" height="62" rx="9" class="c-enl"/>
+<text x="36" y="296" class="t t-b k-enl">El servidor</text><text x="36" y="314" class="t t-xs t-m">la fuente de verdad</text>
+<text x="200" y="296" class="t t-s t-mono">GET /api/v1/tareas?estado=pendiente</text>
+<text x="200" y="316" class="t t-xs t-m">las tareas mismas; lo de la memoria es una copia que envejece</text>
+<text x="637" y="309" class="t t-s t-b k-enl" text-anchor="middle">siempre: es la verdad</text>
+<line x1="20" y1="352" x2="740" y2="352" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="374" class="t t-s"><tspan class="t-b">La pregunta que decide:</tspan> ¿qué espera el usuario si recarga o comparte el enlace?</text>
+<text x="20" y="396" class="t t-s k-warm"><tspan class="t-b">Error típico:</tspan> el filtro «solo pendientes» guardado solo en memoria: se pierde al recargar y no se comparte.</text>
+</svg></div><figcaption><b>Dónde vive cada dato de la lista de tareas.</b> Cuatro franjas, de la más compartible a la más pasajera: la URL (<code>/tareas/2</code>, <code>?estado=pendiente</code>), que sobrevive a recargar y a compartir; el almacenamiento del navegador (el tema, un borrador), que sobrevive a recargar pero no se comparte; la memoria de la SPA (el texto a medio escribir, la copia descargada de las tareas), que se pierde al recargar; y el servidor (<code>/api/v1/tareas</code>), que es la fuente de verdad. A la derecha, si cada dato sobrevive a una recarga y si viaja al compartir el enlace. Abajo, la pregunta que decide y el error típico: el filtro guardado solo en memoria, que se pierde al recargar y no se puede compartir.</figcaption></figure><div class="prose"><p><code>pushState</code> acepta además un objeto de estado que el navegador guarda con cada entrada del historial y devuelve en <code>popstate</code>. Sirve para lo que pertenece a <i>esa</i> visita, como la posición del desplazamiento de la lista al momento de abrir un detalle, para restaurarla al volver.</p><p>El problema difícil aparece cuando varias pantallas muestran los mismos datos: el detalle cambia «Pagar la luz» a pendiente y la lista, que tenía su propia copia, sigue diciendo «hecha». Es el mismo problema de mantener la pantalla igual a los datos del capítulo 10, ahora entre pantallas. De ahí nacieron los almacenes de estado compartidos (Flux y Redux, en el capítulo 12) y las bibliotecas que guardan en caché las respuestas de la API y las vuelven a pedir cuando quedan viejas; se estudian en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 4 «Estado: local, global y del servidor»</a>.</p></div></section>
+<section><h2>El costo: JavaScript inicial, pantalla en blanco e indexación por buscadores</h2><div class="prose"><p>Esto es lo que recibe el navegador al pedir la portada de una SPA típica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang="es"&gt;</span>
+<span class="ln">&lt;head&gt;&lt;title&gt;Tareas&lt;/title&gt;&lt;script type="module" src="/assets/app-3f9c1a.js"&gt;&lt;/script&gt;&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;&lt;div id="app"&gt;&lt;/div&gt;&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un <code>&lt;div&gt;</code> vacío. Antes de que aparezca la primera tarea tienen que pasar, en orden, cuatro cosas: descargar el HTML; descargar el paquete de JavaScript (a veces cientos de kilobytes); que el navegador lo analice, lo compile y lo ejecute, lo que en un teléfono de gama media puede tardar varias veces más que en una computadora; y que ese JavaScript pida las tareas a la API y espere la respuesta. Recién entonces dibuja. Hasta ese momento, el usuario ve una <b>pantalla en blanco</b> o un indicador de carga.</p><p>En una página clásica, en cambio, el HTML ya trae «Comprar pan», «Pagar la luz» y «Llamar a la abuela» escritos: el navegador puede pintarlos en cuanto llegan los primeros bytes. Las métricas que miden esto, como el momento en que se pinta el primer contenido o el elemento más grande, son parte de los Core Web Vitals que estudia <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 10 «Rendimiento: Core Web Vitals»</a>.</p></div><figure class="fig fig-comparacion" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 414" style="min-width:640px" role="img" aria-label="Cascadas simuladas de la primera visita en una red móvil con un teléfono de gama media. La página clásica pide el documento, que ya trae las tres tareas, y las pinta hacia los 0,7 segundos. La SPA recibe un HTML vacío, descarga el paquete de JavaScript, lo analiza y ejecuta en la CPU del teléfono, pide /api/v1/tareas y recién pinta la lista hacia los 3,2 segundos. Abajo, la segunda pantalla: la SPA solo hace la petición a la API, unos 0,3 segundos, mientras la clásica repite toda la cascada">
+<text x="20" y="24" class="t t-xs t-b t-m">HASTA VER LAS TAREAS: PRIMERA VISITA (VALORES DE EJEMPLO, SIMULADOS)</text>
+<line x1="150" y1="52" x2="730" y2="52" class="ln"/>
+<g class="t t-xs t-m" text-anchor="middle">
+<line x1="150" y1="48" x2="150" y2="56" class="ln"/><text x="150" y="44">0 s</text>
+<line x1="316" y1="48" x2="316" y2="56" class="ln"/><text x="316" y="44">1 s</text>
+<line x1="481" y1="48" x2="481" y2="56" class="ln"/><text x="481" y="44">2 s</text>
+<line x1="647" y1="48" x2="647" y2="56" class="ln"/><text x="647" y="44">3 s</text>
+</g>
+<line x1="316" y1="60" x2="316" y2="250" class="vida"/><line x1="481" y1="60" x2="481" y2="250" class="vida"/><line x1="647" y1="60" x2="647" y2="250" class="vida"/>
+<text x="20" y="82" class="t t-s t-b">Página clásica</text>
+<text x="20" y="110" class="t t-xs t-m">documento</text>
+<rect x="150" y="100" width="91" height="14" rx="3" class="c-red"/>
+<text x="268" y="111" class="t t-xs">HTML con las tres tareas</text>
+<rect x="261" y="72" width="2" height="48" class="k-enl"/>
+<text x="267" y="82" class="t t-xs t-b k-enl">ve las tareas · 0,7 s</text>
+<line x1="20" y1="128" x2="740" y2="128" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="150" class="t t-s t-b">SPA</text>
+<text x="20" y="174" class="t t-xs t-m">documento</text>
+<rect x="150" y="164" width="55" height="14" rx="3" class="c-red"/><text x="210" y="175" class="t t-xs">HTML vacío</text>
+<text x="20" y="196" class="t t-xs t-m">JavaScript</text>
+<rect x="205" y="186" width="273" height="14" rx="3" class="c-tra"/><text x="290" y="197" class="t t-xs k-tra">descarga del paquete (300 kB)</text>
+<text x="20" y="218" class="t t-xs t-m">CPU</text>
+<rect x="478" y="208" width="149" height="14" rx="3" class="c-fis"/><text x="486" y="219" class="t t-xs">analizar y ejecutar</text>
+<text x="20" y="240" class="t t-xs t-m">API</text>
+<rect x="627" y="230" width="42" height="14" rx="3" class="c-enl"/><text x="621" y="241" class="t t-xs t-mono" text-anchor="end">/api/v1/tareas</text>
+<rect x="683" y="140" width="2" height="110" class="k-enl"/>
+<text x="679" y="150" class="t t-xs t-b k-enl" text-anchor="end">ve las tareas · 3,2 s</text>
+<text x="150" y="268" class="t t-xs t-m">hasta aquí, la SPA muestra una pantalla en blanco o un indicador de carga</text>
+<line x1="20" y1="284" x2="740" y2="284" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="306" class="t t-xs t-b t-m">LA SEGUNDA PANTALLA (EL DETALLE DE «PAGAR LA LUZ»)</text>
+<text x="20" y="334" class="t t-xs t-m">clásica</text>
+<rect x="150" y="324" width="86" height="14" rx="3" class="c-red"/><text x="242" y="335" class="t t-xs">otro documento entero · 0,5 s, y se pinta todo de nuevo</text>
+<text x="20" y="360" class="t t-xs t-m">SPA</text>
+<rect x="150" y="350" width="56" height="14" rx="3" class="c-enl"/><text x="242" y="361" class="t t-xs">solo /api/v1/tareas/2 · 0,3 s, y cambia solo el contenido</text>
+<text x="20" y="388" class="t t-xs t-m">Red 4G lenta (150 ms de ida y vuelta, 1,6 Mbit/s), teléfono de gama media y API de 100 ms: el escenario inicial</text><text x="20" y="402" class="t t-xs t-m">del laboratorio. Los números cambian con cada red y cada equipo.</text>
+</svg></div><figcaption><b>Hasta ver algo: la cascada de una página clásica y de una SPA.</b> Dos líneas de tiempo sobre el mismo eje, en una red móvil. La página clásica: la petición del documento, el HTML que ya trae las tres tareas y la pintura del contenido apenas llega, con el JavaScript (si lo hay) después. La SPA: el HTML vacío, la descarga del paquete de JavaScript, el análisis y la ejecución en la CPU del teléfono, la petición a <code>/api/v1/tareas</code> y recién al final la pintura de la lista. Una marca en cada línea indica cuándo el usuario ve las tareas. Abajo, lo que la SPA gana después: la segunda pantalla de la SPA tarda solo la petición a la API, mientras la clásica repite toda la cascada.</figcaption></figure><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El tiempo hasta ver algo: página clásica frente a SPA</h3></div><p class="hint">Elige la red, el teléfono o la computadora, el tamaño del paquete de JavaScript y el tiempo de respuesta de la API, y compara las cascadas simuladas de la página clásica y de la SPA en la primera visita y en las navegaciones siguientes. Mira con cuántas navegaciones la SPA recupera lo que perdió al principio.</p><style>
+[id="11-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="11-lab-2"] .a11l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+[id="11-lab-2"] .a11l2-cas{display:grid;gap:5px}
+[id="11-lab-2"] .a11l2-fila{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;font:500 .78rem var(--f-display)}
+[id="11-lab-2"] .a11l2-pista{position:relative;height:18px;background:var(--paper);border-radius:4px}
+[id="11-lab-2"] .a11l2-pista i{position:absolute;top:2px;bottom:2px;border-radius:3px;min-width:2px}
+[id="11-lab-2"] .a11l2-pista b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--good)}
+[id="11-lab-2"] .a11l2-sep{font:700 .82rem var(--f-display);margin-top:8px}
+[id="11-lab-2"] canvas{width:100%;display:block;border-radius:8px}
+[id="11-lab-2"] .a11l2-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 .8rem var(--f-display);color:var(--muted);margin-top:6px}
+[id="11-lab-2"] .a11l2-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<div class="opciones">
+  <label>Red
+    <select id="a11l2-red"><option value="fibra">Fibra (20 ms, 50 Mbit/s)</option><option value="4g">4G (70 ms, 9 Mbit/s)</option><option value="lenta" selected>4G lenta (150 ms, 1,6 Mbit/s)</option><option value="3g">3G (300 ms, 0,4 Mbit/s)</option></select></label>
+  <label>Equipo
+    <select id="a11l2-cpu"><option value="1">Computadora</option><option value="4" selected>Teléfono de gama media (4 veces más lento)</option><option value="8">Teléfono básico (8 veces más lento)</option></select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">Paquete de JavaScript de la SPA <output id="a11l2-js-o">300 kB</output><input type="range" id="a11l2-js" min="50" max="1500" step="50" value="300"></label>
+  <label class="ctl">Tiempo de respuesta de la API <output id="a11l2-api-o">100 ms</output><input type="range" id="a11l2-api" min="20" max="1500" step="10" value="100"></label>
+  <label class="ctl">Navegaciones en la visita <output id="a11l2-nav-o">10</output><input type="range" id="a11l2-nav" min="1" max="40" step="1" value="10"></label>
+</div>
+<div><span class="a11l2-rot">Primera visita: hasta ver las tareas (simulado)</span>
+<div class="a11l2-cas" id="a11l2-cas"></div>
+<div class="a11l2-ley"><span><i style="background:var(--c-red)"></i>documento HTML</span><span><i style="background:var(--c-tra)"></i>descarga del JavaScript</span><span><i style="background:var(--c-fis)"></i>CPU: analizar, ejecutar, dibujar</span><span><i style="background:var(--c-enl)"></i>petición a la API</span><span><i style="background:var(--good);width:3px"></i>ve las tareas</span></div></div>
+<div><span class="a11l2-rot">Tiempo de espera acumulado en la visita</span>
+<canvas id="a11l2-c" role="img" aria-label="Gráfico del tiempo de espera acumulado según el número de navegaciones, para la página clásica y para la SPA, con el punto donde se cruzan si se cruzan"></canvas>
+<div class="a11l2-ley"><span><i style="background:var(--c-red)"></i>página clásica</span><span><i style="background:var(--c-tra)"></i>SPA</span></div></div>
+<div class="readout texto" id="a11l2-out" aria-live="polite"></div></div><div class="prose"><p>El otro costo es la <b>indexación por buscadores</b> (<i>search engine indexing</i>). Un rastreador que no ejecuta JavaScript ve el <code>&lt;div&gt;</code> vacío. Google sí ejecuta JavaScript: desde mayo de 2019 su rastreador usa una versión actual de Chromium, pero procesa las páginas en dos tiempos, primero el HTML y después, cuando tiene recursos, la versión dibujada con JavaScript, que puede llegar con retraso. Muchos otros rastreadores, y casi todas las vistas previas que arman las redes sociales y las aplicaciones de mensajería al pegar un enlace, no ejecutan JavaScript. Google llegó a recomendar en 2018 el «renderizado dinámico», servirle a los rastreadores una versión ya dibujada, y hoy recomienda en su lugar generar el HTML en el servidor. Cómo lograr que un sitio aparezca bien en los buscadores es tema de <a href="https://aaramirez.github.io/paginas-web/temario.html" target="_blank" rel="noopener">Páginas web, cap. 11 «Que Google te encuentre y se vea bien al compartir»</a>.</p><p>Las respuestas a estos costos ya se insinuaron: dividir el paquete y cargar cada pantalla al visitarla (capítulo 9) achica el primer viaje; y volver a generar el primer HTML en el servidor, para que la SPA arranque con contenido y después «despierte», es todo el capítulo 14: SSR, SSG, hidratación e islas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>La SPA sin JavaScript y en una red lenta</h3></div><p>Vas a ver con tus propios ojos el <code>&lt;div&gt;</code> vacío y la cascada de una SPA. Usa la aplicación del capítulo 11 del código de ejemplo, con el servidor de la práctica anterior corriendo en <code>http://localhost:8000</code>, y Chrome o Edge. Para que la API también tarde, puedes arrancar el servidor con <code>python servidor.py --retraso 1500</code> (en macOS y Linux, <code>python3</code>), que hace esperar 1,5 s cada respuesta de la API.</p><ol class="steps"><li><span>Pulsa Ctrl+U (en macOS, Cmd+Option+U) para ver el código fuente que envió el servidor. Busca «Comprar pan».</span></li><li><span>Abre las herramientas de desarrollador (F12), pulsa Ctrl+Shift+P (en macOS, Cmd+Shift+P), escribe «Disable JavaScript», elígelo y recarga. Después vuelve a activarlo con «Enable JavaScript».</span></li><li><span>En la pestaña Red (<i>Network</i>), cambia «Sin limitación» (<i>No throttling</i>) por «4G lenta» (<i>Slow 4G</i>), marca «Inhabilitar caché» (<i>Disable cache</i>) y recarga. Mira la columna de cascada (<i>Waterfall</i>): en qué orden llegan el documento, el JavaScript y la petición a la API.</span></li><li><span>Con la red lenta todavía activa, ve al detalle de una tarea y vuelve a la lista.</span></li></ol><p><b>Qué observar:</b> en el código fuente no está «Comprar pan»: las tareas no vienen en el HTML, las pide el JavaScript. Sin JavaScript, se ve el menú y nada más: el <code>&lt;main&gt;</code> donde van las tareas queda vacío, que es lo que ve un rastreador que no ejecuta JavaScript. En la cascada, la petición a <code>/api/v1/tareas</code> no empieza hasta que terminó de llegar y de ejecutarse el JavaScript. Y la navegación interna con la red lenta es casi instantánea comparada con la primera carga: la SPA pagó por adelantado.</p></div></section>
+<section><h2>Accesibilidad: el foco al cambiar de pantalla</h2><div class="prose"><p>Cuando una persona que usa un <b>lector de pantalla</b> (<i>screen reader</i>), un programa que lee en voz alta lo que hay en la pantalla, como NVDA, JAWS o VoiceOver, hace clic en un enlace de una página clásica, el navegador carga un documento nuevo y el lector anuncia su título y empieza a leer desde arriba. La persona sabe que llegó a otro lugar.</p><p>En una SPA no pasa nada de eso. El enrutador cambió el contenido de <code>#app</code>, pero para el navegador sigue siendo la misma página: no hay carga, no hay anuncio y el <b>foco</b> (<i>focus</i>), el elemento que recibe las teclas, se queda donde estaba. Peor: si el enlace donde estaba el foco desapareció con la pantalla vieja, el foco cae al principio del documento o se pierde, y quien navega con el teclado tiene que recorrer de nuevo todo el menú para llegar al contenido. Una persona ciega hace clic en «Pagar la luz» y no escucha nada.</p></div><figure class="fig fig-comparacion" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 430" style="min-width:640px" role="img" aria-label="El mismo clic en Pagar la luz en tres casos. En la página clásica se carga un documento nuevo, el lector de pantalla anuncia el título Pagar la luz · Tareas y el foco empieza arriba. En la SPA sin manejo del foco, el contenido cambia en silencio, el título sigue igual y el foco queda en un enlace que ya no existe; el lector no dice nada. En la SPA con manejo del foco, el enrutador cambia document.title, mueve el foco al h1 con tabindex -1 y escribe Pagar la luz en una región aria-live, y el lector anuncia la pantalla. Abajo, al volver con Atrás el foco regresa al enlace desde el que se salió">
+<text x="20" y="24" class="t t-xs t-b t-m">EL MISMO CLIC EN «PAGAR LA LUZ»</text>
+<text x="130" y="52" class="t t-s t-b" text-anchor="middle">Página clásica</text>
+<text x="380" y="52" class="t t-s t-b k-warm" text-anchor="middle">SPA sin manejo del foco</text>
+<text x="630" y="52" class="t t-s t-b k-enl" text-anchor="middle">SPA con manejo del foco</text>
+<rect x="30" y="64" width="200" height="150" rx="8" class="caja"/>
+<rect x="30" y="64" width="200" height="22" rx="8" class="d-inet" style="stroke-width:1"/><text x="40" y="79" class="t t-xs t-mono">Pagar la luz · Tareas</text>
+<rect x="44" y="98" width="172" height="26" rx="4" class="caja" style="stroke:var(--accent);stroke-width:2.5"/>
+<text x="52" y="116" class="t t-s t-b">Pagar la luz</text>
+<text x="52" y="146" class="t t-xs t-m">Estado: hecha</text><text x="52" y="162" class="t t-xs t-m">Notas: vence el día 15</text>
+<text x="44" y="200" class="t t-xs k-red">documento nuevo, desde cero</text>
+<rect x="280" y="64" width="200" height="150" rx="8" class="caja"/>
+<rect x="280" y="64" width="200" height="22" rx="8" class="d-inet" style="stroke-width:1"/><text x="290" y="79" class="t t-xs t-mono">Tareas</text>
+<text x="302" y="116" class="t t-s t-b">Pagar la luz</text>
+<text x="302" y="146" class="t t-xs t-m">Estado: hecha</text><text x="302" y="162" class="t t-xs t-m">Notas: vence el día 15</text>
+<rect x="294" y="176" width="172" height="22" rx="4" class="caja" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:4 3"/>
+<text x="302" y="191" class="t t-xs k-warm">foco: en un enlace borrado</text>
+<rect x="530" y="64" width="200" height="150" rx="8" class="caja"/>
+<rect x="530" y="64" width="200" height="22" rx="8" class="d-inet" style="stroke-width:1"/><text x="540" y="79" class="t t-xs t-mono">Pagar la luz · Tareas</text>
+<rect x="544" y="98" width="172" height="26" rx="4" class="caja" style="stroke:var(--accent);stroke-width:2.5"/>
+<text x="552" y="116" class="t t-s t-b t-mono">&lt;h1 tabindex="-1"&gt;</text>
+<text x="552" y="146" class="t t-xs t-m">Estado: hecha</text><text x="552" y="162" class="t t-xs t-m">Notas: vence el día 15</text>
+<rect x="544" y="176" width="172" height="22" rx="4" class="c-enl" style="stroke-width:1"/>
+<text x="552" y="191" class="t t-xs">aria-live: «Pagar la luz»</text>
+<g class="t t-xs t-b t-m"><text x="30" y="240">EL LECTOR DE PANTALLA DICE</text><text x="280" y="240">EL LECTOR DE PANTALLA DICE</text><text x="530" y="240">EL LECTOR DE PANTALLA DICE</text></g>
+<rect x="30" y="250" width="200" height="40" rx="18" class="c-red" style="stroke-width:1"/><text x="130" y="275" class="t t-s" text-anchor="middle">«Pagar la luz · Tareas»</text>
+<rect x="280" y="250" width="200" height="40" rx="18" class="c-apl" style="stroke-width:1"/><text x="380" y="275" class="t t-s k-apl t-b" text-anchor="middle">(silencio)</text>
+<rect x="530" y="250" width="200" height="40" rx="18" class="c-enl" style="stroke-width:1"/><text x="630" y="275" class="t t-s" text-anchor="middle">«Pagar la luz, encabezado 1»</text>
+<g class="t t-xs">
+<text x="30" y="312" class="t-m">el navegador lo hace solo</text>
+<text x="280" y="312" class="t-m">el título no cambió y el foco se perdió:</text>
+<text x="280" y="326" class="t-m">con teclado hay que recorrer todo el menú</text>
+<text x="530" y="312">① document.title = 'Pagar la luz · Tareas'</text>
+<text x="530" y="326">② h1.focus()</text>
+<text x="530" y="340">③ #anuncio.textContent = 'Pagar la luz'</text>
+</g>
+<line x1="20" y1="364" x2="740" y2="364" class="ln" style="stroke:var(--line);stroke-width:1"/>
+<text x="20" y="388" class="t t-s"><tspan class="t-b">Al volver con Atrás:</tspan> el enrutador devuelve el foco al enlace «Pagar la luz» de la lista, desde donde se salió,</text>
+<text x="20" y="406" class="t t-s">y el contorno del foco se ve, para quien usa magnificador o teclado.</text>
+</svg></div><figcaption><b>El mismo clic, con y sin manejo del foco.</b> Tres columnas con lo que pasa al abrir «Pagar la luz». En la página clásica, el navegador carga un documento nuevo, el lector anuncia el título «Pagar la luz · Tareas» y el foco empieza arriba. En la SPA sin manejo del foco, el contenido cambia en silencio, el título de la pestaña sigue igual y el foco queda en un enlace que ya no existe; el lector no dice nada. En la SPA con manejo del foco, el enrutador ① cambia <code>document.title</code>, ② mueve el foco al encabezado <code>&lt;h1 tabindex="-1"&gt;</code> de la pantalla nueva y ③ escribe «Pagar la luz» en una región <code>aria-live</code>; el lector anuncia la pantalla. Abajo, al volver con Atrás, el foco regresa al enlace desde el que se salió.</figcaption></figure><div class="prose"><p>La solución no la da el navegador: la tiene que hacer el enrutador. En 2019 Marcy Sutton probó varias técnicas con personas que usan lectores de pantalla, magnificadores, control por voz y conmutadores, en un estudio con Fable Tech Labs, y sus conclusiones son hoy la receta habitual:</p><ol class="steps"><li><span><b>Cambiar el título del documento</b> (<code>document.title = 'Pagar la luz · Tareas'</code>) en cada pantalla, porque es lo primero que anuncia un lector y lo que se ve en la pestaña y en el historial.</span></li><li><span><b>Mover el foco al encabezado principal de la pantalla nueva</b>, un <code>&lt;h1&gt;</code> con <code>tabindex="-1"</code> para que pueda recibir el foco sin entrar en el orden del tabulador. En el estudio fue la opción mejor valorada; mandar el foco al principio de toda la aplicación resultó abrumador.</span></li><li><span><b>Anunciar el cambio en una región viva</b> (<i>live region</i>), un elemento con <code>aria-live="polite"</code> que ya existe en la página y donde el enrutador escribe el nombre de la pantalla.</span></li><li><span><b>Al volver con Atrás, devolver el foco</b> al enlace desde el que se salió, y mostrar el contorno del foco para quien usa magnificador o teclado.</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function alCambiarDePantalla(titulo) {</span>
+<span class="ln">  document.title = `${titulo} · Tareas`;</span>
+<span class="ln">  const h1 = document.querySelector('#app h1');</span>
+<span class="ln">  h1.setAttribute('tabindex', '-1');</span>
+<span class="ln">  h1.focus();</span>
+<span class="ln">  document.querySelector('#anuncio').textContent = titulo;   // &lt;p id="anuncio" aria-live="polite" class="solo-lector"&gt;</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Algunos frameworks ya lo hacen solos (Next.js y SvelteKit, por ejemplo, anuncian el cambio de ruta en una región viva); otros lo dejan a cada equipo. La accesibilidad del marcado está en <a href="https://aaramirez.github.io/paginas-web/temario.html" target="_blank" rel="noopener">Páginas web, cap. 8 «Accesibilidad del marcado»</a> y la de las aplicaciones (foco, teclado, ARIA) en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend, cap. 9 «Accesibilidad de aplicaciones»</a>.</p></div><div class="ml"><b>En la práctica</b><p><b>La lista de tareas pasa a SPA.</b> Con tres pantallas, la versión del capítulo 11 decide así: la URL guarda la pantalla y el filtro, la memoria guarda la copia de las tareas y el texto a medio escribir, y la API sigue siendo la fuente de verdad. El servidor de desarrollo responde <code>index.html</code> a cualquier ruta que no sea un archivo, para que recargar en <code>/tareas/2</code> funcione. Cada cambio de pantalla actualiza el título, mueve el foco al <code>&lt;h1&gt;</code> y escribe el nombre de la pantalla en una región viva. Lo que no resuelve es el primer viaje: con la red lenta, la lista tarda en aparecer más que la página estática del capítulo 1, y un buscador que no ejecuta JavaScript no ve ninguna tarea. Esos dos problemas son los que el péndulo del capítulo 14 lleva de vuelta al servidor.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>El <b>enrutador en el cliente</b> traduce la URL en una pantalla dentro del navegador: lee la ruta, la compara con una tabla de patrones, extrae los parámetros y dibuja la pantalla en un contenedor; cambia la URL con el hash o con <code>pushState</code> sin pedir una página, y escucha <code>hashchange</code> o <code>popstate</code> para que Atrás, Adelante, los marcadores y los enlaces compartidos sigan funcionando. Necesita un servidor que responda la misma página a cualquier ruta y un manejo explícito del título y del foco. Vive hoy en Angular Router, React Router, Vue Router, los enrutadores por carpetas de Next.js y SvelteKit, y en la Navigation API del navegador.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué gana una SPA frente a una aplicación de varias páginas y qué paga?</summary><p>Gana transiciones inmediatas, estado que sobrevive entre pantallas y menos bytes por navegación; paga una primera carga más lenta (el JavaScript tiene que llegar y ejecutarse antes de mostrar algo) y problemas con buscadores y accesibilidad que tiene que resolver a mano.</p></details><details><summary>¿Por qué el hash sirvió para las primeras SPA?</summary><p>Porque el navegador no lo envía al servidor y, al cambiarlo, agrega una entrada al historial sin recargar; el JavaScript lee <code>location.hash</code> y escucha <code>hashchange</code>.</p></details><details><summary>¿Por qué una SPA con History API da 404 al recargar si el servidor no está preparado?</summary><p>Porque al recargar en <code>/tareas/2</code> el navegador pide esa ruta al servidor, que no tiene ese archivo; el servidor tiene que responder <code>index.html</code> a las rutas que no son archivos.</p></details><details><summary>¿<code>pushState</code> dispara <code>popstate</code>?</summary><p>No. <code>popstate</code> llega solo cuando el usuario se mueve por el historial (Atrás, Adelante); después de <code>pushState</code> el enrutador tiene que dibujar la pantalla él mismo.</p></details><details><summary>¿Dónde guardarías el filtro «solo pendientes» y por qué?</summary><p>En la URL (<code>?estado=pendiente</code>), porque define qué está viendo el usuario: debe sobrevivir a una recarga y verse igual si se comparte el enlace.</p></details><details><summary>¿Qué tres cosas debe hacer un enrutador accesible al cambiar de pantalla?</summary><p>Cambiar <code>document.title</code>, mover el foco al encabezado principal de la pantalla nueva y anunciar el cambio en una región <code>aria-live</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la caché de ida y vuelta (<i>back/forward cache</i>) del navegador y por qué hace instantáneo el botón Atrás en las páginas clásicas?<small>Pista: busca «bfcache web.dev».</small></li><li>¿Qué es la API View Transitions y cómo anima el cambio entre dos pantallas de una SPA?<small>Pista: busca «View Transition API same-document».</small></li><li>¿Qué son las etiquetas Open Graph y de qué depende que una red social muestre la vista previa de un enlace?<small>Pista: busca «Open Graph protocol og:title».</small></li><li>¿Qué es un <i>service worker</i> y cómo permite que una SPA abra sin conexión?<small>Pista: busca «service worker offline app shell».</small></li><li>¿Qué dice la especificación de las URL (<a href="https://www.rfc-editor.org/rfc/rfc3986" target="_blank" rel="noopener">RFC 3986</a>) sobre el fragmento y quién lo interpreta?<small>Pista: busca «<a href="https://www.rfc-editor.org/rfc/rfc3986" target="_blank" rel="noopener">RFC 3986</a> section 3.5 fragment».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API" target="_blank" rel="noopener">Working with the History API <small><code>pushState</code>, <code>replaceState</code> y <code>popstate</code> con ejemplos, en MDN, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API" target="_blank" rel="noopener">Navigation API <small>el reemplazo moderno de la History API, en MDN, en inglés</small></a><a class="vid" href="https://web.dev/articles/rendering-on-the-web" target="_blank" rel="noopener">Rendering on the Web <small>cuánto cuesta dibujar en el cliente frente a hacerlo en el servidor, en inglés</small></a><a class="vid" href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener">JavaScript SEO basics <small>cómo procesa Google las páginas hechas con JavaScript, en inglés</small></a><a class="vid" href="https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/" target="_blank" rel="noopener">What we learned from user testing of accessible client-side routing techniques <small>el estudio de Marcy Sutton con Fable Tech Labs, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const TAREAS=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+
+  /* ---------- El enrutador: se muestra y se ejecuta tal cual ---------- */
+  const FUENTE=`// Un enrutador mínimo: tabla de rutas, resolver, dibujar y escuchar.
+const rutas = [
+  { patron: '/',           pantalla: lista },
+  { patron: '/tareas/:id', pantalla: detalle },
+  { patron: '/informes',   pantalla: informes }
+];
+
+function rutaActual() {
+  if (modo === 'hash') return location.hash.slice(1) || '/';
+  return location.pathname;
+}
+
+function resolver(ruta) {
+  for (const r of rutas) {
+    const nombres = [];
+    const patron = r.patron.replace(/:(\\w+)/g, (_, n) => {
+      nombres.push(n);
+      return '([^/]+)';
+    });
+    const m = ruta.match(new RegExp('^' + patron + '$'));
+    if (m) {
+      const params = {};
+      nombres.forEach((n, i) => { params[n] = m[i + 1]; });
+      return { pantalla: r.pantalla, params };
+    }
+  }
+  return { pantalla: noEncontrada, params: {} };
+}
+
+function dibujar() {
+  const { pantalla, params } = resolver(rutaActual());
+  pantalla(document.querySelector('#app'), params);
+}
+
+function navegar(ruta) {
+  if (modo === 'hash') {
+    location.hash = '#' + ruta;          // el navegador avisa con hashchange
+  } else {
+    history.pushState({}, '', ruta);     // no avisa nada:
+    dibujar();                           // dibujamos nosotros
+  }
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-ruta]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();                    // sin pedir otra página
+  navegar(a.dataset.ruta);
+});
+
+window.addEventListener('popstate', () => {
+  if (modo === 'history') dibujar();     // Atrás y Adelante
+});
+window.addEventListener('hashchange', () => {
+  if (modo === 'hash') dibujar();
+});
+
+dibujar();                               // la primera pantalla`;
+  const LINEAS=FUENTE.split('\n');
+  const lineaDe=t=>LINEAS.findIndex(l=>l.includes(t));
+  const ZONAS={
+    inicio:[lineaDe('dibujar();                               // la primera'),lineaDe('dibujar();                               // la primera')],
+    resolver:[lineaDe('function resolver'),lineaDe("return { pantalla: noEncontrada")+1],
+    dibujar:[lineaDe('function dibujar'),lineaDe('function dibujar')+3],
+    clic:[lineaDe("document.addEventListener('click'"),lineaDe('navegar(a.dataset.ruta)')+1],
+    navHash:[lineaDe('function navegar'),lineaDe("location.hash = '#' + ruta")],
+    navHist:[lineaDe("history.pushState({}, '', ruta)"),lineaDe('dibujamos nosotros')],
+    pop:[lineaDe("window.addEventListener('popstate'"),lineaDe("window.addEventListener('popstate'")+2],
+    hash:[lineaDe("window.addEventListener('hashchange'"),lineaDe("window.addEventListener('hashchange'")+2]
+  };
+  let marcadas=new Set();
+  function marcar(...zs){marcadas=new Set();zs.forEach(z=>{const [a,b]=ZONAS[z];for(let i=a;i<=b;i++)marcadas.add(i);});pintarCodigo();}
+  function pintarCodigo(){q('#a11l1-codigo').innerHTML=LINEAS.map((l,i)=>'<span'+(marcadas.has(i)?' class="on"':'')+'><i>'+(i+1)+'</i>'+esc(l)+'</span>').join('');
+    const on=q('#a11l1-codigo .on');if(on){const pre=q('#a11l1-codigo');pre.scrollTop=Math.max(0,on.offsetTop-pre.offsetTop-60);}}
+
+  /* ---------- El navegador simulado ---------- */
+  const ORIGEN='http://localhost:8000';
+  let entradas=[],idx=-1,docs=0,oyentes={},clic=null,log=[],nlog=0;
+  const app=q('#a11l1-app');
+  function modo(){return q('#a11l1-modo').value;}
+  function anotar(t,c){nlog++;log.push([t,c||'',nlog]);if(log.length>12)log.shift();}
+  function entrada(){return entradas[idx];}
+  const location={get pathname(){return entrada().path;},get hash(){return entrada().hash;},
+    set hash(h){h=h.startsWith('#')?h:'#'+h;if(h===entrada().hash)return;
+      entradas=entradas.slice(0,idx+1);entradas.push({path:entrada().path,hash:h,doc:entrada().doc});idx++;
+      anotar('location.hash = "'+h+'" → entrada nueva en el historial, sin petición');
+      emitir('popstate');emitir('hashchange');}};
+  const history={pushState(estado,titulo,url){entradas=entradas.slice(0,idx+1);entradas.push({path:url,hash:'',doc:entrada().doc});idx++;
+    anotar('history.pushState({}, "", "'+url+'") → entrada nueva, sin petición');}};
+  const fakeWindow={addEventListener(t,f){(oyentes[t]=oyentes[t]||[]).push(f);}};
+  const fakeDocument={querySelector:s=>s==='#app'?app:null,addEventListener(t,f){if(t==='click')clic=f;}};
+  function emitir(t){(oyentes[t]||[]).forEach(f=>f({type:t}));}
+
+  /* Las pantallas de la lista de tareas */
+  const menu='<nav><a data-ruta="/">Lista</a><a data-ruta="/informes">Informes</a></nav>';
+  const pantallas={
+    lista(el){marcarPantalla('lista');el.innerHTML=menu+'<h4>Tareas</h4><ul>'+TAREAS.map(t=>'<li><a data-ruta="/tareas/'+t.id+'">'+esc(t.titulo)+'</a>'+(t.hecha?' · hecha':'')+'</li>').join('')+'</ul>';},
+    detalle(el,p){marcarPantalla('detalle /tareas/'+p.id);const t=TAREAS.find(x=>String(x.id)===p.id);
+      el.innerHTML=menu+(t?'<h4>'+esc(t.titulo)+'</h4><p>Estado: '+(t.hecha?'hecha':'pendiente')+' · tarea número '+t.id+'</p>':'<h4>No existe la tarea '+esc(p.id)+'</h4>')+'<p><a data-ruta="/">← Volver a la lista</a></p>';},
+    informes(el){marcarPantalla('informes');const h=TAREAS.filter(t=>t.hecha).length;el.innerHTML=menu+'<h4>Informes</h4><p>'+(TAREAS.length-h)+' pendientes y '+h+' hecha de '+TAREAS.length+' tareas.</p>';},
+    noEncontrada(el){marcarPantalla('noEncontrada');el.innerHTML=menu+'<h4>Esta pantalla no existe</h4><p>El enrutador no encontró ninguna ruta para «'+esc(modo()==='hash'?(location.hash.slice(1)||'/'):location.pathname)+'». Es un «no encontrado» del cliente: el servidor respondió 200.</p>';}
+  };
+  let ultimaPantalla='';
+  function marcarPantalla(n){ultimaPantalla=n;}
+
+  /* Cargar un documento: lo que pasa al recargar, al pegar un enlace o al entrar por primera vez */
+  function cargar(){
+    oyentes={};clic=null;
+    const e=entrada(),m=modo();
+    const pedido=e.path;   // el fragmento (#...) nunca viaja al servidor
+    const esIndex=pedido==='/'||pedido==='/index.html';
+    docs++;e.doc=docs;
+    if(!esIndex&&!q('#a11l1-resp').checked){
+      anotar('GET '+pedido+' → 404 Not Found (el servidor no tiene ese archivo)','red');
+      app.innerHTML='<div class="a11l1-404">404 Not Found<br><br>No hay ningún archivo en '+esc(pedido)+'</div>';
+      ultimaPantalla='404 del servidor';marcar();return;
+    }
+    anotar('GET '+pedido+(e.hash?'  (el '+e.hash+' no viaja)':'')+' → 200 index.html'+(esIndex?'':' (respaldo)'),'ok');
+    ultimaPantalla='';
+    try{new Function('modo','location','history','document','window','lista','detalle','informes','noEncontrada',FUENTE)
+      (m,location,history,fakeDocument,fakeWindow,pantallas.lista,pantallas.detalle,pantallas.informes,pantallas.noEncontrada);}
+    catch(err){app.textContent='Error: '+err.message;}
+    anotar('el enrutador arranca y dibuja: '+ultimaPantalla);
+    marcar('inicio','dibujar','resolver');
+  }
+  app.addEventListener('click',ev=>{
+    const a=ev.target.closest('a[data-ruta]');if(!a)return;ev.preventDefault();
+    if(!clic){return;}
+    anotar('clic en «'+a.textContent.trim()+'» → el enrutador cancela la navegación normal');
+    const antes=ultimaPantalla;clic({target:ev.target,ctrlKey:false,metaKey:false,shiftKey:false,preventDefault(){}});
+    if(modo()==='hash')marcar('clic','navHash','hash','dibujar','resolver');else marcar('clic','navHist','dibujar','resolver');
+    anotar('dibuja: '+ultimaPantalla);
+    actualizar();
+  });
+  function mover(d){
+    const nuevo=idx+d;if(nuevo<0||nuevo>=entradas.length)return;
+    const antesDoc=entrada().doc,antesHash=entrada().hash;idx=nuevo;
+    anotar((d<0?'Atrás':'Adelante')+' → '+urlDe(entrada()));
+    if(entrada().doc!==antesDoc){anotar('esa entrada es de otro documento: el navegador lo vuelve a pedir');cargar();}
+    else{emitir('popstate');if(entrada().hash!==antesHash)emitir('hashchange');
+      anotar('popstate'+(entrada().hash!==antesHash?' y hashchange':'')+' → dibuja: '+ultimaPantalla+' · sin petición');
+      marcar(modo()==='hash'?'hash':'pop','dibujar','resolver');}
+    actualizar();
+  }
+  function urlDe(e){return e.path+(e.hash||'');}
+  function actualizar(){
+    const e=entrada();q('#a11l1-url').value=ORIGEN+urlDe(e);
+    q('#a11l1-atras').disabled=idx<=0;q('#a11l1-adelante').disabled=idx>=entradas.length-1;
+    q('#a11l1-hist').innerHTML=entradas.map((x,i)=>'<div class="'+(i===idx?'yo':'')+'"><span>'+esc(urlDe(x))+'</span><small>documento '+x.doc+(i===idx?' · aquí':'')+'</small></div>').reverse().join('');
+    const lg=q('#a11l1-log');lg.start=log.length?log[0][2]:1;lg.innerHTML=log.map(([t,c])=>'<li class="'+c+'">'+esc(t)+'</li>').join('');
+    const m=modo(),resp=q('#a11l1-resp').checked,profundo=e.path!=='/'&&e.path!=='/index.html';
+    let s='<b>'+entradas.length+' entrada'+(entradas.length===1?'':'s')+' en el historial, '+docs+' documento'+(docs===1?'':'s')+' pedido'+(docs===1?'':'s')+' al servidor.</b> ';
+    if(ultimaPantalla==='404 del servidor')s+='<span class="warn">El servidor respondió 404:</span> sin respaldo, la SPA funciona mientras se navega pero no se puede recargar ni compartir una ruta interna. Activa el respaldo o cambia al modo hash y recarga.';
+    else if(m==='hash')s+='En modo hash el servidor siempre recibe <code>GET /</code>: lo que va después de <code>#</code> no viaja, así que recargar nunca da 404, con o sin respaldo. Las direcciones quedan con <code>/#/</code>.';
+    else if(profundo&&resp)s+='En modo History la dirección es limpia. Recarga aquí: el servidor recibe <code>GET '+esc(e.path)+'</code> y, gracias al respaldo, devuelve <code>index.html</code>.';
+    else if(profundo)s+='Estás en una ruta interna sin respaldo: navegar funciona, pero <b>recarga</b> y mira qué responde el servidor.';
+    else s+='Navega por la lista, el detalle y los informes: cada clic agrega una entrada al historial sin pedir ningún documento. Después usa Atrás y Adelante.';
+    q('#a11l1-out').innerHTML=s;
+  }
+  function empezar(ruta){
+    entradas=[];idx=-1;docs=0;log=[];nlog=0;
+    const m=modo();
+    entradas.push(m==='hash'?{path:'/',hash:ruta==='/'?'':'#'+ruta,doc:0}:{path:ruta,hash:'',doc:0});idx=0;
+    anotar('el usuario abre '+ORIGEN+urlDe(entradas[0]));
+    cargar();actualizar();
+  }
+  q('#a11l1-atras').addEventListener('click',()=>mover(-1));
+  q('#a11l1-adelante').addEventListener('click',()=>mover(1));
+  q('#a11l1-recargar').addEventListener('click',()=>{anotar('recarga (F5) en '+urlDe(entrada()));cargar();actualizar();});
+  q('#a11l1-form').addEventListener('submit',ev=>{ev.preventDefault();
+    let v=q('#a11l1-url').value.trim().replace(ORIGEN,'')||'/';if(!v.startsWith('/'))v='/'+v;
+    const i=v.indexOf('#');const path=i>=0?(v.slice(0,i)||'/'):v,hash=i>=0?v.slice(i):'';
+    entradas=entradas.slice(0,idx+1);entradas.push({path,hash,doc:0});idx++;
+    anotar('el usuario pega '+ORIGEN+v);cargar();actualizar();});
+  q('#a11l1-modo').addEventListener('change',()=>{const m=modo();const e=entrada();
+    const ruta=m==='hash'?e.path:(e.hash.slice(1)||'/');empezar(ruta==='/index.html'?'/':ruta);});
+  q('#a11l1-resp').addEventListener('change',()=>{anotar('servidor: respaldo '+(q('#a11l1-resp').checked?'activado':'desactivado'));actualizar();});
+  empezar('/');
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const L=window.Lab;
+  const REDES={fibra:{rtt:.02,bw:50},'4g':{rtt:.07,bw:9},lenta:{rtt:.15,bw:1.6},'3g':{rtt:.3,bw:.4}};
+  const s1=x=>(Math.round(x*100)/100).toFixed(x<10?2:1).replace('.',',');
+  const s0=x=>x.toFixed(1).replace('.',',');
+
+  /* Modelo simplificado (valores ilustrativos):
+     - cada petición cuesta una ida y vuelta (rtt) más el tiempo del servidor más bytes ÷ ancho de banda;
+     - la primera visita paga además una ida y vuelta para abrir la conexión;
+     - la CPU analiza y ejecuta el JavaScript a 0,75 ms por kB en una computadora, multiplicado por el equipo;
+     - la página clásica arma el HTML en el servidor (API + 50 ms de plantilla) y pesa 20 kB; pintar cuesta 30 ms × equipo;
+     - la SPA envía 2 kB de HTML, el paquete de JavaScript, y pide la API (1 kB); dibujar cuesta 20 ms × equipo. */
+  function modelo(){
+    const r=REDES[q('#a11l2-red').value],cpu=+q('#a11l2-cpu').value,js=+q('#a11l2-js').value,api=+q('#a11l2-api').value/1000;
+    const kB=k=>k*8/1000/r.bw;   // segundos para bajar k kilobytes
+    const conn=r.rtt;
+    const c={};c.doc=[0,conn+r.rtt+api+.05+kB(20)];c.pinta=c.doc[1]+.03*cpu;c.total=c.pinta;
+    c.nav=r.rtt+api+.05+kB(20)+.03*cpu;
+    const s={};s.doc=[0,conn+r.rtt+.02+kB(2)];s.js=[s.doc[1],s.doc[1]+r.rtt+kB(js)];
+    s.cpu=[s.js[1],s.js[1]+js*.00075*cpu];s.api=[s.cpu[1],s.cpu[1]+r.rtt+api+kB(1)];s.pinta=s.api[1]+.02*cpu;s.total=s.pinta;
+    s.nav=r.rtt+api+kB(1)+.02*cpu;
+    return {c,s,cpu,js};
+  }
+  function fila(nombre,tramos,marca,max){
+    return '<div class="a11l2-fila"><span>'+nombre+'</span><div class="a11l2-pista">'+tramos.map(([a,b,col])=>'<i style="left:'+(100*a/max)+'%;width:'+(100*(b-a)/max)+'%;background:var('+col+')"></i>').join('')+
+      (marca!==null?'<b style="left:'+(100*marca/max)+'%"></b>':'')+'</div></div>';
+  }
+  let redibujar=null;
+  function actualizar(){
+    q('#a11l2-js-o').textContent=q('#a11l2-js').value+' kB';
+    q('#a11l2-api-o').textContent=q('#a11l2-api').value+' ms';
+    q('#a11l2-nav-o').textContent=q('#a11l2-nav').value;
+    const {c,s}=modelo(),max=Math.max(c.total,s.total)*1.08;
+    q('#a11l2-cas').innerHTML=
+      '<div class="a11l2-sep">Página clásica · '+s1(c.total)+' s</div>'+
+      fila('documento',[[c.doc[0],c.doc[1],'--c-red']],null,max)+
+      fila('pintar',[[c.doc[1],c.pinta,'--c-fis']],c.pinta,max)+
+      '<div class="a11l2-sep">SPA · '+s1(s.total)+' s</div>'+
+      fila('documento',[[s.doc[0],s.doc[1],'--c-red']],null,max)+
+      fila('JavaScript',[[s.js[0],s.js[1],'--c-tra']],null,max)+
+      fila('CPU',[[s.cpu[0],s.cpu[1],'--c-fis']],null,max)+
+      fila('API y dibujo',[[s.api[0],s.api[1],'--c-enl'],[s.api[1],s.pinta,'--c-fis']],s.pinta,max);
+    if(redibujar)redibujar();
+    texto(c,s);
+  }
+  redibujar=L.canvasWidget(q('#a11l2-c'),w=>w<480?0.7:0.42,(ctx,w,h)=>{
+    const {c,s}=modelo(),N=+q('#a11l2-nav').value;
+    const acum=(x,n)=>x.total+(n-1)*x.nav;
+    const ymax=Math.max(acum(c,N),acum(s,N))*1.1;
+    const F=L.frame(ctx,w,h,{x0:1,x1:Math.max(2,N),y0:0,y1:ymax,sx:Math.max(1,Math.ceil((N-1)/8))});
+    const linea=(x,col)=>{ctx.beginPath();for(let n=1;n<=N;n++){const X=F.X(n),Y=F.Y(acum(x,n));n===1?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();};
+    linea(c,L.tok('--c-red'));linea(s,L.tok('--c-tra'));
+    const d=c.nav-s.nav;
+    if(d>0){const n=1+(s.total-c.total)/d;if(n<=N){L.dot(ctx,F.X(n),F.Y(acum(c,n)),L.tok('--good'),5);}}
+  });
+  function texto(c,s){
+    const N=+q('#a11l2-nav').value,d=c.nav-s.nav,dif=s.total-c.total;
+    let t='<b>Primera visita:</b> la página clásica muestra las tareas a los '+s1(c.total)+' s y la SPA a los '+s1(s.total)+' s'+(dif>0?' ('+s1(dif)+' s más tarde). De la espera de la SPA, el '+Math.round(100*(s.js[1]-s.js[0])/s.total)+' % es descargar el JavaScript y el '+Math.round(100*(s.cpu[1]-s.cpu[0])/s.total)+' % es la CPU ejecutándolo.':'.')+' ';
+    t+='<b>Cada navegación siguiente:</b> clásica '+s1(c.nav)+' s, SPA '+s1(s.nav)+' s. ';
+    if(dif<=0)t+='Con esta combinación la SPA ni siquiera pierde al principio.';
+    else if(d<=0)t+='<span class="warn">La SPA nunca recupera lo que perdió</span>: sus navegaciones no son más rápidas que las de la página clásica.';
+    else{const n=Math.ceil(1+dif/d);t+=n<=N?'La SPA recupera la diferencia después de <b>'+n+' navegaciones</b> (el punto verde).':'La SPA recuperaría la diferencia después de <b>'+n+' navegaciones</b>: en una visita de '+N+' no alcanza. Muchas visitas reales son de una o dos pantallas.';}
+    t+=' Prueba un teléfono básico con 3G y un paquete de 1.000 kB, o fibra con una computadora. Es un modelo simplificado: los números reales dependen de cada sitio.';
+    q('#a11l2-out').innerHTML=t;
+  }
+  ['#a11l2-red','#a11l2-cpu','#a11l2-js','#a11l2-api','#a11l2-nav'].forEach(id=>q(id).addEventListener('input',actualizar));
+  ['#a11l2-red','#a11l2-cpu'].forEach(id=>q(id).addEventListener('change',actualizar));
+  actualizar();
+})();
+</script>
+</body>
+</html>

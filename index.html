@@ -38,7 +38,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section>
   <h2>Cómo usar este curso</h2>
   <div class="prose">
-    <p><b>Estado.</b> El curso está en preparación. La <a href="temario.html">tabla de contenido</a> ya tiene los 16 capítulos con sus secciones y sus laboratorios, y está en revisión.</p>
+    <p><b>Estado.</b> Los 16 capítulos están escritos, con sus laboratorios, diagramas y prácticas. Las prácticas usan el proyecto de ejemplo <a href="tareas-ejemplo.zip">tareas-ejemplo.zip</a>: la lista de tareas de cada época, que corre con Python y un navegador (y Node en los capítulos 14 y 16).</p>
     <p><b>Para quién es.</b> Para quien programa o empieza a programar para la web y quiere entender por qué las herramientas son como son. Ayuda saber lo básico de HTML y de JavaScript.</p>
     <p><b>Cómo está hecho.</b> Una misma lista de tareas se reconstruye en cada época: en CGI, en PHP, con Ajax, con jQuery, con Angular, con React y con islas. Cada capítulo cierra con «El patrón que nace aquí» y tiene laboratorios donde cambias algo y ves la consecuencia.</p>
   </div>
@@ -52,37 +52,37 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <details class="stage" id="parte-1" open><summary><h2><span class="pn">Parte 1</span> La web del servidor</h2><span class="cuenta" data-etapa-cuenta="1"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="la-web-de-documentos"><span class="n">01</span><b>La web de documentos (1991)</b><p>HTTP pide y responde sin recordar nada: URL, enlaces, formularios y la primera página.</p></div>
-    <div class="mod soon" data-id="cgi"><span class="n">02</span><b>CGI: un programa por petición (1993)</b><p>El servidor lanza un programa en cada visita: entrada por variables de entorno, salida con print.</p></div>
-    <div class="mod soon" data-id="soluciones-del-servidor"><span class="n">03</span><b>Las soluciones del servidor (1995-2005)</b><p>FastCGI, PHP, ASP, servlets y JSP, sesiones y los primeros frameworks MVC.</p></div>
+    <a class="mod" data-id="la-web-de-documentos" href="01-la-web-de-documentos.html"><span class="n">01</span><b>La web de documentos (1991)</b><p>HTTP pide y responde sin recordar nada: URL, enlaces, formularios y la primera página.</p></a>
+    <a class="mod" data-id="cgi" href="02-cgi.html"><span class="n">02</span><b>CGI: un programa por petición (1993)</b><p>El servidor lanza un programa en cada visita: entrada por variables de entorno, salida con print.</p></a>
+    <a class="mod" data-id="soluciones-del-servidor" href="03-soluciones-del-servidor.html"><span class="n">03</span><b>Las soluciones del servidor (1995-2005)</b><p>FastCGI, PHP, ASP, servlets y JSP, sesiones y los primeros frameworks MVC.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-2" open><summary><h2><span class="pn">Parte 2</span> El navegador cobra vida</h2><span class="cuenta" data-etapa-cuenta="2"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="llega-javascript"><span class="n">04</span><b>Llega JavaScript (1995)</b><p>DHTML, la guerra de navegadores y el DOM del W3C.</p></div>
-    <div class="mod soon" data-id="manipular-el-dom"><span class="n">05</span><b>Técnicas de manipulación del DOM</b><p>innerHTML, createElement, fragmentos, reflujo, delegación de eventos y plantillas en el cliente.</p></div>
-    <div class="mod soon" data-id="ajax"><span class="n">06</span><b>Ajax: la página que no se recarga (1999-2005)</b><p>XMLHttpRequest, Gmail y Google Maps, JSON y los problemas nuevos que trajo.</p></div>
-    <div class="mod soon" data-id="jquery"><span class="n">07</span><b>jQuery y su época (2006)</b><p>El envoltorio del DOM, el encadenamiento de métodos y los plugins, y por qué hoy se usa poco.</p></div>
-    <div class="mod soon" data-id="estilo-funcional"><span class="n">08</span><b>El estilo funcional llega al navegador</b><p>Encadenar resultados: Underscore y Lodash, promesas, observables e inmutabilidad.</p></div>
-    <div class="mod soon" data-id="modulos-y-carga-diferida"><span class="n">09</span><b>Módulos y carga diferida</b><p>Del caos de variables globales al patrón módulo, los empaquetadores y el lazy loading.</p></div>
+    <a class="mod" data-id="llega-javascript" href="04-llega-javascript.html"><span class="n">04</span><b>Llega JavaScript (1995)</b><p>DHTML, la guerra de navegadores y el DOM del W3C.</p></a>
+    <a class="mod" data-id="manipular-el-dom" href="05-manipular-el-dom.html"><span class="n">05</span><b>Técnicas de manipulación del DOM</b><p>innerHTML, createElement, fragmentos, reflujo, delegación de eventos y plantillas en el cliente.</p></a>
+    <a class="mod" data-id="ajax" href="06-ajax.html"><span class="n">06</span><b>Ajax: la página que no se recarga (1999-2005)</b><p>XMLHttpRequest, Gmail y Google Maps, JSON y los problemas nuevos que trajo.</p></a>
+    <a class="mod" data-id="jquery" href="07-jquery.html"><span class="n">07</span><b>jQuery y su época (2006)</b><p>El envoltorio del DOM, el encadenamiento de métodos y los plugins, y por qué hoy se usa poco.</p></a>
+    <a class="mod" data-id="estilo-funcional" href="08-estilo-funcional.html"><span class="n">08</span><b>El estilo funcional llega al navegador</b><p>Encadenar resultados: Underscore y Lodash, promesas, observables e inmutabilidad.</p></a>
+    <a class="mod" data-id="modulos-y-carga-diferida" href="09-modulos-y-carga-diferida.html"><span class="n">09</span><b>Módulos y carga diferida</b><p>Del caos de variables globales al patrón módulo, los empaquetadores y el lazy loading.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-3" open><summary><h2><span class="pn">Parte 3</span> Las aplicaciones en el cliente</h2><span class="cuenta" data-etapa-cuenta="3"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="mvc-en-el-cliente"><span class="n">10</span><b>MVC en el cliente y Angular (2010-2016)</b><p>Backbone, Knockout, AngularJS con su enlace bidireccional e inyección de dependencias, y Angular con TypeScript.</p></div>
-    <div class="mod soon" data-id="spa"><span class="n">11</span><b>Aplicaciones de una sola página (SPA)</b><p>Enrutado en el cliente con hash y History API, y el costo de mover todo al navegador.</p></div>
-    <div class="mod soon" data-id="react"><span class="n">12</span><b>React y el DOM virtual (2013)</b><p>La interfaz como función del estado, la reconciliación, Fiber y los hooks.</p></div>
-    <div class="mod soon" data-id="despues-de-react"><span class="n">13</span><b>Después de React: señales y Web Components</b><p>Reactividad fina con señales y componentes nativos del navegador.</p></div>
+    <a class="mod" data-id="mvc-en-el-cliente" href="10-mvc-en-el-cliente.html"><span class="n">10</span><b>MVC en el cliente y Angular (2010-2016)</b><p>Backbone, Knockout, AngularJS con su enlace bidireccional e inyección de dependencias, y Angular con TypeScript.</p></a>
+    <a class="mod" data-id="spa" href="11-spa.html"><span class="n">11</span><b>Aplicaciones de una sola página (SPA)</b><p>Enrutado en el cliente con hash y History API, y el costo de mover todo al navegador.</p></a>
+    <a class="mod" data-id="react" href="12-react.html"><span class="n">12</span><b>React y el DOM virtual (2013)</b><p>La interfaz como función del estado, la reconciliación, Fiber y los hooks.</p></a>
+    <a class="mod" data-id="despues-de-react" href="13-despues-de-react.html"><span class="n">13</span><b>Después de React: señales y Web Components</b><p>Reactividad fina con señales y componentes nativos del navegador.</p></a>
   </div>
 </details>
 
 <details class="stage" id="parte-4" open><summary><h2><span class="pn">Parte 4</span> De vuelta al servidor</h2><span class="cuenta" data-etapa-cuenta="4"></span></summary>
   <div class="mods">
-    <div class="mod soon" data-id="de-vuelta-al-servidor"><span class="n">14</span><b>De vuelta al servidor</b><p>SSR, SSG, hidratación, islas, Server Components y HTMX.</p></div>
-    <div class="mod soon" data-id="arbol-de-patrones"><span class="n">15</span><b>El árbol genealógico de los patrones</b><p>De dónde viene cada idea de los frameworks actuales.</p></div>
-    <div class="mod soon" data-id="proyecto-integrador"><span class="n">16</span><b>Proyecto integrador</b><p>La lista de tareas en su versión final, del navegador a la base de datos.</p></div>
+    <a class="mod" data-id="de-vuelta-al-servidor" href="14-de-vuelta-al-servidor.html"><span class="n">14</span><b>De vuelta al servidor</b><p>SSR, SSG, hidratación, islas, Server Components y HTMX.</p></a>
+    <a class="mod" data-id="arbol-de-patrones" href="15-arbol-de-patrones.html"><span class="n">15</span><b>El árbol genealógico de los patrones</b><p>De dónde viene cada idea de los frameworks actuales.</p></a>
+    <a class="mod" data-id="proyecto-integrador" href="16-proyecto-integrador.html"><span class="n">16</span><b>Proyecto integrador</b><p>La lista de tareas en su versión final, del navegador a la base de datos.</p></a>
   </div>
 </details>
 

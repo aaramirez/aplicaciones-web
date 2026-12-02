@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El árbol de los patrones · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="arbol-de-patrones">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 15 DE 16</span><h1>El árbol genealógico de los patrones</h1><p class="lede">Catorce capítulos, treinta años y unos veinte patrones. Este capítulo los pone todos en un mismo mapa: en qué época nació cada uno, qué problema resolvía, quién lo heredó y qué tiene hoy cada framework de cada época. Al final verás que las ideas casi nunca mueren: vuelven con otro nombre cuando su problema vuelve.</p></header>
+<section><h2>Treinta años en una línea de tiempo</h2><div class="prose"><p>Abre el proyecto de cualquier framework actual y lee la lista de lo que trae: componentes, enrutador, estado reactivo, carga diferida, renderizado en el servidor, formularios que no se envían dos veces. Parece una lista de inventos recientes. Casi nada lo es. Cada pieza nació en una época concreta, para resolver un problema concreto, y llegó hasta hoy pasando de mano en mano.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una receta de familia. La que cocinas hoy tiene el sofrito que trajo una bisabuela, el horno que impuso la abuela cuando lo compró y el atajo de la olla a presión que agregó tu madre. Si la comparas con la receta original, cuesta reconocerla. Pero si la recorres generación por generación, cada cambio tiene sentido: alguien tuvo un problema (poco tiempo, otro ingrediente, otra cocina) y lo resolvió sin tirar lo anterior. Un framework es esa receta, y los patrones son lo que cada generación agregó.</p></div><div class="prose"><p>Un <b>patrón</b> (<i>pattern</i>) es una solución con nombre a un problema que se repite. No es una biblioteca ni un fragmento de código para copiar: es una forma de organizar el código que alguien reconoció en muchos programas y bautizó, para que se pueda enseñar y discutir. Los patrones genéricos, los del libro de la «pandilla de los cuatro» (<i>Gang of Four</i>, GoF) de 1994, son tema de <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software</a>. Este curso siguió otros: los que nacieron en la web, época por época, y que hoy viven dentro de los frameworks.</p><p>El curso los fue dejando al final de cada capítulo, en el recuadro «El patrón que nace aquí». Puestos en orden, forman la línea de tiempo de la figura.</p></div><figure class="fig fig-esquema" id="15-diagrama-1"><div class="lienzo"><svg viewBox="0 0 980 330" style="min-width:760px" role="img" aria-label="Línea de tiempo de 1991 a 2022 con diecisiete hitos del curso: la web, CGI, PHP, JavaScript, el DOM nivel 1, Rails, Ajax, jQuery, RequireJS, AngularJS, las SPA, Promises/A+, React, Next.js, htmx y los Server Components, Solid y Astro, cada uno con el número de su capítulo y el color de su parte del curso">
+<text x="30" y="24" class="t t-s t-m">El número de cada círculo es el capítulo. Los hitos van en orden, a distancias iguales: la línea no está a escala.</text>
+<path d="M30 165H950" class="ln" style="stroke-width:3"/>
+<path d="M60 165V118" class="ln s-red"/>
+<circle cx="60" cy="165" r="12" class="c-red"/><text x="60" y="169" class="t t-s t-b k-red" text-anchor="middle">1</text>
+<text x="60" y="70" class="t t-s t-b" text-anchor="middle">1991</text>
+<text x="60" y="85" class="t t-s" text-anchor="middle">La web</text>
+<text x="60" y="99" class="t t-xs t-m" text-anchor="middle">Berners-Lee</text>
+<path d="M114 165V212" class="ln s-red"/>
+<circle cx="114" cy="165" r="12" class="c-red"/><text x="114" y="169" class="t t-s t-b k-red" text-anchor="middle">2</text>
+<text x="114" y="222" class="t t-s t-b" text-anchor="middle">1993</text>
+<text x="114" y="237" class="t t-s" text-anchor="middle">CGI</text>
+<text x="114" y="251" class="t t-xs t-m" text-anchor="middle">NCSA</text>
+<path d="M168 165V118" class="ln s-red"/>
+<circle cx="168" cy="165" r="12" class="c-red"/><text x="168" y="169" class="t t-s t-b k-red" text-anchor="middle">3</text>
+<text x="168" y="70" class="t t-s t-b" text-anchor="middle">1995</text>
+<text x="168" y="85" class="t t-s" text-anchor="middle">PHP</text>
+<text x="168" y="99" class="t t-xs t-m" text-anchor="middle">luego ASP, servlets</text>
+<path d="M221 165V212" class="ln s-tra"/>
+<circle cx="221" cy="165" r="12" class="c-tra"/><text x="221" y="169" class="t t-s t-b k-tra" text-anchor="middle">4</text>
+<text x="221" y="222" class="t t-s t-b" text-anchor="middle">1995</text>
+<text x="221" y="237" class="t t-s" text-anchor="middle">JavaScript</text>
+<text x="221" y="251" class="t t-xs t-m" text-anchor="middle">y DHTML</text>
+<path d="M275 165V118" class="ln s-tra"/>
+<circle cx="275" cy="165" r="12" class="c-tra"/><text x="275" y="169" class="t t-s t-b k-tra" text-anchor="middle">4</text>
+<text x="275" y="70" class="t t-s t-b" text-anchor="middle">1998</text>
+<text x="275" y="85" class="t t-s" text-anchor="middle">DOM nivel 1</text>
+<text x="275" y="99" class="t t-xs t-m" text-anchor="middle">del W3C</text>
+<path d="M329 165V212" class="ln s-red"/>
+<circle cx="329" cy="165" r="12" class="c-red"/><text x="329" y="169" class="t t-s t-b k-red" text-anchor="middle">3</text>
+<text x="329" y="222" class="t t-s t-b" text-anchor="middle">2004</text>
+<text x="329" y="237" class="t t-s" text-anchor="middle">Rails</text>
+<text x="329" y="251" class="t t-xs t-m" text-anchor="middle">MVC de servidor</text>
+<path d="M382 165V118" class="ln s-tra"/>
+<circle cx="382" cy="165" r="12" class="c-tra"/><text x="382" y="169" class="t t-s t-b k-tra" text-anchor="middle">6</text>
+<text x="382" y="70" class="t t-s t-b" text-anchor="middle">2005</text>
+<text x="382" y="85" class="t t-s" text-anchor="middle">Ajax</text>
+<text x="382" y="99" class="t t-xs t-m" text-anchor="middle">recibe su nombre</text>
+<path d="M436 165V212" class="ln s-tra"/>
+<circle cx="436" cy="165" r="12" class="c-tra"/><text x="436" y="169" class="t t-s t-b k-tra" text-anchor="middle">7</text>
+<text x="436" y="222" class="t t-s t-b" text-anchor="middle">2006</text>
+<text x="436" y="237" class="t t-s" text-anchor="middle">jQuery</text>
+<text x="436" y="251" class="t t-xs t-m" text-anchor="middle">Facade y cadenas</text>
+<path d="M490 165V118" class="ln s-tra"/>
+<circle cx="490" cy="165" r="12" class="c-tra"/><text x="490" y="169" class="t t-s t-b k-tra" text-anchor="middle">9</text>
+<text x="490" y="70" class="t t-s t-b" text-anchor="middle">2009</text>
+<text x="490" y="85" class="t t-s" text-anchor="middle">RequireJS</text>
+<text x="490" y="99" class="t t-xs t-m" text-anchor="middle">módulos AMD</text>
+<path d="M544 165V212" class="ln s-apl"/>
+<circle cx="544" cy="165" r="12" class="c-apl"/><text x="544" y="169" class="t t-s t-b k-apl" text-anchor="middle">10</text>
+<text x="544" y="222" class="t t-s t-b" text-anchor="middle">2010</text>
+<text x="544" y="237" class="t t-s" text-anchor="middle">AngularJS</text>
+<text x="544" y="251" class="t t-xs t-m" text-anchor="middle">y Backbone</text>
+<path d="M598 165V118" class="ln s-apl"/>
+<circle cx="598" cy="165" r="12" class="c-apl"/><text x="598" y="169" class="t t-s t-b k-apl" text-anchor="middle">11</text>
+<text x="598" y="70" class="t t-s t-b" text-anchor="middle">2011</text>
+<text x="598" y="85" class="t t-s" text-anchor="middle">SPA</text>
+<text x="598" y="99" class="t t-xs t-m" text-anchor="middle">History API</text>
+<path d="M651 165V212" class="ln s-tra"/>
+<circle cx="651" cy="165" r="12" class="c-tra"/><text x="651" y="169" class="t t-s t-b k-tra" text-anchor="middle">8</text>
+<text x="651" y="222" class="t t-s t-b" text-anchor="middle">2012</text>
+<text x="651" y="237" class="t t-s" text-anchor="middle">Promises/A+</text>
+<text x="651" y="251" class="t t-xs t-m" text-anchor="middle">encadenar</text>
+<path d="M705 165V118" class="ln s-apl"/>
+<circle cx="705" cy="165" r="12" class="c-apl"/><text x="705" y="169" class="t t-s t-b k-apl" text-anchor="middle">12</text>
+<text x="705" y="70" class="t t-s t-b" text-anchor="middle">2013</text>
+<text x="705" y="85" class="t t-s" text-anchor="middle">React</text>
+<text x="705" y="99" class="t t-xs t-m" text-anchor="middle">DOM virtual</text>
+<path d="M759 165V212" class="ln s-fis"/>
+<circle cx="759" cy="165" r="12" class="c-fis"/><text x="759" y="169" class="t t-s t-b k-fis" text-anchor="middle">14</text>
+<text x="759" y="222" class="t t-s t-b" text-anchor="middle">2016</text>
+<text x="759" y="237" class="t t-s" text-anchor="middle">Next.js</text>
+<text x="759" y="251" class="t t-xs t-m" text-anchor="middle">SSR e hidratación</text>
+<path d="M812 165V118" class="ln s-fis"/>
+<circle cx="812" cy="165" r="12" class="c-fis"/><text x="812" y="169" class="t t-s t-b k-fis" text-anchor="middle">14</text>
+<text x="812" y="70" class="t t-s t-b" text-anchor="middle">2020</text>
+<text x="812" y="85" class="t t-s" text-anchor="middle">htmx y RSC</text>
+<text x="812" y="99" class="t t-xs t-m" text-anchor="middle">HTML por la red</text>
+<path d="M866 165V212" class="ln s-apl"/>
+<circle cx="866" cy="165" r="12" class="c-apl"/><text x="866" y="169" class="t t-s t-b k-apl" text-anchor="middle">13</text>
+<text x="866" y="222" class="t t-s t-b" text-anchor="middle">2021</text>
+<text x="866" y="237" class="t t-s" text-anchor="middle">Solid 1.0</text>
+<text x="866" y="251" class="t t-xs t-m" text-anchor="middle">señales</text>
+<path d="M920 165V118" class="ln s-fis"/>
+<circle cx="920" cy="165" r="12" class="c-fis"/><text x="920" y="169" class="t t-s t-b k-fis" text-anchor="middle">14</text>
+<text x="920" y="70" class="t t-s t-b" text-anchor="middle">2022</text>
+<text x="920" y="85" class="t t-s" text-anchor="middle">Astro 1.0</text>
+<text x="920" y="99" class="t t-xs t-m" text-anchor="middle">islas</text>
+<rect x="30" y="296" width="16" height="12" rx="3" class="c-red"/><text x="52" y="306" class="t t-s">Parte 1 · La web del servidor</text>
+<rect x="270" y="296" width="16" height="12" rx="3" class="c-tra"/><text x="292" y="306" class="t t-s">Parte 2 · El navegador cobra vida</text>
+<rect x="510" y="296" width="16" height="12" rx="3" class="c-apl"/><text x="532" y="306" class="t t-s">Parte 3 · Las aplicaciones en el cliente</text>
+<rect x="750" y="296" width="16" height="12" rx="3" class="c-fis"/><text x="772" y="306" class="t t-s">Parte 4 · De vuelta al servidor</text>
+</svg></div><figcaption><b>Treinta años de la web como aplicación.</b> La línea va de 1991 a 2024 (no está a escala) y cada marca es un hito del curso, con el número de su capítulo en el círculo. Los colores son las cuatro partes: la web del servidor (1991-2005), el navegador que cobra vida (1995-2015), las aplicaciones en el cliente (2010-2019) y la vuelta al servidor (2016-2024). Las épocas se enciman a propósito: el servidor siguió creciendo mientras el navegador aprendía, y React convivió con jQuery durante años.</figcaption></figure><div class="prose"><p>Leída de izquierda a derecha, la línea cuenta una historia en cuatro actos:</p><ol class="steps"><li><span><b>La web del servidor (capítulos 1 a 3).</b> En 1991, Tim Berners-Lee publica la web: una petición, una respuesta y nada que se recuerde entre una y otra. En 1993, NCSA define CGI y el servidor empieza a ejecutar un programa por cada visita. Entre 1995 y 2005 llegan PHP, ASP, los servlets de Java, las sesiones con cookies y los frameworks MVC de servidor como Struts (2000) y Rails (2004).</span></li><li><span><b>El navegador cobra vida (capítulos 4 a 9).</b> JavaScript aparece en 1995 y cada problema del navegador deja un patrón: detectar capacidades en vez de navegadores, delegar eventos, hablar con el servidor sin recargar (el artículo que bautizó Ajax es de 2005), envolver el DOM con jQuery (2006), encadenar resultados con promesas (Promises/A+, 2012) y dividir el código en módulos que se cargan cuando hacen falta.</span></li><li><span><b>Las aplicaciones en el cliente (capítulos 10 a 13).</b> Desde 2010, la aplicación entera se muda al navegador: Backbone, Knockout y AngularJS traen el MVC del cliente, el enlace de datos y la inyección de dependencias; las SPA se enrutan solas; React (2013) propone que la interfaz sea una función del estado; y las señales y los Web Components cierran la década.</span></li><li><span><b>De vuelta al servidor (capítulo 14).</b> Desde 2016, Next.js, Nuxt, Astro, los React Server Components y HTMX devuelven el HTML al servidor, ahora con todo lo aprendido en el cliente.</span></li></ol><p>La línea esconde algo importante: las épocas no se reemplazan, se acumulan. En 2015 había sitios nuevos en React, sitios en jQuery que nadie pensaba reescribir y servidores PHP que generaban el HTML de ambos. Por eso el árbol de los patrones no es una escalera, sino un árbol con ramas que se cruzan.</p></div></section>
+<section><h2>Cada patrón con su época, su problema y su heredero</h2><div class="prose"><p>Un patrón se entiende con tres preguntas: <b>qué problema resolvía</b>, <b>cómo se veía en el código de su época</b> y <b>dónde sigue vivo</b>. La tabla junta las respuestas de todo el curso, en el orden en que aparecieron.</p><div class="tbl"><table><thead><tr><th>Cap.</th><th>Patrón</th><th>Época</th><th>Qué problema resolvía</th><th>Su heredero hoy</th></tr></thead><tbody><tr><td>1</td><td>Petición y respuesta sin estado</td><td>1991</td><td>Compartir documentos entre máquinas distintas, sin que el servidor guarde nada de cada cliente</td><td>REST, las API de hoy, las funciones sin servidor</td></tr><tr><td>2</td><td>Un programa por petición</td><td>1993</td><td>Responder con algo calculado en el momento, no con un archivo fijo</td><td>Cada controlador, cada ruta de una API, las funciones sin servidor</td></tr><tr><td>3</td><td>Template View</td><td>1995</td><td>Escribir el HTML como HTML, con huecos para los datos, en vez de armarlo con <code>print</code></td><td>Las plantillas de Rails, Laravel y Django, JSX, las plantillas de Angular y Vue</td></tr><tr><td>3</td><td>Front Controller</td><td>1997-2000</td><td>Una sola puerta de entrada para todas las peticiones, con la seguridad y el enrutado en un lugar</td><td>El enrutador de cada framework de servidor y el enrutado por archivos de Next.js</td></tr><tr><td>3</td><td>MVC de servidor</td><td>2000-2004</td><td>Separar datos, lógica y presentación cuando el código crece</td><td>Rails, Laravel, Django, Spring MVC, ASP.NET Core</td></tr><tr><td>3</td><td>Sesión con cookie</td><td>1994-1997</td><td>Que la web sin estado recuerde quién eres</td><td>Sesiones de servidor, JWT, las cookies de autenticación de cualquier aplicación</td></tr><tr><td>3</td><td>Post/Redirect/Get</td><td>hacia 2004</td><td>El formulario que se envía dos veces al recargar</td><td>Las acciones de formulario de Remix, SvelteKit y Next.js</td></tr><tr><td>4</td><td>Detección de capacidades</td><td>1999-2009</td><td>Un código que funcione en navegadores con DOM distintos</td><td>Los <i>polyfills</i>, <code>@supports</code> en CSS, la mejora progresiva</td></tr><tr><td>5</td><td>Observer en el DOM y delegación de eventos</td><td>2000</td><td>Reaccionar a lo que hace el usuario sin poner un manejador en cada nodo</td><td>El sistema de eventos de React, que delega en la raíz; <code>hx-trigger</code> de HTMX</td></tr><tr><td>5</td><td>Plantillas en el cliente</td><td>2009-2010</td><td>Generar HTML en el navegador sin concatenar cadenas</td><td>JSX, las plantillas de Vue, Angular y Svelte</td></tr><tr><td>6</td><td>Comunicación asíncrona y actualización parcial</td><td>1999-2005</td><td>Guardar sin recargar toda la página</td><td><code>fetch</code>, las SPA, HTMX</td></tr><tr><td>7</td><td>Facade</td><td>2006</td><td>Un DOM distinto en cada navegador, escondido detrás de un solo objeto</td><td>Las capas de compatibilidad de cada framework, los clientes HTTP como Axios</td></tr><tr><td>7</td><td>Interfaz fluida</td><td>2006</td><td>Varias operaciones sobre el mismo objeto sin repetir su nombre</td><td>Los constructores de consultas (Knex, Prisma), las aserciones de pruebas (<code>expect(x).to...</code>)</td></tr><tr><td>7</td><td>Plugins</td><td>2006</td><td>Extender una biblioteca sin tocar su código</td><td><code>app.use()</code> de Vue y de Express, los plugins de Vite</td></tr><tr><td>8</td><td>Composición y encadenamiento de resultados</td><td>2009-2012</td><td>Transformar datos y encadenar operaciones asíncronas sin anidar callbacks</td><td><code>async</code>/<code>await</code>, RxJS en Angular, los reductores de Redux</td></tr><tr><td>9</td><td>Módulo y carga diferida</td><td>2007-2012</td><td>El caos de las variables globales y los paquetes de JavaScript gigantes</td><td>ES Modules, <code>import()</code>, la división de código por ruta</td></tr><tr><td>10</td><td>MVC, MVP y MVVM en el cliente</td><td>2010</td><td>Ordenar una aplicación que ya vive entera en el navegador</td><td>Angular, Vue (MVVM), los componentes con su vista y su lógica</td></tr><tr><td>10</td><td>Enlace de datos</td><td>2010</td><td>Mantener la pantalla igual a los datos sin escribir cada actualización</td><td><code>v-model</code> de Vue, <code>[(ngModel)]</code> de Angular, las señales</td></tr><tr><td>10</td><td>Inyección de dependencias</td><td>2010</td><td>Que cada pieza reciba sus servicios en vez de fabricarlos</td><td>Angular, NestJS, el contenedor de servicios de Laravel</td></tr><tr><td>11</td><td>Enrutador en el cliente</td><td>2010-2011</td><td>Cambiar de pantalla sin pedir otra página y sin perder la URL</td><td>React Router, Vue Router, el enrutador de Angular</td></tr><tr><td>12</td><td>Interfaz como función del estado y DOM virtual</td><td>2013</td><td>Mantener la pantalla igual a los datos sin revisar todo ni tocar el DOM a mano</td><td>React, Vue, Preact</td></tr><tr><td>12</td><td>Flujo unidireccional</td><td>2014-2015</td><td>Saber quién cambió el estado en una aplicación grande</td><td>Redux, Zustand, los <i>stores</i> de Pinia</td></tr><tr><td>13</td><td>Señales</td><td>2010 / 2021</td><td>Actualizar exactamente lo que cambió, sin comparar árboles</td><td>Solid, Preact Signals, Angular, Vue, Svelte 5</td></tr><tr><td>13</td><td>Componentes nativos</td><td>2011-2018</td><td>Componentes que sirvan en cualquier framework</td><td>Custom Elements, sistemas de diseño como Shoelace y Lit</td></tr><tr><td>14</td><td>Renderizado en el servidor con hidratación</td><td>2016</td><td>La pantalla en blanco y la mala indexación de las SPA</td><td>Next.js, Nuxt, SvelteKit, Angular</td></tr><tr><td>14</td><td>Islas</td><td>2019-2021</td><td>Cargar JavaScript solo donde hay interacción</td><td>Astro, Fresh, los componentes cliente de los Server Components</td></tr><tr><td>14</td><td>HTML por la red</td><td>2013-2020</td><td>Interactividad sin una aplicación entera en el cliente</td><td>HTMX, Hotwire, Phoenix LiveView, Laravel Livewire</td></tr></tbody></table></div><p>Las fechas de la columna «Época» son aproximadas cuando el patrón se usó antes de tener nombre. La delegación de eventos, por ejemplo, se practicaba antes de que alguien la bautizara; Template View y Front Controller tienen nombre desde 2002, cuando Martin Fowler los catalogó en <i>Patterns of Enterprise Application Architecture</i>, aunque PHP y los servlets los usaban desde años antes.</p><p>Mirados juntos, los patrones no son una lista suelta: se heredan unos de otros. El programa por petición de CGI se volvió el controlador, que se juntó detrás de una sola puerta en el Front Controller, que pasó al navegador como el enrutador de las SPA y volvió al servidor como el enrutado por archivos de Next.js. La figura dibuja esas líneas de herencia.</p></div><figure class="fig fig-esquema" id="15-diagrama-2"><div class="lienzo"><svg viewBox="0 0 980 480" style="min-width:760px" role="img" aria-label="Árbol genealógico de los patrones en cuatro linajes, de izquierda a derecha en el tiempo. La entrada: programa por petición, Front Controller, enrutador en el cliente y enrutado por archivos. La vista: Template View, plantillas en el cliente, JSX y componentes, Server Components. La reactividad: Observer en el DOM, enlace de datos, DOM virtual, señales. La carga: actualización parcial, módulos y carga diferida, islas, HTML por la red. Dos flechas punteadas cruzan linajes: de las plantillas al DOM virtual y de la carga diferida al enrutado por archivos.">
+<defs><marker id="c15d2-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c15d2-tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c15d2-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c15d2-fis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker><marker id="c15d2-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="16" y="62" class="t t-xs t-b k-red">LA ENTRADA</text>
+<rect x="150" y="30" width="180" height="56" rx="10" class="c-red"/>
+<text x="240" y="54" class="t t-s t-b" text-anchor="middle">Programa por petición</text>
+<text x="240" y="70" class="t t-xs t-m" text-anchor="middle">cap. 2 · 1993</text>
+<path d="M332 58H356" class="ln s-red" style="stroke-width:2" marker-end="url(#c15d2-red)"/>
+<rect x="360" y="30" width="180" height="56" rx="10" class="c-red"/>
+<text x="450" y="54" class="t t-s t-b" text-anchor="middle">Front Controller</text>
+<text x="450" y="70" class="t t-xs t-m" text-anchor="middle">cap. 3 · 1998</text>
+<path d="M542 58H566" class="ln s-red" style="stroke-width:2" marker-end="url(#c15d2-red)"/>
+<rect x="570" y="30" width="180" height="56" rx="10" class="c-red"/>
+<text x="660" y="54" class="t t-s t-b" text-anchor="middle">Enrutador en el cliente</text>
+<text x="660" y="70" class="t t-xs t-m" text-anchor="middle">cap. 11 · 2011</text>
+<path d="M752 58H776" class="ln s-red" style="stroke-width:2" marker-end="url(#c15d2-red)"/>
+<rect x="780" y="30" width="180" height="56" rx="10" class="c-red"/>
+<text x="870" y="54" class="t t-s t-b" text-anchor="middle">Enrutado por archivos</text>
+<text x="870" y="70" class="t t-xs t-m" text-anchor="middle">cap. 14 · 2016</text>
+<text x="16" y="170" class="t t-xs t-b k-tra">LA VISTA</text>
+<rect x="150" y="138" width="180" height="56" rx="10" class="c-tra"/>
+<text x="240" y="162" class="t t-s t-b" text-anchor="middle">Template View</text>
+<text x="240" y="178" class="t t-xs t-m" text-anchor="middle">cap. 3 · 1995</text>
+<path d="M332 166H356" class="ln s-tra" style="stroke-width:2" marker-end="url(#c15d2-tra)"/>
+<rect x="360" y="138" width="180" height="56" rx="10" class="c-tra"/>
+<text x="450" y="162" class="t t-s t-b" text-anchor="middle">Plantillas en el cliente</text>
+<text x="450" y="178" class="t t-xs t-m" text-anchor="middle">cap. 5 · 2009</text>
+<path d="M542 166H566" class="ln s-tra" style="stroke-width:2" marker-end="url(#c15d2-tra)"/>
+<rect x="570" y="138" width="180" height="56" rx="10" class="c-tra"/>
+<text x="660" y="162" class="t t-s t-b" text-anchor="middle">JSX y componentes</text>
+<text x="660" y="178" class="t t-xs t-m" text-anchor="middle">cap. 12 · 2013</text>
+<path d="M752 166H776" class="ln s-tra" style="stroke-width:2" marker-end="url(#c15d2-tra)"/>
+<rect x="780" y="138" width="180" height="56" rx="10" class="c-tra"/>
+<text x="870" y="162" class="t t-s t-b" text-anchor="middle">Server Components</text>
+<text x="870" y="178" class="t t-xs t-m" text-anchor="middle">cap. 14 · 2020</text>
+<text x="16" y="278" class="t t-xs t-b k-apl">LA REACTIVIDAD</text>
+<rect x="150" y="246" width="180" height="56" rx="10" class="c-apl"/>
+<text x="240" y="270" class="t t-s t-b" text-anchor="middle">Observer en el DOM</text>
+<text x="240" y="286" class="t t-xs t-m" text-anchor="middle">cap. 5 · 2000</text>
+<path d="M332 274H356" class="ln s-apl" style="stroke-width:2" marker-end="url(#c15d2-apl)"/>
+<rect x="360" y="246" width="180" height="56" rx="10" class="c-apl"/>
+<text x="450" y="270" class="t t-s t-b" text-anchor="middle">Enlace de datos</text>
+<text x="450" y="286" class="t t-xs t-m" text-anchor="middle">cap. 10 · 2010</text>
+<path d="M542 274H566" class="ln s-apl" style="stroke-width:2" marker-end="url(#c15d2-apl)"/>
+<rect x="570" y="246" width="180" height="56" rx="10" class="c-apl"/>
+<text x="660" y="270" class="t t-s t-b" text-anchor="middle">DOM virtual</text>
+<text x="660" y="286" class="t t-xs t-m" text-anchor="middle">cap. 12 · 2013</text>
+<path d="M752 274H776" class="ln s-apl" style="stroke-width:2" marker-end="url(#c15d2-apl)"/>
+<rect x="780" y="246" width="180" height="56" rx="10" class="c-apl"/>
+<text x="870" y="270" class="t t-s t-b" text-anchor="middle">Señales</text>
+<text x="870" y="286" class="t t-xs t-m" text-anchor="middle">cap. 13 · 2021</text>
+<text x="16" y="386" class="t t-xs t-b k-fis">LA CARGA</text>
+<rect x="150" y="354" width="180" height="56" rx="10" class="c-fis"/>
+<text x="240" y="378" class="t t-s t-b" text-anchor="middle">Actualización parcial</text>
+<text x="240" y="394" class="t t-xs t-m" text-anchor="middle">cap. 6 · 2005</text>
+<path d="M332 382H356" class="ln s-fis" style="stroke-width:2" marker-end="url(#c15d2-fis)"/>
+<rect x="360" y="354" width="180" height="56" rx="10" class="c-fis"/>
+<text x="450" y="378" class="t t-s t-b" text-anchor="middle">Módulos, carga diferida</text>
+<text x="450" y="394" class="t t-xs t-m" text-anchor="middle">cap. 9 · 2009</text>
+<path d="M542 382H566" class="ln s-fis" style="stroke-width:2" marker-end="url(#c15d2-fis)"/>
+<rect x="570" y="354" width="180" height="56" rx="10" class="c-fis"/>
+<text x="660" y="378" class="t t-s t-b" text-anchor="middle">Islas</text>
+<text x="660" y="394" class="t t-xs t-m" text-anchor="middle">cap. 14 · 2021</text>
+<path d="M752 382H776" class="ln s-fis" style="stroke-width:2" marker-end="url(#c15d2-fis)"/>
+<rect x="780" y="354" width="180" height="56" rx="10" class="c-fis"/>
+<text x="870" y="378" class="t t-s t-b" text-anchor="middle">HTML por la red</text>
+<text x="870" y="394" class="t t-xs t-m" text-anchor="middle">cap. 14 · 2020</text>
+<path d="M510 196C510 224 600 216 600 242" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#c15d2-mu)"/>
+<path d="M520 352C580 284 700 106 820 90" class="ln ln-d" style="stroke-width:1.6" marker-end="url(#c15d2-mu)"/>
+<text x="16" y="458" class="t t-s t-m">El tiempo corre hacia la derecha. Flecha llena: heredero directo. Punteada: una idea que cruza de un linaje a otro</text>
+<text x="16" y="474" class="t t-s t-m">(las plantillas alimentan al DOM virtual; la carga diferida, a la división por ruta de los metaframeworks).</text>
+</svg></div><figcaption><b>El árbol genealógico.</b> Cada caja es un patrón, con el capítulo donde nace; las flechas van del antepasado al heredero y el tiempo corre de izquierda a derecha. Se leen cuatro linajes, uno por fila. El de <b>la entrada</b>: programa por petición → Front Controller → enrutador en el cliente → enrutado de los metaframeworks. El de <b>la vista</b>: Template View → plantillas en el cliente → JSX y componentes → Server Components. El de <b>la reactividad</b>: Observer en el DOM → enlace de datos → DOM virtual → señales. El de <b>la carga</b>: actualización parcial (Ajax) → módulos y carga diferida → islas y HTML por la red. Las flechas punteadas cruzan linajes: el DOM virtual le debe a las plantillas, y las islas, a la carga diferida.</figcaption></figure><div class="prose"><p>Hay patrones que nacen de un fracaso. El enlace bidireccional de AngularJS hacía que todo se actualizara solo, pero su forma de detectar cambios, el <i>dirty checking</i>, revisaba cada vínculo en cada ciclo y se volvía lenta con miles de ellos. React respondió con lo contrario: no vigilar nada y volver a calcular la interfaz entera, comparando el árbol nuevo con el anterior. Años después, las señales volvieron a la idea de vigilar, pero vigilando solo lo que cada pieza usa. Cada heredero corrige un defecto del anterior sin tirar su idea principal.</p></div><figure class="fig fig-comparacion" id="15-diagrama-3"><div class="lienzo"><svg viewBox="0 0 980 400" style="min-width:760px" role="img" aria-label="Comparación de tres estrategias cuando la tarea 2, Pagar la luz, cambia de hecha a pendiente: el dirty checking de AngularJS revisa los 12 vínculos de la página; la reconciliación de React compara 4 nodos virtuales de la lista y toca 1 nodo del DOM; las señales avisan solo al nodo que leía esa tarea">
+<defs><marker id="c15d3-apl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c15d3-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c15d3-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="20" y="14" width="300" height="300" rx="12" class="caja"/>
+<text x="170" y="40" class="t t-xs t-b k-apl" text-anchor="middle">DIRTY CHECKING</text>
+<text x="170" y="58" class="t t-s t-b" text-anchor="middle">AngularJS · 2010</text>
+<text x="170" y="76" class="t t-s t-m" text-anchor="middle">revisa todo en cada ciclo</text>
+<rect x="340" y="14" width="300" height="300" rx="12" class="caja"/>
+<text x="490" y="40" class="t t-xs t-b k-apl" text-anchor="middle">RECONCILIACIÓN</text>
+<text x="490" y="58" class="t t-s t-b" text-anchor="middle">React · 2013</text>
+<text x="490" y="76" class="t t-s t-m" text-anchor="middle">recalcula y compara árboles</text>
+<rect x="660" y="14" width="300" height="300" rx="12" class="caja"/>
+<text x="810" y="40" class="t t-xs t-b k-apl" text-anchor="middle">SEÑALES</text>
+<text x="810" y="58" class="t t-s t-b" text-anchor="middle">Solid · 2021</text>
+<text x="810" y="76" class="t t-s t-m" text-anchor="middle">avisa solo a quien lee el dato</text>
+<rect x="50" y="104" width="54" height="34" rx="6" class="c-apl"/>
+<text x="77" y="125" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="116" y="104" width="54" height="34" rx="6" class="c-apl"/>
+<text x="143" y="125" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="182" y="104" width="54" height="34" rx="6" class="c-apl"/>
+<text x="209" y="125" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="248" y="104" width="54" height="34" rx="6" class="c-apl"/>
+<text x="275" y="125" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="50" y="154" width="54" height="34" rx="6" class="c-apl"/>
+<text x="77" y="175" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="116" y="154" width="54" height="34" rx="6" class="c-fis"/>
+<text x="143" y="175" class="t t-xs" text-anchor="middle">cambió</text>
+<rect x="182" y="154" width="54" height="34" rx="6" class="c-apl"/>
+<text x="209" y="175" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="248" y="154" width="54" height="34" rx="6" class="c-apl"/>
+<text x="275" y="175" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="50" y="204" width="54" height="34" rx="6" class="c-apl"/>
+<text x="77" y="225" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="116" y="204" width="54" height="34" rx="6" class="c-apl"/>
+<text x="143" y="225" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="182" y="204" width="54" height="34" rx="6" class="c-apl"/>
+<text x="209" y="225" class="t t-xs" text-anchor="middle">¿igual?</text>
+<rect x="248" y="204" width="54" height="34" rx="6" class="c-apl"/>
+<text x="275" y="225" class="t t-xs" text-anchor="middle">¿igual?</text>
+<text x="170" y="270" class="t t-s t-b" text-anchor="middle">12 vínculos revisados</text>
+<text x="170" y="288" class="t t-s t-m" text-anchor="middle">para encontrar 1 cambio</text>
+<rect x="445" y="96" width="90" height="30" rx="10" class="c-apl"/>
+<text x="490" y="115" class="t t-s t-mono" text-anchor="middle">&lt;ul&gt;</text>
+<rect x="360" y="166" width="80" height="30" rx="10" class="c-apl"/>
+<text x="400" y="185" class="t t-s t-mono" text-anchor="middle">&lt;li 1&gt;</text>
+<path d="M490 126L400 164" class="ln"/>
+<rect x="455" y="166" width="80" height="30" rx="10" class="c-fis"/>
+<text x="495" y="185" class="t t-s t-mono" text-anchor="middle">&lt;li 2&gt;</text>
+<path d="M490 126L495 164" class="ln"/>
+<rect x="550" y="166" width="80" height="30" rx="10" class="c-apl"/>
+<text x="590" y="185" class="t t-s t-mono" text-anchor="middle">&lt;li 3&gt;</text>
+<path d="M490 126L590 164" class="ln"/>
+<path d="M490 198V226" class="ln s-apl" style="stroke-width:2" marker-end="url(#c15d3-apl)"/>
+<rect x="420" y="228" width="140" height="28" rx="10" class="c-fis"/>
+<text x="490" y="246" class="t t-s t-b" text-anchor="middle">1 nodo del DOM</text>
+<text x="490" y="276" class="t t-s t-b" text-anchor="middle">4 nodos virtuales comparados</text>
+<text x="490" y="294" class="t t-s t-m" text-anchor="middle">1 nodo real tocado</text>
+<rect x="700" y="104" width="220" height="40" rx="10" class="c-apl"/>
+<text x="810" y="120" class="t t-s t-b" text-anchor="middle">señal: tarea 2</text>
+<text x="810" y="136" class="t t-xs t-mono" text-anchor="middle">hecha: false</text>
+<rect x="730" y="176" width="160" height="24" rx="6" class="caja"/>
+<text x="810" y="192" class="t t-xs" text-anchor="middle">texto de la tarea 1</text>
+<rect x="730" y="206" width="160" height="24" rx="6" class="c-fis"/>
+<text x="810" y="222" class="t t-xs" text-anchor="middle">casilla de la tarea 2</text>
+<rect x="730" y="236" width="160" height="24" rx="6" class="caja"/>
+<text x="810" y="252" class="t t-xs" text-anchor="middle">texto de la tarea 3</text>
+<path d="M920 130C960 150 950 205 893 216" class="ln" style="stroke:var(--warm);stroke-width:2" marker-end="url(#c15d3-w)"/>
+<text x="810" y="282" class="t t-s t-b" text-anchor="middle">0 comparaciones</text>
+<text x="810" y="300" class="t t-s t-m" text-anchor="middle">1 nodo avisado directamente</text>
+<text x="20" y="342" class="t t-s t-b">Qué se paga:</text>
+<text x="170" y="364" class="t t-s" text-anchor="middle">tiempo: crece con cada vínculo</text>
+<text x="490" y="364" class="t t-s" text-anchor="middle">memoria y cálculo del árbol virtual</text>
+<text x="810" y="364" class="t t-s" text-anchor="middle">registrar quién lee cada señal</text>
+<text x="20" y="392" class="t t-xs t-m">CIFRAS DE UN EJEMPLO PEQUEÑO, NO DE UNA MEDICIÓN</text>
+</svg></div><figcaption><b>Tres respuestas a un mismo problema: mantener la pantalla igual a los datos.</b> Las cifras son de un ejemplo pequeño, no de una medición. Cada columna es una estrategia y muestra qué hace cuando cambia una tarea, la 2 «Pagar la luz», de hecha a pendiente. El <i>dirty checking</i> de AngularJS (2010) revisa los 12 vínculos de la página, aunque cambió uno. La reconciliación de React (2013) vuelve a calcular el componente de la lista y compara 4 nodos virtuales para tocar 1 en el DOM. Las señales (Solid, 2021) avisan directamente al único nodo que leía esa tarea. Abajo, qué se paga en cada una: tiempo de revisión, memoria para el árbol virtual o el registro de dependencias.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Busca el patrón en las herramientas del navegador</h3></div><p>Vas a reconocer tres patrones del curso en una página real. Necesitas un navegador con herramientas de desarrollador (<i>DevTools</i>): Chrome, Edge o Firefox.</p><ol class="steps"><li><span>Abre <a href="https://react.dev/" target="_blank" rel="noopener">react.dev</a>, presiona F12 y ve a la pestaña <b>Elementos</b> (<i>Elements</i>). En la consola, escribe <code>getEventListeners(document.getElementById('__next'))</code> en Chrome o Edge (en Firefox, busca la etiqueta «event» junto al elemento <code>&lt;div id="__next"&gt;</code> en Elementos). Verás manejadores de <code>click</code>, <code>keydown</code> y muchos más en la raíz, no en cada botón: es la <b>delegación de eventos</b> del capítulo 5, que React usa desde su primera versión.</span></li><li><span>Ve a la pestaña <b>Red</b> (<i>Network</i>), filtra por <b>JS</b> y recarga. Baja por la página y después haz clic en «Learn» en el menú. Mira la lista: los archivos <code>.js</code> no llegan todos juntos, sino por partes, cuando un enlace aparece en pantalla (el framework los precarga) o cuando visitas la sección. Es la <b>carga diferida</b> de rutas del capítulo 9.</span></li><li><span>Sin cerrar las herramientas, presiona Ctrl+U (en macOS, Opción+Cmd+U) para ver el código fuente que mandó el servidor. Busca el texto de un título de la página: ya está en el HTML. Es el <b>renderizado en el servidor</b> del capítulo 14.</span></li></ol><p><b>Qué observar:</b> una sola página moderna lleva patrones de tres épocas distintas, de 2000, de 2009 y de 2016. Si <code>getEventListeners</code> muestra otro elemento raíz o la lista cambia, no importa: el sitio se actualiza a menudo. Lo que buscas es que los manejadores estén arriba, en un contenedor, y no en cada enlace, y que el HTML llegue con el contenido escrito.</p></div></section>
+<section><h2>Qué heredó cada framework actual</h2><div class="prose"><p>Con el árbol a la vista, cada framework se puede leer como una combinación de ramas. Ninguno inventa todo: elige qué heredar y qué descartar, y esa elección es su personalidad.</p><ul><li><b>React</b> (2013) heredó las plantillas, convertidas en JSX; la delegación de eventos; la composición del estilo funcional y la inmutabilidad; y la carga diferida con <code>React.lazy</code>. Lo que aportó fue la interfaz como función del estado, el DOM virtual y el flujo unidireccional. Descartó el enlace bidireccional a propósito.</li><li><b>Angular</b> (2016) es el gran heredero del mundo empresarial: MVC en el cliente, enlace bidireccional, inyección de dependencias y decoradores que vienen de Java y de .NET, observables de RxJS, módulos y carga diferida de rutas. Desde 2023 incorporó las señales, y desde 2024 su detección de cambios puede funcionar sin <code>zone.js</code>, el mecanismo que vigilaba todo el código asíncrono (primero como experimento, y como opción estable desde 2025).</li><li><b>Vue</b> (2014) tomó de AngularJS las directivas y el enlace bidireccional (<code>v-model</code>), de React el DOM virtual y los componentes, y de Knockout la reactividad fina, que en Vue 3 se llama <code>ref</code>. Sus plugins (<code>app.use</code>) son los de jQuery con otro nombre.</li><li><b>Svelte</b> (2016) descartó el DOM virtual: un compilador convierte cada componente en código que toca el DOM directamente. En su versión 5 (2024) adoptó señales, que llama <i>runes</i>. SvelteKit le suma el renderizado en el servidor y las acciones de formulario que siguen Post/Redirect/Get.</li><li><b>Solid</b> (1.0 en 2021) es la rama de las señales llevada al extremo: JSX como React, pero sin DOM virtual y sin volver a ejecutar los componentes.</li><li><b>Next.js</b> (2016), Nuxt y SvelteKit son <b>metaframeworks</b> (<i>meta-frameworks</i>): un framework de interfaz más un servidor. Heredan todo lo de su base y le suman las ramas del servidor: Front Controller como enrutado por archivos, Template View como renderizado en el servidor, y la sesión y Post/Redirect/Get en las acciones del servidor.</li><li><b>Astro</b> (1.0 en 2022) junta la generación de sitios estáticos con las islas y la carga diferida: el HTML sale del servidor y cada componente interactivo carga su JavaScript solo cuando hace falta, por ejemplo al verse en pantalla.</li><li><b>HTMX</b> (2020) y sus primos (Hotwire, Phoenix LiveView, Livewire) son la rama de la actualización parcial de Ajax, devuelta al servidor: el servidor manda fragmentos de HTML y el navegador los coloca, sin una aplicación en el cliente.</li><li><b>Rails y Laravel</b>, del lado del servidor, siguen siendo la rama de Front Controller, Template View, MVC de servidor, sesiones y Post/Redirect/Get, y hoy se combinan con Hotwire y Livewire.</li></ul></div><figure class="fig fig-comparacion" id="15-diagrama-4"><div class="lienzo"><svg viewBox="0 0 980 546" style="min-width:760px" role="img" aria-label="Tabla de dieciséis patrones por siete frameworks. Next.js tiene patrones centrales de las cuatro partes del curso; HTMX no usa ninguno de la parte 3; Angular es el que más patrones centrales tiene de la parte 3: enlace de datos, inyección de dependencias, enrutador y señales.">
+<text x="300" y="50" class="t t-s t-b" text-anchor="middle">React</text>
+<text x="400" y="50" class="t t-s t-b" text-anchor="middle">Angular</text>
+<text x="500" y="50" class="t t-s t-b" text-anchor="middle">Vue</text>
+<text x="600" y="50" class="t t-s t-b" text-anchor="middle">SvelteKit</text>
+<text x="700" y="50" class="t t-s t-b" text-anchor="middle">Next.js</text>
+<text x="800" y="50" class="t t-s t-b" text-anchor="middle">Astro</text>
+<text x="900" y="50" class="t t-s t-b" text-anchor="middle">HTMX</text>
+<path d="M20 70H960" class="ln" style="stroke-width:.8"/>
+<rect x="20" y="75" width="8" height="16" rx="2" class="c-red"/>
+<text x="36" y="87" class="t t-s">Template View</text>
+<circle cx="300" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="400" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="500" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="600" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="700" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="800" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="900" cy="83" r="7" class="c-red" style="fill:var(--c-red)"/>
+<rect x="20" y="101" width="8" height="16" rx="2" class="c-red"/>
+<text x="36" y="113" class="t t-s">Front Controller</text>
+<path d="M295 109H305" class="ln"/>
+<path d="M395 109H405" class="ln"/>
+<path d="M495 109H505" class="ln"/>
+<circle cx="600" cy="109" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="700" cy="109" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="800" cy="109" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="900" cy="109" r="6.5" class="c-red" style="fill:none;stroke-width:1.8"/>
+<rect x="20" y="127" width="8" height="16" rx="2" class="c-red"/>
+<text x="36" y="139" class="t t-s">Sesión con cookie</text>
+<path d="M295 135H305" class="ln"/>
+<path d="M395 135H405" class="ln"/>
+<path d="M495 135H505" class="ln"/>
+<circle cx="600" cy="135" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="700" cy="135" r="7" class="c-red" style="fill:var(--c-red)"/>
+<path d="M795 135H805" class="ln"/>
+<circle cx="900" cy="135" r="6.5" class="c-red" style="fill:none;stroke-width:1.8"/>
+<rect x="20" y="153" width="8" height="16" rx="2" class="c-red"/>
+<text x="36" y="165" class="t t-s">Post/Redirect/Get</text>
+<path d="M295 161H305" class="ln"/>
+<path d="M395 161H405" class="ln"/>
+<path d="M495 161H505" class="ln"/>
+<circle cx="600" cy="161" r="7" class="c-red" style="fill:var(--c-red)"/>
+<circle cx="700" cy="161" r="7" class="c-red" style="fill:var(--c-red)"/>
+<path d="M795 161H805" class="ln"/>
+<circle cx="900" cy="161" r="6.5" class="c-red" style="fill:none;stroke-width:1.8"/>
+<path d="M20 174H960" class="ln" style="stroke-width:.8"/>
+<rect x="20" y="179" width="8" height="16" rx="2" class="c-tra"/>
+<text x="36" y="191" class="t t-s">Delegación de eventos</text>
+<circle cx="300" cy="187" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="400" cy="187" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<path d="M495 187H505" class="ln"/>
+<path d="M595 187H605" class="ln"/>
+<circle cx="700" cy="187" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<path d="M795 187H805" class="ln"/>
+<circle cx="900" cy="187" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<rect x="20" y="205" width="8" height="16" rx="2" class="c-tra"/>
+<text x="36" y="217" class="t t-s">Actualización parcial</text>
+<circle cx="300" cy="213" r="6.5" class="c-tra" style="fill:none;stroke-width:1.8"/>
+<path d="M395 213H405" class="ln"/>
+<path d="M495 213H505" class="ln"/>
+<path d="M595 213H605" class="ln"/>
+<path d="M695 213H705" class="ln"/>
+<path d="M795 213H805" class="ln"/>
+<circle cx="900" cy="213" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<rect x="20" y="231" width="8" height="16" rx="2" class="c-tra"/>
+<text x="36" y="243" class="t t-s">Plugins</text>
+<path d="M295 239H305" class="ln"/>
+<path d="M395 239H405" class="ln"/>
+<circle cx="500" cy="239" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<path d="M595 239H605" class="ln"/>
+<path d="M695 239H705" class="ln"/>
+<path d="M795 239H805" class="ln"/>
+<path d="M895 239H905" class="ln"/>
+<rect x="20" y="257" width="8" height="16" rx="2" class="c-tra"/>
+<text x="36" y="269" class="t t-s">Módulos y carga diferida</text>
+<circle cx="300" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="400" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="500" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="600" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="700" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<circle cx="800" cy="265" r="7" class="c-tra" style="fill:var(--c-tra)"/>
+<path d="M895 265H905" class="ln"/>
+<path d="M20 278H960" class="ln" style="stroke-width:.8"/>
+<rect x="20" y="283" width="8" height="16" rx="2" class="c-apl"/>
+<text x="36" y="295" class="t t-s">Enlace de datos</text>
+<path d="M295 291H305" class="ln"/>
+<circle cx="400" cy="291" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="500" cy="291" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M595 291H605" class="ln"/>
+<path d="M695 291H705" class="ln"/>
+<path d="M795 291H805" class="ln"/>
+<path d="M895 291H905" class="ln"/>
+<rect x="20" y="309" width="8" height="16" rx="2" class="c-apl"/>
+<text x="36" y="321" class="t t-s">Inyección de dependencias</text>
+<path d="M295 317H305" class="ln"/>
+<circle cx="400" cy="317" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M495 317H505" class="ln"/>
+<path d="M595 317H605" class="ln"/>
+<path d="M695 317H705" class="ln"/>
+<path d="M795 317H805" class="ln"/>
+<path d="M895 317H905" class="ln"/>
+<rect x="20" y="335" width="8" height="16" rx="2" class="c-apl"/>
+<text x="36" y="347" class="t t-s">Enrutador en el cliente</text>
+<circle cx="300" cy="343" r="6.5" class="c-apl" style="fill:none;stroke-width:1.8"/>
+<circle cx="400" cy="343" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="500" cy="343" r="6.5" class="c-apl" style="fill:none;stroke-width:1.8"/>
+<circle cx="600" cy="343" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="700" cy="343" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M795 343H805" class="ln"/>
+<path d="M895 343H905" class="ln"/>
+<rect x="20" y="361" width="8" height="16" rx="2" class="c-apl"/>
+<text x="36" y="373" class="t t-s">DOM virtual</text>
+<circle cx="300" cy="369" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M395 369H405" class="ln"/>
+<circle cx="500" cy="369" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M595 369H605" class="ln"/>
+<circle cx="700" cy="369" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="800" cy="369" r="6.5" class="c-apl" style="fill:none;stroke-width:1.8"/>
+<path d="M895 369H905" class="ln"/>
+<rect x="20" y="387" width="8" height="16" rx="2" class="c-apl"/>
+<text x="36" y="399" class="t t-s">Señales</text>
+<path d="M295 395H305" class="ln"/>
+<circle cx="400" cy="395" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="500" cy="395" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<circle cx="600" cy="395" r="7" class="c-apl" style="fill:var(--c-apl)"/>
+<path d="M695 395H705" class="ln"/>
+<circle cx="800" cy="395" r="6.5" class="c-apl" style="fill:none;stroke-width:1.8"/>
+<path d="M895 395H905" class="ln"/>
+<path d="M20 408H960" class="ln" style="stroke-width:.8"/>
+<rect x="20" y="413" width="8" height="16" rx="2" class="c-fis"/>
+<text x="36" y="425" class="t t-s">SSR con hidratación</text>
+<circle cx="300" cy="421" r="6.5" class="c-fis" style="fill:none;stroke-width:1.8"/>
+<circle cx="400" cy="421" r="6.5" class="c-fis" style="fill:none;stroke-width:1.8"/>
+<circle cx="500" cy="421" r="6.5" class="c-fis" style="fill:none;stroke-width:1.8"/>
+<circle cx="600" cy="421" r="7" class="c-fis" style="fill:var(--c-fis)"/>
+<circle cx="700" cy="421" r="7" class="c-fis" style="fill:var(--c-fis)"/>
+<circle cx="800" cy="421" r="7" class="c-fis" style="fill:var(--c-fis)"/>
+<path d="M895 421H905" class="ln"/>
+<rect x="20" y="439" width="8" height="16" rx="2" class="c-fis"/>
+<text x="36" y="451" class="t t-s">Islas</text>
+<path d="M295 447H305" class="ln"/>
+<path d="M395 447H405" class="ln"/>
+<path d="M495 447H505" class="ln"/>
+<circle cx="600" cy="447" r="6.5" class="c-fis" style="fill:none;stroke-width:1.8"/>
+<circle cx="700" cy="447" r="6.5" class="c-fis" style="fill:none;stroke-width:1.8"/>
+<circle cx="800" cy="447" r="7" class="c-fis" style="fill:var(--c-fis)"/>
+<path d="M895 447H905" class="ln"/>
+<rect x="20" y="465" width="8" height="16" rx="2" class="c-fis"/>
+<text x="36" y="477" class="t t-s">HTML por la red</text>
+<path d="M295 473H305" class="ln"/>
+<path d="M395 473H405" class="ln"/>
+<path d="M495 473H505" class="ln"/>
+<path d="M595 473H605" class="ln"/>
+<path d="M695 473H705" class="ln"/>
+<path d="M795 473H805" class="ln"/>
+<circle cx="900" cy="473" r="7" class="c-fis" style="fill:var(--c-fis)"/>
+<circle cx="30" cy="512" r="7" class="c-apl" style="fill:var(--c-apl)"/><text x="44" y="516" class="t t-s">central en el framework</text>
+<circle cx="230" cy="512" r="6.5" class="c-apl" style="fill:none;stroke-width:1.8"/><text x="244" y="516" class="t t-s">disponible, no es el camino principal</text>
+<path d="M495 512H505" class="ln"/><text x="514" y="516" class="t t-s">no lo usa</text>
+<text x="620" y="516" class="t t-s t-m">Color de la fila: la parte del curso donde nace el patrón</text>
+</svg></div><figcaption><b>Qué tiene cada framework.</b> Una fila por patrón, agrupadas por la parte del curso donde nacen, y una columna por framework: React, Angular, Vue, Svelte, Next.js, Astro y HTMX. Un círculo lleno significa que el patrón es parte central del framework; uno vacío, que está disponible pero no es el camino principal; un guion, que no lo usa. Se ve de un vistazo que los metaframeworks (Next.js) tienen las cuatro partes llenas, que HTMX salta toda la parte 3 y que Angular es el que más hereda de la parte 3.</figcaption></figure><div class="prose"><p>El laboratorio hace la misma pregunta al revés: eliges un framework y ves qué patrones hereda y de qué época viene cada uno.</p></div><div class="lab" id="15-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mapa interactivo: elige un framework y ve qué patrones hereda</h3></div><p class="hint">Elige un framework arriba. Los patrones que hereda se encienden en el mapa, agrupados por la parte del curso donde nacieron, y en la línea de abajo aparece el año de cada uno. Haz clic en un patrón para ver su problema, su época y cómo se ve en ese framework. Compara React con Next.js, y Angular con HTMX: ¿qué parte del curso se salta cada uno?</p><style>
+[id="15-lab-1"] .c15m-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:4px 0 6px}
+[id="15-lab-1"] .c15m-fw{display:flex;flex-wrap:wrap;gap:6px}
+[id="15-lab-1"] .c15m-partes{display:grid;gap:10px}
+[id="15-lab-1"] .c15m-parte{border:1px solid var(--line);border-left:5px solid var(--c15m-col);border-radius:10px;padding:8px 10px;background:var(--card)}
+[id="15-lab-1"] .c15m-parte h4{margin:0 0 6px;font:700 .82rem var(--f-display);color:var(--ink)}
+[id="15-lab-1"] .c15m-parte h4 span{color:var(--muted);font-weight:500}
+[id="15-lab-1"] .c15m-chips{display:flex;flex-wrap:wrap;gap:6px}
+[id="15-lab-1"] .c15m-chip{border:1.5px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 10px;font:500 .78rem var(--f-display);cursor:pointer;opacity:.55;text-align:left}
+[id="15-lab-1"] .c15m-chip b{font-family:var(--f-mono);font-weight:600;margin-right:4px}
+[id="15-lab-1"] .c15m-chip.on{opacity:1;color:var(--ink);background:var(--c15m-suave);border-color:var(--c15m-col)}
+[id="15-lab-1"] .c15m-chip.debil{opacity:1;color:var(--ink);border-style:dashed;border-color:var(--c15m-col)}
+[id="15-lab-1"] .c15m-chip.sel{outline:2px solid var(--ink);outline-offset:1px}
+[id="15-lab-1"] .c15m-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[id="15-lab-1"] svg{display:block;width:100%;height:auto;font-family:var(--f-display)}
+[id="15-lab-1"] .c15m-det{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);font-size:.9rem;line-height:1.45}
+[id="15-lab-1"] .c15m-det h5{margin:0 0 4px;font:700 .92rem var(--f-display)}
+[id="15-lab-1"] .c15m-det p{margin:4px 0}
+[id="15-lab-1"] .c15m-ley{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 .78rem var(--f-display);color:var(--muted)}
+[id="15-lab-1"] .c15m-ley i{display:inline-block;width:16px;height:10px;border-radius:5px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--muted)}
+[id="15-lab-1"] .c15m-ley i.d{border-style:dashed}
+</style>
+<span class="c15m-rot">Elige un framework</span>
+<div class="btns c15m-fw" id="c15m-fw" role="group" aria-label="Frameworks"></div>
+<div class="c15m-ley"><span><i style="background:var(--c-apl-s);border-color:var(--c-apl)"></i>patrón central del framework</span><span><i class="d"></i>disponible, pero no es el camino principal</span><span><i style="opacity:.5"></i>no lo usa</span></div>
+<div class="c15m-partes" id="c15m-partes"></div>
+<div><span class="c15m-rot">Año en que nace cada patrón que hereda</span>
+<svg id="c15m-linea" viewBox="0 0 640 96" role="img" aria-label="Línea de tiempo de 1990 a 2025 con los años de los patrones heredados"></svg></div>
+<div class="c15m-det" id="c15m-det" aria-live="polite"></div>
+<div class="readout texto" id="c15m-out" aria-live="polite"></div></div><div class="prose"><p>Con el laboratorio se ve un patrón en los patrones. Los frameworks del cliente (React, Vue, Solid) se concentran en las partes 2 y 3; los metaframeworks suman la parte 1 y la 4; HTMX y los frameworks de servidor viven en las partes 1 y 4 y casi no tocan la 3. No es casualidad: es el péndulo del capítulo 14 visto en una tabla.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Las huellas de cada framework en el HTML que llega</h3></div><p>Vas a pedir con <code>curl</code> la portada de cuatro sitios públicos y a buscar en el HTML las marcas que deja cada framework. Solo descargas la página de inicio, como lo haría un navegador.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -s https://nextjs.org | Select-String -Pattern "__next_f" -SimpleMatch -Quiet</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s https://angular.dev | Select-String -Pattern "ng-version" -SimpleMatch -Quiet</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s https://astro.build | Select-String -Pattern "data-astro-cid" -SimpleMatch -Quiet</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s https://htmx.org | Select-String -Pattern "hx-" -SimpleMatch -Quiet</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl -s https://nextjs.org | grep -c "__next_f"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s https://angular.dev | grep -c "ng-version"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s https://astro.build | grep -c "data-astro-cid"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s https://htmx.org | grep -c "hx-"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre cada línea. En Windows cada una responde <code>True</code> o <code>False</code>; en macOS y Linux, cuántas líneas tienen la marca (0 si no la encuentra).</span></li><li><span>Anota qué patrón del árbol revela cada marca: <code>__next_f</code> es el lugar donde Next.js manda los datos de los Server Components para la hidratación; <code>ng-version</code> lo pone Angular en la raíz de una aplicación que ya se dibujó en el servidor; <code>data-astro-cid</code> es el atributo con que Astro marca el HTML de cada componente que generó en el servidor, para aplicarle sus estilos (en una página con islas verías además etiquetas <code>&lt;astro-island&gt;</code>); los atributos <code>hx-</code> son las órdenes de HTMX en el HTML.</span></li><li><span>Prueba con otro sitio que conozcas y busca las cuatro marcas.</span></li></ol><p><b>Qué observar:</b> las cuatro marcas aparecen en el HTML <b>que manda el servidor</b>, antes de que corra una sola línea de JavaScript, porque los cuatro sitios renderizan en el servidor: el péndulo del capítulo 14 ya volvió. Una SPA pura mandaría un <code>&lt;div&gt;</code> vacío y no tendría <code>ng-version</code> ni contenido en el HTML inicial. Los sitios cambian con el tiempo: si una marca no aparece, mira el HTML con <code>curl -s URL</code> y busca otra huella del mismo patrón.</p></div></section>
+<section><h2>Ideas que vuelven con otro nombre</h2><div class="prose"><p>La última lección del árbol es la más útil para el futuro: las ideas vuelven. No porque la industria tenga mala memoria, sino porque los problemas vuelven. Cuando cambia el costo de algo (la red se vuelve más rápida, los teléfonos más lentos que las computadoras, los servidores más baratos), una idea descartada vuelve a ser la mejor, y regresa con nombre nuevo y con lo aprendido entretanto.</p></div><figure class="fig fig-comparacion" id="15-diagrama-5"><div class="lienzo"><svg viewBox="0 0 980 470" style="min-width:760px" role="img" aria-label="Seis ideas que volvieron: PHP vuelve en los Server Components, Ajax con innerHTML en HTMX, los observables de Knockout en las señales, CGI en las funciones sin servidor, el postback de WebForms en las Server Actions y las plantillas de servidor en el SSR de los metaframeworks; en el medio, lo que cambió entre las dos">
+<defs><marker id="c15d5-mu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
+<text x="160" y="28" class="t t-xs t-b k-red" text-anchor="middle">LA IDEA VIEJA</text>
+<text x="490" y="28" class="t t-xs t-b t-m" text-anchor="middle">QUÉ CAMBIÓ AL VOLVER</text>
+<text x="820" y="28" class="t t-xs t-b k-fis" text-anchor="middle">SU REGRESO</text>
+<rect x="30" y="44" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="68" class="t t-s t-b" text-anchor="middle">PHP (1995)</text>
+<text x="160" y="84" class="t t-xs t-m" text-anchor="middle">HTML y consulta en un archivo</text>
+<rect x="690" y="44" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="76" class="t t-s t-b" text-anchor="middle">Server Components (2020)</text>
+<path d="M294 72H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="60" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="76" class="t t-s" text-anchor="middle">conviven con componentes del cliente</text>
+<rect x="30" y="114" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="138" class="t t-s t-b" text-anchor="middle">Ajax con innerHTML (2005)</text>
+<text x="160" y="154" class="t t-xs t-m" text-anchor="middle">fragmentos armados en el servidor</text>
+<rect x="690" y="114" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="146" class="t t-s t-b" text-anchor="middle">HTMX (2020)</text>
+<path d="M294 142H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="130" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="146" class="t t-s" text-anchor="middle">atributos en el HTML, sin JavaScript propio</text>
+<rect x="30" y="184" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="208" class="t t-s t-b" text-anchor="middle">Observables de Knockout (2010)</text>
+<text x="160" y="224" class="t t-xs t-m" text-anchor="middle">la vista se suscribe al dato</text>
+<rect x="690" y="184" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="216" class="t t-s t-b" text-anchor="middle">Señales (2021)</text>
+<path d="M294 212H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="200" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="216" class="t t-s" text-anchor="middle">sin DOM virtual, en varios frameworks</text>
+<rect x="30" y="254" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="278" class="t t-s t-b" text-anchor="middle">CGI (1993)</text>
+<text x="160" y="294" class="t t-xs t-m" text-anchor="middle">un programa por petición</text>
+<rect x="690" y="254" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="286" class="t t-s t-b" text-anchor="middle">Funciones sin servidor (2014)</text>
+<path d="M294 282H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="270" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="286" class="t t-s" text-anchor="middle">instancias listas, pago por uso</text>
+<rect x="30" y="324" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="348" class="t t-s t-b" text-anchor="middle">Postback de WebForms (2002)</text>
+<text x="160" y="364" class="t t-xs t-m" text-anchor="middle">el clic ejecuta un método del servidor</text>
+<rect x="690" y="324" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="356" class="t t-s t-b" text-anchor="middle">Server Actions (2023)</text>
+<path d="M294 352H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="340" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="356" class="t t-s" text-anchor="middle">sin ViewState que viaje en cada envío</text>
+<rect x="30" y="394" width="260" height="56" rx="10" class="c-red"/>
+<text x="160" y="418" class="t t-s t-b" text-anchor="middle">Plantillas de servidor (1995)</text>
+<text x="160" y="434" class="t t-xs t-m" text-anchor="middle">el HTML sale del servidor</text>
+<rect x="690" y="394" width="260" height="56" rx="10" class="c-fis"/>
+<text x="820" y="426" class="t t-s t-b" text-anchor="middle">SSR de los metaframeworks (2016)</text>
+<path d="M294 422H686" class="ln" style="stroke-width:1.6" marker-end="url(#c15d5-mu)"/>
+<rect x="330" y="410" width="320" height="24" rx="12" class="caja"/>
+<text x="490" y="426" class="t t-s" text-anchor="middle">con hidratación en el cliente</text>
+</svg></div><figcaption><b>Seis ideas que volvieron.</b> Cada fila une una idea vieja, a la izquierda, con su regreso, a la derecha, y en el medio dice qué cambió entre las dos. El HTML de PHP mezclado con datos vuelve en los Server Components; las actualizaciones parciales de Ajax, en HTMX; los observables de Knockout, en las señales; el programa por petición de CGI, en las funciones sin servidor; el <i>postback</i> de ASP.NET WebForms, en las acciones del servidor; y las plantillas de servidor, en el renderizado en el servidor de los metaframeworks.</figcaption></figure><div class="prose"><p>Algunos regresos merecen una mirada más de cerca:</p><ul><li><b>De CGI a las funciones sin servidor.</b> En 1993, cada petición lanzaba un programa que terminaba al responder. Era caro porque arrancar un proceso costaba mucho, y por eso nacieron FastCGI y los servidores que mantienen el proceso vivo. Las funciones sin servidor (<i>serverless functions</i>), como AWS Lambda (2014), vuelven a la idea de «un programa por petición» que nace, responde y se olvida, pero ahora el proveedor mantiene contenedores tibios y cobra por milisegundo. Es CGI con otra contabilidad. Los modelos de ejecución se comparan en <a href="https://aaramirez.github.io/backend/temario.html" target="_blank" rel="noopener">Backend y APIs, cap. 3</a>.</li><li><b>De PHP a los Server Components.</b> Una página PHP de 1998 consultaba la base de datos y escribía el HTML en el mismo archivo. Durante una década eso fue un ejemplo de lo que no había que hacer. Un React Server Component de 2024 hace lo mismo: un componente <code>async</code> que consulta los datos y devuelve marcado, en el servidor. La diferencia es que convive con componentes interactivos en el cliente y que la frontera entre los dos está escrita en el código (<code>"use client"</code>).</li><li><b>De WebForms a las acciones del servidor.</b> ASP.NET WebForms (2002) quería que un botón de la web se programara como uno de escritorio: el clic hacía un <i>postback</i> al servidor, que ejecutaba un método y devolvía la página. Las acciones del servidor (<i>Server Actions</i>) de Next.js y los formularios de Remix permiten algo parecido: una función del servidor llamada desde un formulario. La diferencia es que hoy no viaja un ViewState de decenas de kilobytes con todo el estado de la página.</li><li><b>De Knockout a las señales.</b> Los observables de Knockout (2010) registraban qué vista leía qué dato y la actualizaban sola. React los dejó de lado en 2013 por el DOM virtual. Solid (2021), Preact (2022), Angular (2023) y Svelte (2024) los recuperaron con el nombre de señales, y hay una propuesta en TC39, el comité que define JavaScript, para que sean parte del lenguaje.</li><li><b>De Ajax a HTMX.</b> En 2005, Gmail pedía datos y los pintaba con JavaScript; antes, algunas aplicaciones pedían fragmentos de HTML ya armados y los insertaban con <code>innerHTML</code>. HTMX elige la segunda: el servidor manda HTML, y el navegador lo coloca donde dice un atributo.</li></ul></div><figure class="fig fig-esquema" id="15-diagrama-6"><div class="lienzo"><svg viewBox="0 0 980 440" style="min-width:700px" role="img" aria-label="Una espiral que sube: a la izquierda el servidor y a la derecha el cliente. La primera vuelta pasa por el servidor con CGI y PHP, cruza al cliente con Ajax, jQuery, las SPA y React, y vuelve al servidor más arriba con Next.js, Astro y HTMX, que conservan componentes, carga diferida y reactividad; arriba, una pregunta por la próxima vuelta">
+<defs><marker id="c15d6-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="190" y="30" class="t t-xs t-b k-red" text-anchor="middle">SERVIDOR</text>
+<text x="790" y="30" class="t t-xs t-b k-apl" text-anchor="middle">CLIENTE</text>
+<path d="M490 40V420" class="vida"/>
+<path d="M200.0 380.0L201.6 380.9L206.3 381.7L214.2 382.4L225.1 383.0L238.9 383.5L255.4 383.8L274.5 383.9L296.0 383.7L319.5 383.2L345.0 382.4L372.0 381.4L400.4 379.9L429.7 378.2L459.7 376.0L490.0 373.5L520.3 370.6L550.3 367.4L579.6 363.7L608.0 359.8L635.0 355.4L660.5 350.8L684.0 345.9L705.5 340.7L724.6 335.2L741.1 329.5L754.9 323.6L765.8 317.6L773.7 311.5L778.4 305.3L780.0 299.0" class="ln" style="stroke:var(--accent);stroke-width:2.4"/>
+<path d="M780.0 299.0L778.4 292.7L773.7 286.5L765.8 280.4L754.9 274.4L741.1 268.5L724.6 262.8L705.5 257.3L684.0 252.1L660.5 247.2L635.0 242.6L608.0 238.2L579.6 234.3L550.3 230.6L520.3 227.4L490.0 224.5L459.7 222.0L429.7 219.8L400.4 218.1L372.0 216.6L345.0 215.6L319.5 214.8L296.0 214.3L274.5 214.1L255.4 214.2L238.9 214.5L225.1 215.0L214.2 215.6L206.3 216.3L201.6 217.1L200.0 218.0" class="ln ln-d" style="stroke:var(--accent);stroke-width:1.4"/>
+<path d="M200.0 218.0L201.6 218.9L206.3 219.7L214.2 220.4L225.1 221.0L238.9 221.5L255.4 221.8L274.5 221.9L296.0 221.7L319.5 221.2L345.0 220.4L372.0 219.4L400.4 217.9L429.7 216.2L459.7 214.0L490.0 211.5L520.3 208.6L550.3 205.4L579.6 201.7L608.0 197.8L635.0 193.4L660.5 188.8L684.0 183.9L705.5 178.7L724.6 173.2L741.1 167.5L754.9 161.6L765.8 155.6L773.7 149.5L778.4 143.3L780.0 137.0" class="ln" style="stroke:var(--accent);stroke-width:2.4"/>
+<path d="M780.0 137.0L778.4 130.7L773.7 124.5L765.8 118.4L754.9 112.4L741.1 106.5L724.6 100.8L705.5 95.3L684.0 90.1L660.5 85.2L635.0 80.6" class="ln ln-d" style="stroke:var(--accent);stroke-width:1.4"/>
+<path d="M660.5 85.2L635.0 80.6" class="ln" style="stroke:var(--accent);stroke-width:2.4" marker-end="url(#c15d6-acc)"/>
+<circle cx="200" cy="380" r="7" class="c-red"/>
+<rect x="20" y="354.0" width="160" height="52" rx="10" class="c-red"/>
+<text x="100" y="376" class="t t-s t-b" text-anchor="middle">CGI, PHP, servlets</text>
+<text x="100" y="392" class="t t-xs t-m" text-anchor="middle">1993-2005</text>
+<circle cx="780" cy="299" r="7" class="c-apl"/>
+<rect x="800" y="273.0" width="170" height="52" rx="10" class="c-apl"/>
+<text x="885" y="295" class="t t-s t-b" text-anchor="middle">Ajax, jQuery, SPA, React</text>
+<text x="885" y="311" class="t t-xs t-m" text-anchor="middle">2005-2015</text>
+<circle cx="200" cy="218" r="7" class="c-fis"/>
+<rect x="14" y="184.0" width="172" height="68" rx="10" class="c-fis"/>
+<text x="100" y="206" class="t t-s t-b" text-anchor="middle">Next.js, Astro, HTMX</text>
+<text x="100" y="222" class="t t-xs t-m" text-anchor="middle">desde 2016, con componentes,</text>
+<text x="100" y="238" class="t t-xs t-m" text-anchor="middle">carga diferida y reactividad</text>
+<circle cx="780" cy="137" r="7" class="caja"/>
+<rect x="800" y="113.0" width="170" height="48" rx="10" class="caja"/>
+<text x="885" y="133" class="t t-s t-b" text-anchor="middle">¿La próxima vuelta?</text>
+<text x="885" y="149" class="t t-xs t-m" text-anchor="middle">más arriba, otra vez</text>
+<text x="490" y="432" class="t t-s t-m" text-anchor="middle">Cada vuelta pasa por el mismo lado, pero más arriba: conserva lo que aprendió la anterior.</text>
+</svg></div><figcaption><b>La espiral, no el péndulo.</b> El péndulo del capítulo 14 sugiere que la web va y viene entre el servidor y el cliente. La espiral muestra lo que el péndulo esconde: cada vuelta pasa por el mismo lado, pero más arriba. La primera vuelta por el servidor (CGI, PHP) no sabía nada del cliente; la segunda (Next.js, Astro, HTMX) vuelve al servidor sabiendo componentes, carga diferida y reactividad. Cada vuelta conserva lo que aprendió la anterior.</figcaption></figure><div class="prose"><p>Esa es la razón práctica para conocer el árbol. Cuando aparezca un framework nuevo con una idea «revolucionaria», puedes hacerle las tres preguntas del capítulo: ¿qué problema resuelve?, ¿quién lo resolvía antes y por qué se abandonó?, ¿qué cambió para que vuelva a convenir? Casi siempre encontrarás su lugar en el árbol, y con él, sus límites conocidos.</p></div><div class="caso"><b>Un caso real</b><p>En 2024, el equipo de Remix anunció que su siguiente versión se integraba en React Router 7, y Remix pasó a ser una forma de usar React Router con renderizado en el servidor. Visto desde el árbol, no es una sorpresa: el enrutador en el cliente (capítulo 11) y el Front Controller del servidor (capítulo 3) siempre fueron la misma idea, «una puerta de entrada que decide qué código atiende cada URL», y un metaframework necesita las dos a la vez. React Router 7 lo dice en voz alta: el mismo archivo de rutas sirve en el servidor y en el navegador, con sus funciones para cargar datos y para recibir formularios con Post/Redirect/Get.</p></div><div class="ml"><b>En la práctica</b><p><b>Elegir con el árbol en la mano.</b> Un equipo que mantiene una lista de tareas interna, hecha en PHP en 2012 con jQuery encima, discute si reescribirla en React. Antes de decidir, ponen cada pantalla en el árbol. El listado y los filtros solo necesitan HTML del servidor y alguna actualización parcial: es la rama de HTMX, y se puede agregar sin reescribir nada. El tablero con arrastrar y soltar, en cambio, necesita estado en el cliente y actualizaciones finas: ahí sí conviene una isla con un framework de componentes. Terminan con una mezcla que el árbol hace obvia: servidor para casi todo e islas para lo interactivo, en lugar de una SPA completa.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>Este capítulo no estrena un patrón: muestra el que los une a todos. <b>Cada patrón es la respuesta a un problema de su época, y vuelve cuando vuelve su problema.</b> Por eso los frameworks actuales son combinaciones de ramas viejas: React junta las plantillas, la delegación de eventos y el estilo funcional con su propio DOM virtual; Angular reúne el MVC del cliente y la inyección de dependencias; Next.js y Astro suman la web del servidor, y HTMX recupera la actualización parcial de Ajax. Conocer el árbol es saber, ante cada herramienta nueva, qué heredó, qué descartó y por qué.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué tienen en común el programa por petición de CGI, el Front Controller y el enrutador de una SPA?</summary><p>Los tres deciden qué código atiende una petición o una URL. CGI lanzaba un programa por petición; el Front Controller juntó todas las entradas en una sola puerta que delega en controladores; el enrutador de la SPA hace lo mismo en el navegador, sin pedir otra página.</p></details><details><summary>¿Por qué React no adoptó el enlace bidireccional de AngularJS?</summary><p>Porque el enlace bidireccional, con <i>dirty checking</i>, hacía difícil saber quién había cambiado un dato y se volvía lento con muchos vínculos. React eligió el flujo unidireccional: el estado baja, los eventos suben y la interfaz se recalcula a partir del estado.</p></details><details><summary>¿Qué patrones de la parte 1 hereda un metaframework como Next.js?</summary><p>El Front Controller (el enrutado por archivos en el servidor), Template View (el renderizado en el servidor), la sesión con cookies y Post/Redirect/Get en las acciones del servidor, además de la petición sin estado de toda la web.</p></details><details><summary>¿En qué se parecen y en qué se diferencian CGI y las funciones sin servidor?</summary><p>Se parecen en que cada petición ejecuta un programa que responde y se olvida. Se diferencian en que la plataforma mantiene instancias listas para evitar arrancar un proceso en cada visita, escala sola y cobra por uso.</p></details><details><summary>¿Por qué decimos que la historia de la web es una espiral y no un péndulo?</summary><p>Porque cada regreso al servidor o al cliente conserva lo aprendido en la vuelta anterior: el SSR de Next.js vuelve al servidor de PHP, pero con componentes, carga diferida y reactividad en el cliente.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la «pandilla de los cuatro» y cuáles son los tres grupos en que su libro de 1994 ordena los patrones?<small>Pista: busca «Design Patterns Gamma Helm Johnson Vlissides creational structural behavioral».</small></li><li>¿Qué es la Ley de Atwood y por qué se cita al hablar del regreso de las aplicaciones al navegador?<small>Pista: busca «Atwood's Law JavaScript 2007».</small></li><li>¿Qué propone la propuesta de señales de TC39 y en qué etapa está?<small>Pista: busca «TC39 proposal signals stage».</small></li><li>¿Qué es la «resumibilidad» (<i>resumability</i>) de Qwik y en qué se distingue de la hidratación?<small>Pista: busca «Qwik resumability vs hydration».</small></li><li>¿Qué es el «ciclo de sobreexpectación» (<i>hype cycle</i>) de Gartner y cómo se aplicaría a los frameworks de JavaScript?<small>Pista: busca «Gartner hype cycle phases».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://martinfowler.com/eaaCatalog/" target="_blank" rel="noopener">Catalog of Patterns of Enterprise Application Architecture <small>el catálogo de Martin Fowler, con Template View, Front Controller y MVC, en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/FluentInterface.html" target="_blank" rel="noopener">Fluent Interface <small>el texto de 2005 que bautizó la interfaz fluida, en inglés</small></a><a class="vid" href="https://jasonformat.com/islands-architecture/" target="_blank" rel="noopener">Islands Architecture <small>el artículo de Jason Miller (2020) que popularizó las islas, en inglés</small></a><a class="vid" href="https://web.dev/articles/rendering-on-the-web" target="_blank" rel="noopener">Rendering on the Web <small>comparación de las formas de renderizar, de Google, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript <small>el curso del lenguaje: closures, promesas y módulos a fondo</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="15-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const PARTES=[
+    {n:1,nombre:'La web del servidor',anios:'1991-2005',col:'--c-red'},
+    {n:2,nombre:'El navegador cobra vida',anios:'1995-2015',col:'--c-tra'},
+    {n:3,nombre:'Las aplicaciones en el cliente',anios:'2010-2019',col:'--c-apl'},
+    {n:4,nombre:'De vuelta al servidor',anios:'2016-2024',col:'--c-fis'}
+  ];
+  /* Patrones del curso: id, nombre, capítulo, parte, año aproximado, problema, heredero */
+  const P=[
+    ['sinestado','Petición sin estado',1,1,1991,'Compartir documentos sin que el servidor guarde nada de cada cliente.'],
+    ['programa','Programa por petición',2,1,1993,'Responder con algo calculado en el momento, no con un archivo fijo.'],
+    ['template','Template View',3,1,1995,'Escribir el HTML como HTML, con huecos para los datos, en vez de armarlo con print.'],
+    ['front','Front Controller',3,1,1998,'Una sola puerta de entrada para todas las peticiones, con seguridad y enrutado en un lugar.'],
+    ['mvcs','MVC de servidor',3,1,2000,'Separar datos, lógica y presentación cuando el código crece.'],
+    ['sesion','Sesión con cookie',3,1,1994,'Que una web sin estado recuerde quién eres.'],
+    ['prg','Post/Redirect/Get',3,1,2004,'Que el formulario no se envíe dos veces al recargar.'],
+    ['feature','Detección de capacidades',4,2,1999,'Un mismo código en navegadores con DOM distintos.'],
+    ['delega','Observer y delegación de eventos',5,2,2000,'Reaccionar al usuario sin un manejador en cada nodo.'],
+    ['plantc','Plantillas en el cliente',5,2,2009,'Generar HTML en el navegador sin concatenar cadenas.'],
+    ['ajax','Actualización parcial (Ajax)',6,2,2005,'Guardar sin recargar toda la página.'],
+    ['facade','Facade',7,2,2006,'Esconder el DOM de cada navegador detrás de un solo objeto.'],
+    ['fluida','Interfaz fluida',7,2,2006,'Encadenar operaciones sobre el mismo objeto.'],
+    ['plugins','Plugins',7,2,2006,'Extender una biblioteca sin tocar su código.'],
+    ['compo','Composición y promesas',8,2,2012,'Transformar datos y encadenar lo asíncrono sin anidar callbacks.'],
+    ['modulo','Módulo y carga diferida',9,2,2009,'Evitar las variables globales y los paquetes gigantes.'],
+    ['mvcc','MVC/MVVM en el cliente',10,3,2010,'Ordenar una aplicación que vive entera en el navegador.'],
+    ['enlace','Enlace de datos',10,3,2010,'Mantener la pantalla igual a los datos sin escribir cada actualización.'],
+    ['di','Inyección de dependencias',10,3,2010,'Que cada pieza reciba sus servicios en vez de fabricarlos.'],
+    ['router','Enrutador en el cliente',11,3,2011,'Cambiar de pantalla sin pedir otra página ni perder la URL.'],
+    ['vdom','UI = f(estado) y DOM virtual',12,3,2013,'Mantener la pantalla igual a los datos sin tocar el DOM a mano.'],
+    ['unidir','Flujo unidireccional',12,3,2014,'Saber quién cambió el estado en una aplicación grande.'],
+    ['senales','Señales',13,3,2021,'Actualizar exactamente lo que cambió, sin comparar árboles.'],
+    ['wc','Componentes nativos',13,3,2016,'Componentes que sirvan en cualquier framework.'],
+    ['ssr','SSR con hidratación',14,4,2016,'La pantalla en blanco y la mala indexación de las SPA.'],
+    ['islas','Islas',14,4,2021,'Cargar JavaScript solo donde hay interacción.'],
+    ['rsc','Server Components',14,4,2020,'Componentes que corren solo en el servidor y no envían su código.'],
+    ['htmlred','HTML por la red',14,4,2020,'Interactividad sin una aplicación entera en el cliente.']
+  ].map(a=>({id:a[0],nombre:a[1],cap:a[2],parte:a[3],anio:a[4],problema:a[5]}));
+  const PI={};P.forEach(p=>PI[p.id]=p);
+  /* Frameworks: c = central (con cómo se ve), d = disponible pero secundario */
+  const F=[
+    {id:'react',nombre:'React',anio:2013,c:{sinestado:'Consume API REST sin estado con fetch.',template:'JSX: el HTML con huecos para los datos, dentro de JavaScript.',delega:'Un solo manejador por tipo de evento en la raíz de la aplicación.',plantc:'JSX reemplaza a Mustache y Handlebars.',compo:'Componentes como funciones puras; el estado se copia, no se muta.',modulo:'React.lazy() e import() cargan componentes al usarlos.',vdom:'Es su idea central: la interfaz se recalcula y se reconcilia.',unidir:'Los datos bajan por props; los eventos suben por funciones.'},d:{ajax:'Puede pedir y colocar datos sin recargar.',router:'Con React Router, una biblioteca aparte.',ssr:'Con renderToString o un metaframework.',rsc:'Los define React, pero los usa un metaframework.'}},
+    {id:'next',nombre:'Next.js',anio:2016,c:{sinestado:'Cada petición se atiende sin recordar la anterior.',programa:'Cada route handler es un programa que responde a una petición.',template:'El HTML se genera en el servidor con los datos ya puestos.',front:'El enrutado por archivos decide qué código atiende cada URL.',sesion:'Las cookies de sesión se leen en el servidor con cookies().',prg:'Las Server Actions terminan con redirect() después de un POST.',delega:'Hereda la delegación de eventos de React.',modulo:'Divide el código por ruta y precarga los enlaces visibles.',router:'Navega entre páginas en el cliente sin recargar.',vdom:'Hereda la reconciliación de React.',unidir:'Hereda el flujo de React.',ssr:'Renderiza en el servidor y luego hidrata.',rsc:'El App Router usa Server Components por defecto.'},d:{islas:'Los componentes cliente dentro de Server Components funcionan como islas.',mvcs:'No impone MVC, pero se puede ordenar así.'}},
+    {id:'angular',nombre:'Angular',anio:2016,c:{template:'Plantillas HTML con {{ }} y directivas.',delega:'Los manejadores (click)="…" se registran por componente.',plantc:'Sus plantillas se compilan a instrucciones del DOM.',compo:'RxJS: observables que se transforman con pipe().',modulo:'Rutas con loadComponent: carga diferida estándar.',mvcc:'Componente (vista) y servicios: MVVM en la práctica.',enlace:'[(ngModel)] es enlace bidireccional.',di:'Su sistema de inyección de dependencias arma todos los servicios.',router:'Trae su propio enrutador.',senales:'Desde 2023: signal(), computed() y effect().'},d:{ssr:'Angular SSR renderiza en el servidor e hidrata.',unidir:'Con NgRx, una biblioteca aparte.',wc:'Angular Elements exporta componentes como Custom Elements.'}},
+    {id:'vue',nombre:'Vue',anio:2014,c:{template:'Plantillas HTML con {{ }} y directivas v-if, v-for.',plantc:'Sus plantillas se compilan a funciones de render.',plugins:'app.use(plugin), como $.fn en jQuery.',modulo:'defineAsyncComponent e import() en las rutas.',mvcc:'Nació como MVVM: el componente es el modelo de la vista.',enlace:'v-model es enlace bidireccional.',vdom:'Usa DOM virtual y reconciliación.',senales:'ref() y computed() son reactividad fina.'},d:{router:'Con Vue Router, oficial pero aparte.',unidir:'Con Pinia, oficial pero aparte.',ssr:'Con Nuxt, su metaframework.',wc:'defineCustomElement exporta Custom Elements.'}},
+    {id:'svelte',nombre:'SvelteKit',anio:2016,c:{sinestado:'Rutas del servidor que responden sin estado.',template:'Cada componente es HTML con {llaves}.',front:'El enrutado por archivos decide qué atiende cada URL.',sesion:'Lee cookies en el servidor con event.cookies.',prg:'Las form actions redirigen después de un POST.',feature:'use:enhance: el formulario funciona sin JavaScript y mejora si lo hay.',plantc:'Un compilador convierte las plantillas en código del DOM.',modulo:'Divide el código por ruta.',router:'Navega en el cliente sin recargar.',senales:'Svelte 5: $state y $derived (runes).',ssr:'Renderiza en el servidor e hidrata.'},d:{wc:'Puede compilar componentes como Custom Elements.',islas:'Se puede apagar el JavaScript por página (csr = false).'}},
+    {id:'solid',nombre:'Solid',anio:2021,c:{template:'JSX como React.',plantc:'JSX compilado a nodos reales, sin DOM virtual.',delega:'Delega los eventos comunes en el documento.',compo:'Componentes como funciones que corren una sola vez.',unidir:'Los datos bajan por props.',senales:'createSignal(): es su idea central.'},d:{modulo:'lazy() para cargar componentes.',router:'Con Solid Router, aparte.',ssr:'Con SolidStart, su metaframework.'}},
+    {id:'astro',nombre:'Astro',anio:2021,c:{sinestado:'Páginas que se sirven sin estado, muchas generadas de antemano.',template:'Archivos .astro: HTML con datos, renderizados en el servidor.',front:'El enrutado por archivos decide qué atiende cada URL.',modulo:'client:visible carga el JavaScript de una isla al verse.',islas:'Es su idea central: el HTML es estático salvo las islas.',ssr:'Genera HTML de antemano o por petición, e hidrata solo las islas.'},d:{wc:'Sus islas pueden ser Web Components.',vdom:'Si la isla es de React o Vue.',senales:'Si la isla es de Solid o Svelte.'}},
+    {id:'htmx',nombre:'HTMX',anio:2020,c:{sinestado:'Cada atributo hx- hace una petición HTTP normal.',programa:'El servidor tiene una ruta por cada fragmento que devuelve.',template:'El servidor arma los fragmentos con sus plantillas.',feature:'Mejora progresiva: los enlaces y formularios funcionan sin HTMX.',delega:'hx-trigger escucha eventos declarados en el HTML.',ajax:'Es la actualización parcial de 2005, con HTML en lugar de JSON.',htmlred:'Es su idea central: el servidor manda HTML y el navegador lo coloca.'},d:{front:'Depende del framework de servidor que lo acompañe.',prg:'hx-push-url y las redirecciones del servidor.',sesion:'Usa las cookies de sesión del servidor.'}},
+    {id:'laravel',nombre:'Laravel',anio:2011,c:{sinestado:'Cada petición arranca y termina sin memoria propia.',programa:'Cada controlador atiende una petición.',template:'Blade: plantillas con huecos para los datos.',front:'public/index.php es la única puerta de entrada.',mvcs:'Modelos Eloquent, controladores y vistas Blade.',sesion:'Sesiones con cookie listas de fábrica.',prg:'return redirect() después de guardar un formulario.',di:'Su contenedor de servicios inyecta las dependencias.'},d:{htmlred:'Con Livewire, HTML por la red.',ssr:'Con Inertia, un frontend de React o Vue renderizado en el servidor.'}},
+    {id:'jquery',nombre:'jQuery',anio:2006,c:{feature:'jQuery.support detectaba capacidades del navegador.',delega:'.on("click", "li", fn) delega en un contenedor.',ajax:'$.ajax y .load() piden y colocan sin recargar.',facade:'$() esconde el DOM de cada navegador.',fluida:'$("li").addClass("x").fadeIn() se encadena.',plugins:'$.fn.miPlugin extiende todos los objetos jQuery.'},d:{compo:'$.Deferred, la promesa antes de las promesas.',plantc:'Con Mustache o Handlebars aparte.'}}
+  ];
+  let fw=F[0],sel=null;
+  const fwBox=$('#c15m-fw');
+  F.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.nombre;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{fw=f;pintar();});fwBox.appendChild(b);f.btn=b;});
+  const partesBox=$('#c15m-partes');
+  PARTES.forEach(pa=>{const d=document.createElement('div');d.className='c15m-parte';
+    d.style.setProperty('--c15m-col','var('+pa.col+')');d.style.setProperty('--c15m-suave','var('+pa.col+'-s)');
+    d.innerHTML='<h4>Parte '+pa.n+' · '+pa.nombre+' <span>('+pa.anios+')</span></h4><div class="c15m-chips"></div>';
+    const chips=d.querySelector('.c15m-chips');
+    P.filter(p=>p.parte===pa.n).sort((a,b)=>a.anio-b.anio).forEach(p=>{const b=document.createElement('button');b.type='button';b.className='c15m-chip';
+      b.innerHTML='<b>'+p.anio+'</b>'+p.nombre;b.addEventListener('click',()=>{sel=p;pintar();});chips.appendChild(b);p.btn=b;});
+    partesBox.appendChild(d);pa.el=d;});
+  const NS='http://www.w3.org/2000/svg';
+  function svgEl(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e;}
+  function x(an){return 30+(an-1990)/(2025-1990)*580;}
+  function linea(est){const s=$('#c15m-linea');s.innerHTML='';
+    s.appendChild(svgEl('line',{x1:30,x2:610,y1:60,y2:60,style:'stroke:var(--line);stroke-width:2'}));
+    for(let a=1990;a<=2025;a+=5){s.appendChild(svgEl('line',{x1:x(a),x2:x(a),y1:56,y2:64,style:'stroke:var(--muted)'}));
+      s.appendChild(svgEl('text',{x:x(a),y:82,'text-anchor':'middle',style:'fill:var(--muted);font-size:12px'},a));}
+    const cuenta={};
+    P.forEach(p=>{const e=est(p);if(!e)return;const k=p.anio;cuenta[k]=(cuenta[k]||0)+1;const pa=PARTES[p.parte-1];
+      const c=svgEl('circle',{cx:x(p.anio),cy:60-cuenta[k]*11,r:5,style:'fill:'+(e==='c'?'var('+pa.col+')':'var(--card)')+';stroke:var('+pa.col+');stroke-width:1.6'});
+      c.appendChild(svgEl('title',{},p.anio+' · '+p.nombre));s.appendChild(c);});
+    s.appendChild(svgEl('line',{x1:x(fw.anio),x2:x(fw.anio),y1:6,y2:66,style:'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3'}));
+    s.appendChild(svgEl('text',{x:Math.min(x(fw.anio),560),y:14,'text-anchor':'middle',style:'fill:var(--ink);font-size:12px;font-weight:700'},fw.nombre+' ('+fw.anio+')'));
+  }
+  function estado(p){return fw.c[p.id]?'c':(fw.d[p.id]?'d':null);}
+  function pintar(){
+    F.forEach(f=>f.btn.setAttribute('aria-pressed',f===fw?'true':'false'));
+    P.forEach(p=>{const e=estado(p);p.btn.className='c15m-chip'+(e==='c'?' on':e==='d'?' debil':'')+(p===sel?' sel':'');
+      p.btn.setAttribute('aria-label',p.nombre+', '+p.anio+', capítulo '+p.cap+': '+(e==='c'?'central en '+fw.nombre:e==='d'?'disponible en '+fw.nombre:'no lo usa '+fw.nombre));});
+    linea(estado);
+    const cen=P.filter(p=>estado(p)==='c'),dis=P.filter(p=>estado(p)==='d');
+    const porParte=PARTES.map(pa=>cen.filter(p=>p.parte===pa.n).length);
+    const viejo=cen.slice().sort((a,b)=>a.anio-b.anio)[0];
+    const vacias=PARTES.filter((pa,i)=>porParte[i]===0).map(pa=>String(pa.n));
+    $('#c15m-out').innerHTML='<span class="big">'+fw.nombre+' ('+fw.anio+') tiene '+cen.length+' de '+P.length+' patrones como centrales y '+dis.length+' más disponibles.</span>'+
+      '<span>Por parte del curso: '+porParte.map((n,i)=>'parte '+(i+1)+': '+n).join(' · ')+'.</span>'+
+      '<span>El más viejo que hereda: '+viejo.nombre+' ('+viejo.anio+'), '+(fw.anio-viejo.anio)+' años antes de nacer '+fw.nombre+'.</span>'+
+      (vacias.length?'<span class="warn">No toma nada central de '+(vacias.length>1?'las partes '+vacias.slice(0,-1).join(', ')+' y '+vacias[vacias.length-1]:'la parte '+vacias[0])+'.</span>':'<span class="ok">Hereda algo de las cuatro partes del curso.</span>');
+    const det=$('#c15m-det');
+    if(!sel){det.innerHTML='<p>Haz clic en un patrón para ver de dónde viene y cómo se ve en '+fw.nombre+'.</p>';return;}
+    const e=estado(sel);
+    const quienes=F.filter(f=>f.c[sel.id]).map(f=>f.nombre);
+    det.innerHTML='<h5>'+sel.nombre+' · capítulo '+sel.cap+', hacia '+sel.anio+'</h5>'+
+      '<p><b>Qué problema resolvía:</b> '+sel.problema+'</p>'+
+      '<p><b>En '+fw.nombre+':</b> '+(e==='c'?fw.c[sel.id]:e==='d'?fw.d[sel.id]+' (no es el camino principal)':'no lo usa.')+'</p>'+
+      '<p><b>Central en:</b> '+(quienes.length?quienes.join(', '):'ninguno de estos frameworks')+'.</p>';
+  }
+  pintar();
+})();
+</script>
+</body>
+</html>

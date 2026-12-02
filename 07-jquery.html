@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jQuery · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="jquery">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 16</span><h1>jQuery y su época (2006)</h1><p class="lede">En 2006, cada navegador tenía su propio DOM, y una misma acción se escribía dos o tres veces. jQuery puso una sola cara delante de todos ellos: una función, `$()`, que devuelve un objeto cuyos métodos se encadenan. Este capítulo reconstruye la lista de tareas con ese estilo y muestra los tres patrones que dejó: la fachada, la interfaz fluida y los plugins.</p></header>
+<section><h2>Por qué existió: cada navegador con su propio DOM</h2><div class="prose"><p>El capítulo anterior terminó con la lista de tareas guardando sin recargar la página. Funcionaba, pero si miras el código con ojos de 2005 hay una trampa: ese código corría en un navegador. Para que corriera en todos, cada operación había que escribirla varias veces.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que viajas por cinco países y en cada uno el enchufe es distinto. Puedes cargar cinco cargadores, o puedes comprar un adaptador universal: tú enchufas siempre igual y el adaptador se encarga de cada pared. jQuery fue ese adaptador. El programador escribía una sola vez y la biblioteca se ocupaba de cada navegador.</p></div><div class="prose"><p>En 2005 convivían Internet Explorer 6, que usaba la gran mayoría de la gente, Firefox, Safari y Opera. El <b>DOM</b> (<i>Document Object Model</i>, modelo de objetos del documento), la interfaz con la que JavaScript lee y cambia la página, estaba estandarizado por el W3C desde 1998, pero cada navegador lo implementaba a su manera y con sus huecos. Unos ejemplos que cualquier programador de la época tenía anotados:</p><ul><li><b>Eventos.</b> Firefox, Safari y Opera usaban <code>addEventListener('click', fn)</code>, el estándar DOM nivel 2. Internet Explorer usaba <code>attachEvent('onclick', fn)</code>, con el prefijo <code>on</code>, y el objeto del evento no llegaba como argumento: había que leerlo de <code>window.event</code>. Explorer recién adoptó <code>addEventListener</code> en su versión 9, en 2011.</li><li><b>Ajax.</b> Internet Explorer 5 y 6 creaban la petición con <code>new ActiveXObject('Microsoft.XMLHTTP')</code>; los demás, con <code>new XMLHttpRequest()</code>.</li><li><b>Texto.</b> Para leer el texto de un elemento, Explorer tenía <code>innerText</code> y los demás <code>textContent</code>.</li><li><b>Transparencia.</b> Para dejar un elemento a medio ver, los demás usaban la propiedad CSS <code>opacity</code>; Explorer, un filtro propio, <code>filter: alpha(opacity=50)</code>.</li><li><b>Selección.</b> No había forma nativa de pedir «todos los <code>li</code> con la clase <code>hecha</code> dentro de <code>#tareas</code>». Había <code>getElementById</code> y <code>getElementsByTagName</code>, y el resto se recorría a mano. <code>getElementsByClassName</code> no llegó a Explorer hasta la versión 9.</li></ul><p>El capítulo 4 mostró la respuesta de la época: preguntar si el navegador tiene una capacidad antes de usarla. Pero escrito a mano en cada línea, eso llenaba el código de <code>if</code>. El 14 de enero de 2006, John Resig presentó en BarCamp, en Nueva York, una biblioteca que guardaba todos esos <code>if</code> en un solo lugar: <b>jQuery</b>. La versión 1.0 salió en agosto de ese año, con un lema que resumía la promesa: <i>write less, do more</i> (escribe menos, haz más).</p></div></section>
+<section><h2>El envoltorio: <code>$()</code> como fachada (<i>Facade</i>) sobre el DOM</h2><div class="prose"><p>Todo jQuery entra por una sola puerta: la función <code>jQuery</code>, que casi siempre se usa con su alias de un carácter, <code>$</code>. Le pasas un selector de CSS y te devuelve un objeto que envuelve a todos los elementos que coinciden:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">$('#tareas li.hecha')         // los li con clase hecha dentro de #tareas</span>
+<span class="ln">$(document.body)              // envuelve un elemento que ya tienes</span>
+<span class="ln">$('&lt;li&gt;Regar las plantas&lt;/li&gt;') // crea elementos a partir de HTML</span>
+<span class="ln">$(function () { /* ... */ })  // corre esto cuando el DOM esté listo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La misma función hace cuatro cosas según lo que recibe. Detrás de ella hay un motor de selectores, que desde jQuery 1.3 (2009) es una pieza aparte, Sizzle, y las ramas para cada navegador. Al programador no le llega nada de eso.</p><p>Ese es el patrón <b>fachada</b> (<i>Facade</i>): una interfaz simple delante de un subsistema complicado. Lo catalogaron en 1994 Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides en <i>Design Patterns</i>, el libro de la «banda de los cuatro» (<i>Gang of Four</i>, GoF). Los patrones de diseño en general, con su estructura y sus variantes, están en <a href="https://aaramirez.github.io/desarrollo-de-aplicaciones/temario.html" target="_blank" rel="noopener">Ingeniería de software</a>, en el capítulo «Patrones de diseño: creacionales y estructurales». Aquí interesa lo que la fachada hizo con la web.</p></div><figure class="fig fig-arquitectura" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 720 380" style="min-width:640px" role="img" aria-label="Arquitectura de la fachada de jQuery: arriba, el código de la aplicación hace una sola llamada, $('li').addClass('hecha'); en el medio, la función $ con su motor de selectores normaliza eventos, Ajax, texto y estilos; abajo, tres navegadores de 2006 con su propia forma de hacer cada cosa: Internet Explorer 6 con attachEvent, ActiveXObject, innerText y filter alpha; Firefox y Safari con addEventListener, XMLHttpRequest, textContent y opacity">
+<defs>
+<marker id="a7d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="a7d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">UNA LLAMADA ARRIBA · TRES DOM DISTINTOS ABAJO</text>
+<rect x="200" y="36" width="320" height="52" rx="8" class="caja"/>
+<text x="360" y="56" class="t t-s t-m" text-anchor="middle">el código de la aplicación</text>
+<text x="360" y="76" class="t t-mono" text-anchor="middle">$('li').addClass('hecha')</text>
+<path d="M360 90L360 118" class="ln s-apl" style="stroke-width:2" marker-end="url(#a7d1-a)"/>
+<rect x="110" y="122" width="500" height="74" rx="10" class="c-apl" style="stroke-width:2"/>
+<text x="360" y="146" class="t t-b k-apl" text-anchor="middle">La fachada: la función $ (jQuery)</text>
+<text x="360" y="166" class="t t-s" text-anchor="middle">motor de selectores · eventos normalizados · Ajax · estilos y animaciones</text>
+<text x="360" y="184" class="t t-s t-m" text-anchor="middle">decide qué rama usar según el navegador</text>
+<path d="M240 198L120 238" class="ln" marker-end="url(#a7d1-m)"/>
+<path d="M360 198L360 238" class="ln" marker-end="url(#a7d1-m)"/>
+<path d="M480 198L600 238" class="ln" marker-end="url(#a7d1-m)"/>
+<g>
+<rect x="10" y="242" width="226" height="120" rx="8" class="caja"/>
+<text x="123" y="264" class="t t-s t-b" text-anchor="middle">Internet Explorer 6</text>
+<text x="22" y="288" class="t t-s t-mono">attachEvent('onclick')</text>
+<text x="22" y="306" class="t t-s t-mono">new ActiveXObject(…)</text>
+<text x="22" y="324" class="t t-s t-mono">el.innerText</text>
+<text x="22" y="342" class="t t-s t-mono">filter: alpha(opacity=50)</text>
+</g>
+<g>
+<rect x="247" y="242" width="226" height="120" rx="8" class="caja"/>
+<text x="360" y="264" class="t t-s t-b" text-anchor="middle">Firefox 1.5</text>
+<text x="259" y="288" class="t t-s t-mono">addEventListener('click')</text>
+<text x="259" y="306" class="t t-s t-mono">new XMLHttpRequest()</text>
+<text x="259" y="324" class="t t-s t-mono">el.textContent</text>
+<text x="259" y="342" class="t t-s t-mono">opacity: 0.5</text>
+</g>
+<g>
+<rect x="484" y="242" width="226" height="120" rx="8" class="caja"/>
+<text x="597" y="264" class="t t-s t-b" text-anchor="middle">Safari 2</text>
+<text x="496" y="288" class="t t-s t-mono">addEventListener('click')</text>
+<text x="496" y="306" class="t t-s t-mono">new XMLHttpRequest()</text>
+<text x="496" y="324" class="t t-s t-mono">el.textContent</text>
+<text x="496" y="342" class="t t-s t-mono">opacity: 0.5</text>
+</g>
+<text x="360" y="376" class="t t-xs t-m" text-anchor="middle">eventos · Ajax · texto · transparencia, en el mismo orden en las tres cajas</text>
+</svg></div><figcaption><b>La fachada de jQuery.</b> Arriba, el código de la aplicación hace una sola llamada: <code>$('li').addClass('hecha')</code>. En el medio, la fachada: la función <code>$</code> con su motor de selectores, que recibe la llamada y decide qué hacer en cada navegador. Abajo, tres navegadores de 2006, cada uno con su propia forma de hacer lo mismo: eventos con <code>attachEvent</code> o <code>addEventListener</code>, Ajax con <code>ActiveXObject</code> o <code>XMLHttpRequest</code>, transparencia con <code>filter</code> u <code>opacity</code>. Las flechas grises bajan de la fachada a cada navegador: el código de arriba nunca las ve.</figcaption></figure><div class="prose"><p>El objeto que devuelve <code>$()</code> se llama <b>objeto jQuery</b> o <b>envoltorio</b> (<i>wrapper</i>). Es parecido a un arreglo: tiene <code>length</code> y los elementos en las posiciones 0, 1, 2…, pero no es un arreglo, porque sus métodos vienen de jQuery. Y trabaja con <b>conjuntos</b>: <code>$('li').addClass('hecha')</code> agrega la clase a todos los <code>li</code>, sin escribir un bucle. A eso se le llama <b>iteración implícita</b> (<i>implicit iteration</i>).</p><p>Hay una asimetría que conviene conocer. Los métodos que <b>escriben</b> actúan sobre todos los elementos del conjunto: <code>$('li').css('color', 'red')</code> pinta todos. Los que <b>leen</b> casi siempre devuelven el valor del primero: <code>$('li').attr('data-id')</code> da el del primer <code>li</code>. La excepción es <code>.text()</code>, que devuelve el texto de todos juntos.</p><p>Un detalle más que importa: si el selector no encuentra nada, <code>$()</code> devuelve un envoltorio vacío, con <code>length</code> 0, y todos los métodos funcionan sin hacer nada. No hay error. Es cómodo, porque no hace falta preguntar «¿existe?» antes de cada operación, y es peligroso, porque un error de tipeo en el selector pasa en silencio.</p></div></section>
+<section><h2>La interfaz fluida: cada método devuelve el mismo objeto y las operaciones se encadenan</h2><div class="prose"><p>Mira esta línea, que se volvió la firma de jQuery:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">$('li').addClass('nueva').fadeIn();</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>$('li')</code> devuelve un envoltorio. <code>addClass('nueva')</code> agrega la clase y, en lugar de devolver nada, devuelve <b>el mismo envoltorio</b>. Por eso se le puede pedir <code>fadeIn()</code> a continuación. Cada método que modifica termina con <code>return this;</code>, y la siguiente llamada se hace sobre lo que devolvió la anterior.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una bandeja que pasa por una cocina. El primer cocinero pone el arroz y la empuja al siguiente; el segundo agrega la carne y la empuja; el tercero la decora. Nadie se queda con la bandeja: cada uno trabaja sobre ella y la pasa. En una interfaz fluida, la bandeja es el objeto y cada método es un cocinero.</p></div><div class="prose"><p>Martin Fowler y Eric Evans le pusieron nombre a este estilo en diciembre de 2005: <b>interfaz fluida</b> (<i>fluent interface</i>). También se lo llama <b>encadenamiento de métodos</b> (<i>method chaining</i>). La idea es que el código se lea como una frase: «toma los <code>li</code>, agrégales la clase <code>nueva</code>, hazlos aparecer».</p></div><figure class="fig fig-flujo" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 414" style="min-width:660px" role="img" aria-label="Flujo de una cadena de jQuery. Arriba, $('li').addClass('nueva').fadeIn(): el primer paso crea el envoltorio número 1 con tres li; addClass y fadeIn devuelven this, el mismo envoltorio número 1. Abajo, en ámbar, $('li').filter('.hecha').end(): filter devuelve un envoltorio nuevo, el número 2, con un solo li y prevObject apuntando al 1; end devuelve el envoltorio 1">
+<defs>
+<marker id="a7d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="a7d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+<marker id="a7d2-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-fis"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">CADA MÉTODO RECIBE LO QUE DEVOLVIÓ EL ANTERIOR</text>
+
+<rect x="20" y="40" width="190" height="38" rx="8" class="caja"/><text x="115" y="64" class="t t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> $('li')</text>
+<path d="M212 59L268 59" class="ln" marker-end="url(#a7d2-m)"/>
+<rect x="272" y="40" width="220" height="38" rx="8" class="caja"/><text x="382" y="64" class="t t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> .addClass('nueva')</text>
+<path d="M494 59L550 59" class="ln" marker-end="url(#a7d2-m)"/>
+<rect x="554" y="40" width="186" height="38" rx="8" class="caja"/><text x="647" y="64" class="t t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> .fadeIn()</text>
+<rect x="20" y="96" width="190" height="78" rx="8" class="c-tra"/>
+<text x="115" y="116" class="t t-s t-b k-tra" text-anchor="middle">envoltorio #1</text>
+<text x="115" y="136" class="t t-s t-mono" text-anchor="middle">length: 3</text>
+<text x="115" y="156" class="t t-s t-mono" text-anchor="middle">[li, li, li]</text>
+<rect x="272" y="96" width="220" height="78" rx="8" class="c-tra"/>
+<text x="382" y="116" class="t t-s t-b k-tra" text-anchor="middle">devuelve this → #1</text>
+<text x="382" y="136" class="t t-s" text-anchor="middle">el mismo objeto,</text>
+<text x="382" y="156" class="t t-s" text-anchor="middle">ahora con la clase nueva</text>
+<rect x="554" y="96" width="186" height="78" rx="8" class="c-tra"/>
+<text x="647" y="116" class="t t-s t-b k-tra" text-anchor="middle">devuelve this → #1</text>
+<text x="647" y="136" class="t t-s" text-anchor="middle">programa la animación</text>
+<text x="647" y="156" class="t t-s" text-anchor="middle">y sigue la cadena</text>
+<path d="M212 135L268 135" class="ln s-tra" style="stroke-width:2" marker-end="url(#a7d2-t)"/>
+<path d="M494 135L550 135" class="ln s-tra" style="stroke-width:2" marker-end="url(#a7d2-t)"/>
+<text x="380" y="198" class="t t-s t-m" text-anchor="middle">Los métodos que modifican terminan con «return this»: el objeto pasa de mano en mano.</text>
+
+<line x1="20" y1="216" x2="740" y2="216" class="ln ln-d"/>
+<text x="20" y="240" class="t t-xs t-b k-fis">LOS QUE FILTRAN DEVUELVEN UNO NUEVO, QUE RECUERDA AL ANTERIOR</text>
+<rect x="20" y="254" width="190" height="38" rx="8" class="caja"/><text x="115" y="278" class="t t-mono" text-anchor="middle">$('li')</text>
+<path d="M212 273L268 273" class="ln" marker-end="url(#a7d2-m)"/>
+<rect x="272" y="254" width="220" height="38" rx="8" class="caja"/><text x="382" y="278" class="t t-mono" text-anchor="middle">.filter('.hecha')</text>
+<path d="M494 273L550 273" class="ln" marker-end="url(#a7d2-m)"/>
+<rect x="554" y="254" width="186" height="38" rx="8" class="caja"/><text x="647" y="278" class="t t-mono" text-anchor="middle">.end()</text>
+<rect x="20" y="308" width="190" height="62" rx="8" class="c-tra"/>
+<text x="115" y="330" class="t t-s t-b k-tra" text-anchor="middle">envoltorio #1</text>
+<text x="115" y="350" class="t t-s t-mono" text-anchor="middle">length: 3</text>
+<rect x="272" y="308" width="220" height="62" rx="8" class="c-fis" style="stroke-width:2"/>
+<text x="382" y="330" class="t t-s t-b k-fis" text-anchor="middle">envoltorio #2 (nuevo)</text>
+<text x="382" y="350" class="t t-s t-mono" text-anchor="middle">length: 1 · prevObject: #1</text>
+<rect x="554" y="308" width="186" height="62" rx="8" class="c-tra"/>
+<text x="647" y="330" class="t t-s t-b k-tra" text-anchor="middle">devuelve #1</text>
+<text x="647" y="350" class="t t-s" text-anchor="middle">el que guardó prevObject</text>
+<path d="M330 372C330 394 140 394 120 374" class="ln s-fis ln-d" style="stroke-width:1.6" marker-end="url(#a7d2-f)"/>
+<text x="226" y="408" class="t t-xs k-fis" text-anchor="middle">prevObject</text>
+</svg></div><figcaption><b>Qué pasa de un método al siguiente.</b> De izquierda a derecha, la cadena <code>$('li').addClass('nueva').fadeIn()</code> y, debajo de cada paso, el objeto que devuelve. ① <code>$('li')</code> crea un envoltorio con los tres <code>li</code> de la lista (<code>length: 3</code>). ② <code>addClass</code> recorre los tres, les agrega la clase y devuelve <code>this</code>: el mismo envoltorio, con el mismo número de identidad. ③ <code>fadeIn</code> programa la animación y vuelve a devolver <code>this</code>. Abajo, en ámbar, el caso distinto: <code>filter('.hecha')</code> no devuelve el mismo objeto sino uno nuevo, con un solo <code>li</code>, que guarda en <code>prevObject</code> al anterior; <code>.end()</code> vuelve a él.</figcaption></figure><div class="prose"><p>No todos los métodos devuelven el mismo objeto. Los que <b>recorren</b> o <b>filtran</b>, como <code>find</code>, <code>filter</code>, <code>children</code> o <code>parent</code>, devuelven un envoltorio nuevo con otros elementos. Ese nuevo objeto guarda una referencia al anterior en una propiedad, <code>prevObject</code>, y el método <code>.end()</code> vuelve a él. Así se puede bajar y subir dentro de una misma cadena:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">$('#tareas li')</span>
+<span class="ln">  .filter('.hecha').addClass('tachada')   // solo las hechas</span>
+<span class="ln">  .end()                                  // de vuelta a todos los li</span>
+<span class="ln">  .attr('role', 'listitem');              // a todos</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las cadenas largas tienen su precio. Cuando algo falla en el paso cinco de una cadena de ocho, el depurador muestra una sola línea, y como un conjunto vacío no da error, un filtro que no encontró nada deja sin efecto todo lo que sigue. La regla práctica de la época era cortar la cadena en una variable cuando pasaba de tres o cuatro pasos.</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Constructor de cadenas: arma <code>$('li').addClass('x').fadeIn()</code> y mira el objeto que pasa de un método al siguiente</h3></div><p class="hint">Agrega métodos a la cadena con los botones y mira, debajo, la caja de cada paso: cuántos elementos lleva, su número de identidad (#1, #2…) y si es el mismo objeto que el paso anterior. Los <code>li</code> de la lista de la derecha cambian a medida que corres la cadena. Prueba <code>filter('.hecha')</code> y después <code>end()</code>: ¿qué número de identidad aparece? Prueba un selector que no exista, como <code>$('lu')</code>, y sigue encadenando: ¿hay algún error?</p><style>
+[id="07-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="07-lab-1"] .a7l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="07-lab-1"] .a7l1-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+[id="07-lab-1"] .a7l1-cod{font:500 .9rem var(--f-mono);background:var(--paper);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;line-height:1.5;min-height:2.6em}
+[id="07-lab-1"] .a7l1-cod .met{color:var(--c-tra)}
+[id="07-lab-1"] .a7l1-cod .act{background:var(--warm-soft);border-radius:4px}
+[id="07-lab-1"] .a7l1-pasos{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+[id="07-lab-1"] .a7l1-paso{border:1.5px solid var(--line);border-radius:8px;padding:6px 9px;font:500 .78rem var(--f-mono);background:var(--card);min-width:118px;display:grid;gap:2px}
+[id="07-lab-1"] .a7l1-paso b{font-family:var(--f-display);font-size:.8rem}
+[id="07-lab-1"] .a7l1-paso.mismo{border-color:var(--c-tra)}
+[id="07-lab-1"] .a7l1-paso.nuevo{border-color:var(--c-fis)}
+[id="07-lab-1"] .a7l1-paso.error{border-color:var(--c-apl);color:var(--c-apl)}
+[id="07-lab-1"] .a7l1-paso.valor{border-color:var(--muted)}
+[id="07-lab-1"] .a7l1-paso.vivo{box-shadow:0 0 0 3px var(--accent-soft)}
+[id="07-lab-1"] .a7l1-et{font:700 .66rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="07-lab-1"] .mismo .a7l1-et{color:var(--c-tra)} [id="07-lab-1"] .nuevo .a7l1-et{color:var(--c-fis)}
+[id="07-lab-1"] .a7l1-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="07-lab-1"] .a7l1-lista li{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:500 .92rem var(--f-body);background:var(--card);transition:opacity .35s ease}
+[id="07-lab-1"] .a7l1-lista li.hecha{color:var(--muted);text-decoration:line-through}
+[id="07-lab-1"] .a7l1-lista li.x{background:var(--accent-soft);border-color:var(--accent)}
+[id="07-lab-1"] .a7l1-lista li .a7l1-cls{float:right;font:500 .72rem var(--f-mono);color:var(--muted)}
+[id="07-lab-1"] .a7l1-sel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@media (prefers-reduced-motion: reduce){[id="07-lab-1"] .a7l1-lista li{transition:none}}
+</style>
+<div class="a7l1-sel">
+  <label for="a7l1-q" class="a7l1-rot" style="margin:0">Empieza con</label>
+  <select id="a7l1-q" style="width:auto">
+    <option value="li">$('li')</option>
+    <option value="li.hecha">$('li.hecha')</option>
+    <option value="#tarea-3">$('#tarea-3')</option>
+    <option value="lu">$('lu')  (error de tipeo)</option>
+  </select>
+</div>
+<div>
+  <span class="a7l1-rot">Agrega un método a la cadena</span>
+  <div class="btns" id="a7l1-mets">
+    <button type="button" data-m="addClass('x')">.addClass('x')</button>
+    <button type="button" data-m="removeClass('hecha')">.removeClass('hecha')</button>
+    <button type="button" data-m="filter('.hecha')">.filter('.hecha')</button>
+    <button type="button" data-m="first()">.first()</button>
+    <button type="button" data-m="end()">.end()</button>
+    <button type="button" data-m="hide()">.hide()</button>
+    <button type="button" data-m="fadeIn()">.fadeIn()</button>
+    <button type="button" data-m="text()">.text()</button>
+  </div>
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="a7l1-run">Correr la cadena</button>
+  <button type="button" id="a7l1-undo">Quitar el último</button>
+  <button type="button" id="a7l1-clear">Vaciar</button>
+  <button type="button" id="a7l1-ej">Ejemplo: $('li').addClass('x').fadeIn()</button>
+</div>
+<div class="a7l1-dos">
+  <div>
+    <span class="a7l1-rot">La cadena</span>
+    <div class="a7l1-cod" id="a7l1-cod" aria-live="polite"></div>
+    <span class="a7l1-rot" style="margin-top:12px">Lo que devuelve cada paso</span>
+    <div class="a7l1-pasos" id="a7l1-pasos"></div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--c-tra)"></i>el mismo objeto que el paso anterior</span><span><i style="background:var(--c-fis)"></i>un objeto nuevo</span><span><i style="background:var(--c-apl)"></i>error</span></div>
+  </div>
+  <div>
+    <span class="a7l1-rot">La lista (el resultado en la página)</span>
+    <ul class="a7l1-lista" id="a7l1-lista"></ul>
+  </div>
+</div>
+<div class="readout texto" id="a7l1-out" aria-live="polite"></div>
+<p class="hint">El laboratorio usa un mini-jQuery propio de unas 80 líneas que imita estos ocho métodos; no es jQuery.</p></div><div class="prose"><p>La interfaz fluida sobrevivió a jQuery y hoy está en muchos lugares: en D3, la biblioteca de gráficos (<code>d3.select('svg').append('rect').attr('width', 40)</code>); en Cypress, para pruebas de interfaz (<code>cy.get('li').first().click()</code>); en los constructores de consultas SQL como Knex (<code>knex('tareas').where('hecha', false).orderBy('id')</code>); en las aserciones de Chai (<code>expect(lista).to.have.length(3)</code>); y, como verás en el capítulo 8, en <code>_.chain</code> de Underscore y en el <code>.then</code> de las promesas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>La fachada y la cadena en el sitio de jQuery</h3></div><p>El sitio oficial de jQuery carga jQuery, así que puedes usarlo desde la consola de las herramientas de desarrollador (<i>DevTools</i>) sin instalar nada. Solo vas a leer; nada de lo que hagas sale de tu navegador.</p><ol class="steps"><li><span>Abre https://jquery.com y abre las DevTools (F12, o Cmd+Opción+I en macOS). Ve a la pestaña <b>Consola</b> (<i>Console</i>).</span></li><li><span>Escribe <code>jQuery.fn.jquery</code> y pulsa Enter: es la versión que carga el sitio.</span></li><li><span>Escribe <code>$('a').length</code> y después <code>document.querySelectorAll('a').length</code>. Compara.</span></li><li><span>Escribe <code>var c = $('a');</code> y luego <code>c === c.addClass('prueba')</code>.</span></li><li><span>Escribe <code>$('a') === $('a')</code>.</span></li><li><span>Escribe <code>$('no-existe').addClass('x').length</code>.</span></li><li><span>Escribe <code>c.filter('[href^="https"]').end() === c</code>.</span></li></ol><p><b>Qué observar:</b> el número de enlaces es el mismo por las dos vías, porque hoy jQuery usa <code>querySelectorAll</code> por dentro. El paso 4 da <code>true</code>: <code>addClass</code> devolvió el mismo objeto, y por eso se puede encadenar. El paso 5 da <code>false</code>: cada llamada a <code>$()</code> crea un envoltorio nuevo, aunque envuelva los mismos elementos. El paso 6 da <code>0</code> y ningún error: la cadena sobre un conjunto vacío no hace nada, en silencio. El paso 7 da <code>true</code>: <code>end()</code> devolvió el envoltorio que <code>filter</code> guardó en <code>prevObject</code>. La versión del paso 2 puede ser más nueva que la de este capítulo.</p></div></section>
+<section><h2>Eventos, animaciones y <code>$.ajax</code></h2><div class="prose"><p>Con la fachada y la cadena, jQuery resolvió las tres cosas que más diferencias tenían entre navegadores.</p><p><b>Eventos.</b> <code>$('#tareas').on('click', fn)</code> registra el manejador con <code>addEventListener</code> o con <code>attachEvent</code>, según el navegador, y le pasa siempre un objeto de evento <b>normalizado</b>: con <code>e.target</code>, <code>e.preventDefault()</code> y <code>e.stopPropagation()</code> en todos lados, aunque en Explorer se llamaran de otra forma. Además, <code>.on</code> acepta un selector como segundo argumento, y entonces hace <b>delegación de eventos</b> (<i>event delegation</i>), la técnica del capítulo 5: un solo manejador en la lista atiende los clics de todos sus <code>li</code>, también los que se agreguen después. <code>$(fn)</code> corre <code>fn</code> cuando el DOM está listo para usarse, el evento que hoy se llama <code>DOMContentLoaded</code>.</p><p><b>Animaciones.</b> <code>.fadeIn()</code>, <code>.fadeOut()</code>, <code>.slideUp()</code> y el general <code>.animate({ opacity: 0.5 }, 400)</code> cambiaban un estilo en línea poco a poco con un temporizador, decenas de veces por segundo, y usaban <code>opacity</code> o el filtro de Explorer según el caso. Las animaciones de un mismo elemento se ponían en una <b>cola</b> y se ejecutaban una tras otra, de modo que <code>.fadeOut().fadeIn()</code> hacía primero una y después la otra. Hoy eso lo hacen las transiciones de CSS y la <i>Web Animations API</i> (<code>elemento.animate()</code>), en el navegador y sin temporizadores de JavaScript.</p><p><b>Ajax.</b> <code>$.ajax</code> envolvía las dos formas de crear la petición, los cinco valores de <code>readyState</code> del capítulo 6 y la lectura de la respuesta. Para la lista de tareas, contra la API del curso (<code>/api/v1/tareas</code>, que devuelve el sobre <code>{ "data": ... }</code>), el código de la época quedaba así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">$(function () {</span>
+<span class="ln">  var $lista = $('#tareas');</span>
+<span class="ln"></span>
+<span class="ln">  function pintar(tareas) {</span>
+<span class="ln">    $lista.empty();</span>
+<span class="ln">    $.each(tareas, function (i, t) {</span>
+<span class="ln">      $('&lt;li&gt;')</span>
+<span class="ln">        .text(t.titulo)</span>
+<span class="ln">        .attr('data-id', t.id)</span>
+<span class="ln">        .toggleClass('hecha', t.hecha)</span>
+<span class="ln">        .appendTo($lista);</span>
+<span class="ln">    });</span>
+<span class="ln">  }</span>
+<span class="ln"></span>
+<span class="ln">  $.getJSON('/api/v1/tareas').done(function (r) { pintar(r.data); });</span>
+<span class="ln"></span>
+<span class="ln">  $lista.on('click', 'li', function () {      // delegación: un solo manejador</span>
+<span class="ln">    $(this).toggleClass('hecha');</span>
+<span class="ln">  });</span>
+<span class="ln"></span>
+<span class="ln">  $('#nueva').on('submit', function (e) {</span>
+<span class="ln">    e.preventDefault();</span>
+<span class="ln">    $.ajax({</span>
+<span class="ln">      url: '/api/v1/tareas',</span>
+<span class="ln">      method: 'POST',</span>
+<span class="ln">      contentType: 'application/json',</span>
+<span class="ln">      data: JSON.stringify({ titulo: $('#titulo').val() })   // «Regar las plantas»</span>
+<span class="ln">    }).done(function (r) {</span>
+<span class="ln">      $('&lt;li&gt;').text(r.data.titulo).hide().appendTo($lista).fadeIn();</span>
+<span class="ln">    });</span>
+<span class="ln">  });</span>
+<span class="ln">});</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 32 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en la última línea: crea un <code>li</code>, le pone el texto, lo esconde, lo agrega a la lista y lo hace aparecer, todo en una cadena. Para la versión del capítulo 6 hacían falta unas cuarenta líneas; aquí, la lógica completa entra en una pantalla.</p></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:660px" role="img" aria-label="Diagrama de secuencia de agregar Regar las plantas con $.ajax. Participantes: el formulario, la cadena de jQuery, el objeto jqXHR y la API. 1, el envío llega al manejador de on submit, que llama a preventDefault. 2, $.ajax crea la petición y devuelve un jqXHR pendiente. 3, viaja POST /api/v1/tareas con el título. 4, la API responde 201 Created con el sobre data. 5, el jqXHR pasa a resuelto y llama a done. 6, la cadena crea el li y lo hace aparecer con fadeIn. A la derecha, los tres estados: pendiente, resuelto y rechazado">
+<defs>
+<marker id="a7d4-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-red"/></marker>
+<marker id="a7d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+<marker id="a7d4-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+</defs>
+<rect x="10" y="20" width="120" height="40" rx="8" class="caja"/><text x="70" y="45" class="t t-s t-b" text-anchor="middle">Formulario</text>
+<rect x="160" y="20" width="140" height="40" rx="8" class="caja"/><text x="230" y="45" class="t t-s t-b" text-anchor="middle">Cadena de jQuery</text>
+<rect x="330" y="20" width="130" height="40" rx="8" class="caja"/><text x="395" y="45" class="t t-s t-b" text-anchor="middle">jqXHR</text>
+<rect x="490" y="20" width="110" height="40" rx="8" class="caja"/><text x="545" y="45" class="t t-s t-b" text-anchor="middle">API</text>
+<line x1="70" y1="60" x2="70" y2="400" class="vida"/>
+<line x1="230" y1="60" x2="230" y2="400" class="vida"/>
+<line x1="395" y1="60" x2="395" y2="400" class="vida"/>
+<line x1="545" y1="60" x2="545" y2="400" class="vida"/>
+<path d="M70 92L226 92" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#a7d4-a)"/>
+<text x="148" y="84" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> submit</text>
+<text x="148" y="108" class="t t-xs t-m" text-anchor="middle">preventDefault()</text>
+<path d="M230 140L391 140" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#a7d4-a)"/>
+<text x="312" y="132" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> $.ajax({…})</text>
+<rect x="355" y="150" width="80" height="22" rx="4" class="c-fis"/><text x="395" y="165" class="t t-xs k-fis" text-anchor="middle">pendiente</text>
+<path d="M395 196L541 196" class="ln s-red" style="stroke-width:1.8" marker-end="url(#a7d4-r)"/>
+<text x="470" y="188" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> POST /api/v1/tareas</text>
+<text x="470" y="212" class="t t-xs t-m t-mono" text-anchor="middle">{"titulo":"Regar las plantas"}</text>
+<path d="M545 254L399 254" class="ln s-red" style="stroke-width:1.8" marker-end="url(#a7d4-r)"/>
+<text x="470" y="246" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">④</tspan> 201 Created</text>
+<text x="470" y="270" class="t t-xs t-m t-mono" text-anchor="middle">{"data":{"id":4,…}}</text>
+<rect x="355" y="282" width="80" height="22" rx="4" class="c-enl"/><text x="395" y="297" class="t t-xs k-enl" text-anchor="middle">resuelto</text>
+<path d="M395 328L234 328" class="ln s-enl" style="stroke-width:1.8" marker-end="url(#a7d4-e)"/>
+<text x="312" y="320" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">⑤</tspan> .done(fn)</text>
+<path d="M230 366L74 366" class="ln s-apl" style="stroke-width:1.8" marker-end="url(#a7d4-a)"/>
+<text x="150" y="358" class="t t-s" text-anchor="middle"><tspan style="font-family:var(--f-display)">⑥</tspan> $('&lt;li&gt;')…fadeIn()</text>
+<text x="150" y="384" class="t t-xs t-m" text-anchor="middle">la tarea aparece</text>
+<rect x="616" y="80" width="140" height="200" rx="8" class="caja"/>
+<text x="686" y="102" class="t t-xs t-b t-m" text-anchor="middle">ESTADOS DEL jqXHR</text>
+<rect x="636" y="116" width="100" height="28" rx="5" class="c-fis"/><text x="686" y="135" class="t t-s k-fis" text-anchor="middle">pendiente</text>
+<path d="M670 146L650 184" class="ln"/><path d="M702 146L722 184" class="ln"/>
+<rect x="622" y="188" width="62" height="28" rx="5" class="c-enl"/><text x="653" y="207" class="t t-xs k-enl" text-anchor="middle">resuelto</text>
+<rect x="688" y="188" width="62" height="28" rx="5" class="c-apl"/><text x="719" y="207" class="t t-xs k-apl" text-anchor="middle">rechazado</text>
+<text x="653" y="234" class="t t-xs t-mono" text-anchor="middle">done</text>
+<text x="719" y="234" class="t t-xs t-mono" text-anchor="middle">fail</text>
+<text x="686" y="258" class="t t-xs t-m" text-anchor="middle">una sola vez,</text>
+<text x="686" y="272" class="t t-xs t-m" text-anchor="middle">sin vuelta atrás</text>
+</svg></div><figcaption><b>Agregar «Regar las plantas» con <code>$.ajax</code>.</b> Cuatro participantes de izquierda a derecha: el formulario, la cadena de jQuery, el objeto <code>jqXHR</code> que devuelve <code>$.ajax</code> y la API. ① El envío del formulario llega al manejador registrado con <code>.on('submit')</code>, que llama a <code>preventDefault</code>. ② <code>$.ajax</code> crea la petición con el objeto que tenga el navegador y devuelve enseguida un <code>jqXHR</code> en estado pendiente. ③ La petición <code>POST /api/v1/tareas</code> viaja con el JSON <code>{"titulo": "Regar las plantas"}</code>. ④ La API responde <code>201 Created</code> con el sobre <code>{"data": {...}}</code>. ⑤ El <code>jqXHR</code> pasa a resuelto y llama a los manejadores de <code>.done</code>. ⑥ La cadena crea el <code>li</code> y lo hace aparecer con <code>fadeIn</code>. A la derecha, los tres estados posibles del <code>jqXHR</code>: pendiente, resuelto (<code>done</code>) y rechazado (<code>fail</code>).</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La lista de tareas con un mini-jQuery</h3></div><p>El código de ejemplo del curso trae la lista escrita al estilo jQuery sobre <code>mini-jquery.js</code>, un mini-jQuery propio de unas 200 líneas que imita una parte pequeña de su API, y la misma lista con jQuery real y en JavaScript actual. Descarga <code>tareas-ejemplo.zip</code> de https://aaramirez.github.io/aplicaciones-web/tareas-ejemplo.zip, descomprímelo y abre una terminal en la carpeta del capítulo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap07-jquery</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap07-jquery</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre http://localhost:8000 y la Consola de las DevTools.</span></li><li><span>Escribe <code>$('li').addClass('marcada').text()</code>.</span></li><li><span>Escribe <code>$('li') === $('li').addClass('x')</code> y después <code>var c = $('li'); c === c.addClass('x')</code>.</span></li><li><span>Escribe <code>$.fn.resaltar</code> y luego <code>$('li').resaltar()</code>.</span></li><li><span>Abre la pestaña <b>Red</b> (<i>Network</i>), agrega «Regar las plantas» con el formulario y mira la petición <code>POST</code> y su respuesta.</span></li><li><span>Abre <code>app.js</code> y <code>moderno.js</code> en tu editor, lado a lado. Detén el servidor con Ctrl+C.</span></li></ol><p><b>Qué observar:</b> el paso 2 devuelve el texto de todas las tareas juntas, porque <code>.text()</code> como lectura une el texto de todo el conjunto, y las tareas quedan marcadas. En el paso 3, la primera comparación es <code>false</code> (cada <code>$()</code> crea un envoltorio) y la segunda es <code>true</code>: el encadenamiento. En el paso 4, <code>$.fn.resaltar</code> es la función que agregó el plugin <code>jquery.resaltar.js</code>, y todas las colecciones la tienen. En Red, la petición va a <code>/api/v1/tareas</code>, vuelve con <code>201</code> y el sobre <code>{"data": {...}}</code>. Si quieres ver jQuery de verdad, abre http://localhost:8000/index-jquery.html (necesita internet para bajar jQuery del CDN).</p></div></section>
+<section><h2>Los plugins (<code>$.fn</code>): extender un objeto compartido</h2><div class="prose"><p>jQuery traía lo común, pero cada proyecto necesitaba algo más: un selector de fechas, un carrusel, validar un formulario. En lugar de meterlo todo en la biblioteca, jQuery dejó una puerta para que cualquiera le agregara métodos: <code>$.fn</code>.</p><p><code>$.fn</code> es otro nombre de <code>jQuery.prototype</code>, el <b>prototipo</b> (<i>prototype</i>) del que heredan todos los envoltorios. Cómo funcionan los prototipos en JavaScript está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulo 4, «Objetos y prototipos»; aquí basta la consecuencia: todo método que se agregue a <code>$.fn</code> aparece en todos los envoltorios, los que ya existen y los que se creen después. Un plugin para tachar tareas cabe en cinco líneas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(function ($) {</span>
+<span class="ln">  $.fn.tachar = function (opciones) {</span>
+<span class="ln">    var o = $.extend({ color: 'gray' }, opciones);    // valores por omisión</span>
+<span class="ln">    return this.each(function () {                      // return this: la cadena sigue</span>
+<span class="ln">      $(this).css({ 'text-decoration': 'line-through', color: o.color });</span>
+<span class="ln">    });</span>
+<span class="ln">  };</span>
+<span class="ln">})(jQuery);</span>
+<span class="ln"></span>
+<span class="ln">$('#tareas li.hecha').tachar().attr('aria-label', 'tarea hecha');</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ese código muestra las tres convenciones de un buen plugin de la época. Devuelve <code>this</code> (aquí, lo que devuelve <code>this.each</code>, que es el mismo envoltorio), para no romper la cadena. Recibe opciones y las mezcla con valores por omisión usando <code>$.extend</code>. Y va dentro de una función que se invoca a sí misma y recibe <code>jQuery</code> como <code>$</code>, para funcionar aunque otra biblioteca haya ocupado el nombre <code>$</code>; ese envoltorio, el patrón módulo, es el tema del capítulo 9.</p></div><figure class="fig fig-esquema" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 720 340" style="min-width:620px" role="img" aria-label="Esquema del prototipo compartido de jQuery: tres envoltorios, $('li') con tres elementos, $('#nueva') con un formulario y $('p') vacío, guardan solo sus elementos y su length; los tres apuntan con una línea punteada al mismo objeto, jQuery.prototype, también llamado $.fn, donde están addClass, on, fadeIn, attr y each. Un plugin agregó tachar a ese objeto y por eso los tres lo tienen; si otro plugin define tachar, pisa al primero">
+<defs>
+<marker id="a7d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="20" y="22" class="t t-xs t-b t-m">LOS ENVOLTORIOS GUARDAN ELEMENTOS · LOS MÉTODOS VIVEN EN UN SOLO OBJETO</text>
+<rect x="20" y="44" width="250" height="62" rx="8" class="caja"/>
+<text x="34" y="66" class="t t-mono t-b">$('li')</text>
+<text x="34" y="88" class="t t-s t-mono">0: li · 1: li · 2: li · length: 3</text>
+<rect x="20" y="126" width="250" height="62" rx="8" class="caja"/>
+<text x="34" y="148" class="t t-mono t-b">$('#nueva')</text>
+<text x="34" y="170" class="t t-s t-mono">0: form · length: 1</text>
+<rect x="20" y="208" width="250" height="62" rx="8" class="caja"/>
+<text x="34" y="230" class="t t-mono t-b">$('p')</text>
+<text x="34" y="252" class="t t-s t-mono">length: 0</text>
+<path d="M272 75L398 120" class="ln ln-d" marker-end="url(#a7d3-m)"/>
+<path d="M272 157L398 157" class="ln ln-d" marker-end="url(#a7d3-m)"/>
+<path d="M272 239L398 196" class="ln ln-d" marker-end="url(#a7d3-m)"/>
+<text x="335" y="148" class="t t-xs t-m" text-anchor="middle">hereda de</text>
+<rect x="402" y="44" width="298" height="262" rx="10" class="c-red"/>
+<text x="551" y="68" class="t t-b k-red" text-anchor="middle">jQuery.prototype  =  $.fn</text>
+<text x="420" y="96" class="t t-s t-mono">addClass · removeClass · toggleClass</text>
+<text x="420" y="116" class="t t-s t-mono">on · off · trigger</text>
+<text x="420" y="136" class="t t-s t-mono">fadeIn · fadeOut · animate</text>
+<text x="420" y="156" class="t t-s t-mono">attr · css · text · each · end</text>
+<text x="420" y="176" class="t t-s t-m">… y muchos más</text>
+<rect x="416" y="192" width="270" height="44" rx="6" class="c-fis" style="stroke-width:2"/>
+<text x="430" y="212" class="t t-s t-mono t-b k-fis">tachar</text>
+<text x="430" y="228" class="t t-xs">lo agregó el plugin A: todos lo tienen</text>
+<rect x="416" y="246" width="270" height="44" rx="6" class="c-apl"/>
+<text x="430" y="266" class="t t-s t-mono t-b k-apl">tachar (otra vez)</text>
+<text x="430" y="282" class="t t-xs">el plugin B usa el mismo nombre y lo pisa</text>
+<text x="20" y="300" class="t t-s t-m">Escribir un método una vez en $.fn</text>
+<text x="20" y="318" class="t t-s t-m">lo vuelve visible en todos los envoltorios,</text>
+<text x="20" y="336" class="t t-s t-m">los que ya existen y los que vendrán.</text>
+</svg></div><figcaption><b>Un método en el objeto compartido.</b> A la izquierda, tres envoltorios distintos: <code>$('li')</code>, <code>$('#nueva')</code> y <code>$('p')</code>. Cada uno guarda sus propios elementos y su <code>length</code>, pero ninguno guarda métodos: todos apuntan con una línea punteada al mismo objeto de la derecha, <code>jQuery.prototype</code>, también llamado <code>$.fn</code>, donde están <code>addClass</code>, <code>on</code>, <code>fadeIn</code> y los demás. En ámbar, abajo, el método que agregó un plugin, <code>tachar</code>: al escribirlo una vez en <code>$.fn</code>, los tres envoltorios lo tienen. En rosa, el riesgo: si otro plugin define también <code>tachar</code>, el segundo pisa al primero sin aviso.</figcaption></figure><div class="prose"><p>Con esa puerta abierta, alrededor de jQuery creció un ecosistema enorme. jQuery UI (2007) sumó arrastrar y soltar, pestañas y calendarios; miles de plugins de terceros resolvían menús, galerías, validación y tablas. Un sitio de 2010 cargaba jQuery y una docena de plugins, cada uno con su etiqueta <code>&lt;script&gt;</code>.</p><p>El objeto compartido tiene un costo, y es el mismo que tiene todo lo global: dos plugins que eligen el mismo nombre se pisan, y el último que se carga gana. No hay forma de saber, mirando una línea como <code>$('li').tachar()</code>, de qué archivo viene <code>tachar</code>. El orden de las etiquetas <code>&lt;script&gt;</code> pasa a importar. Son los problemas que el capítulo 9 resuelve con módulos.</p></div><div class="lab" id="07-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Escribe tu propio plugin</h3></div><p class="hint">Elige una plantilla o escribe tu plugin en el recuadro, y pulsa «Registrar y probar». El laboratorio usa un mini-jQuery propio (no es jQuery), registra tu método en su <code>$.fn</code> y corre la cadena de prueba de abajo sobre la lista. Prueba la plantilla «Olvida <code>return this</code>»: ¿en qué paso se rompe la cadena y por qué? Después registra dos veces el mismo nombre con plantillas distintas: ¿cuál queda?</p><style>
+[id="07-lab-3"] .readout.texto{display:block;line-height:1.55}
+[id="07-lab-3"] .a7l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="07-lab-3"] .a7l3-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="07-lab-3"] textarea,[id="07-lab-3"] input[type=text]{width:100%;box-sizing:border-box;font:500 .82rem/1.5 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+[id="07-lab-3"] textarea{min-height:11.5em;resize:vertical;tab-size:2}
+[id="07-lab-3"] .a7l3-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="07-lab-3"] .a7l3-lista li{border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:var(--card)}
+[id="07-lab-3"] .a7l3-lista li.hecha{color:var(--muted)}
+[id="07-lab-3"] .a7l3-lista li.revisada{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+[id="07-lab-3"] .a7l3-fn{display:flex;flex-wrap:wrap;gap:6px}
+[id="07-lab-3"] .a7l3-fn span{font:500 .78rem var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--card)}
+[id="07-lab-3"] .a7l3-fn span.tuyo{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="07-lab-3"] .a7l3-fn span.pisado{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="07-lab-3"] .a7l3-traza{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 .8rem var(--f-mono)}
+[id="07-lab-3"] .a7l3-traza li{padding:4px 8px;border-radius:6px;background:var(--paper);border-left:3px solid var(--c-tra)}
+[id="07-lab-3"] .a7l3-traza li.mal{border-left-color:var(--c-apl);color:var(--c-apl)}
+</style>
+<div class="opciones">
+  <label>Plantilla
+    <select id="a7l3-pl">
+      <option value="tachar">Tachar (bien hecho)</option>
+      <option value="resaltar">Resaltar, con opciones</option>
+      <option value="olvida">Olvida «return this»</option>
+      <option value="tachar2">Otro «tachar» (rojo)</option>
+    </select></label>
+</div>
+<div class="a7l3-dos">
+  <div>
+    <label class="a7l3-rot" for="a7l3-code">Tu plugin (se registra en $.fn)</label>
+    <textarea id="a7l3-code" spellcheck="false"></textarea>
+    <label class="a7l3-rot" for="a7l3-prueba" style="margin-top:10px">Cadena de prueba</label>
+    <input type="text" id="a7l3-prueba" spellcheck="false" value="$('li').tachar().addClass('revisada')">
+    <div class="btns" style="margin-top:10px">
+      <button type="button" class="primary" id="a7l3-reg">Registrar y probar</button>
+      <button type="button" id="a7l3-solo">Solo probar la cadena</button>
+      <button type="button" id="a7l3-cero">Empezar de cero</button>
+    </div>
+  </div>
+  <div>
+    <span class="a7l3-rot">La lista</span>
+    <ul class="a7l3-lista" id="a7l3-lista"></ul>
+    <span class="a7l3-rot" style="margin-top:12px">Qué devolvió cada método</span>
+    <ul class="a7l3-traza" id="a7l3-traza" aria-live="polite"></ul>
+    <span class="a7l3-rot" style="margin-top:12px">Métodos en $.fn</span>
+    <div class="a7l3-fn" id="a7l3-fn"></div>
+  </div>
+</div>
+<div class="readout texto" id="a7l3-out" aria-live="polite"></div>
+<p class="hint">El código corre solo en tu navegador, sobre un mini-jQuery propio (no es jQuery) con <code>each</code>, <code>addClass</code>, <code>css</code>, <code>text</code> y <code>$.extend</code>. Los métodos que traes son de ese mini-jQuery; en ámbar, los que registraste tú.</p></div><div class="prose"><p>Los herederos de <code>$.fn</code> están en todas partes. Vue instala plugins con <code>app.use(plugin)</code>, que pueden agregar propiedades globales a todos los componentes; Express encadena <i>middlewares</i> con <code>app.use(fn)</code>; Day.js, la biblioteca de fechas, se extiende con <code>dayjs.extend(plugin)</code>; Chai, con <code>chai.use(plugin)</code>. La idea es la misma: un núcleo chico y un punto de extensión bien definido. Lo que cambió es que hoy se prefiere registrar la extensión en una instancia (la aplicación de Vue, el servidor de Express) en lugar de modificar un prototipo que comparte toda la página.</p></div></section>
+<section><h2><code>$.Deferred</code>: la promesa antes de las promesas</h2><div class="prose"><p>Mira otra vez la línea <code>$.getJSON('/api/v1/tareas').done(...)</code>. <code>$.getJSON</code> no recibe la función que se llama al final: devuelve un objeto, y a ese objeto se le pide <code>.done(...)</code>. Ese objeto es una <b>promesa</b> (<i>promise</i>): un valor que todavía no está, pero que estará, o que fallará.</p><p>La idea venía de lejos. Twisted, un framework de red para Python, tenía un objeto <code>Deferred</code> desde comienzos de los años 2000; MochiKit y Dojo lo llevaron a JavaScript. jQuery lo adoptó en su versión 1.5, en enero de 2011, y reescribió <code>$.ajax</code> para que devolviera un objeto <code>jqXHR</code> con esa interfaz. Desde entonces, cada petición se podía pasar de una función a otra, guardar en una variable o combinar con otras:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">var pedido = $.getJSON('/api/v1/tareas');</span>
+<span class="ln"></span>
+<span class="ln">pedido.done(function (r) { pintar(r.data); })     // si sale bien</span>
+<span class="ln">      .fail(function (x) { avisar(x.status); })   // si falla</span>
+<span class="ln">      .always(function () { ocultarRuedita(); }); // en los dos casos</span>
+<span class="ln"></span>
+<span class="ln">$.when($.getJSON('/api/v1/tareas'), $.getJSON('/api/v1/tareas?estado=hecha'))</span>
+<span class="ln">  .done(function (todas, hechas) { /* las dos llegaron */ });</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un <code>Deferred</code> tiene tres estados: <b>pendiente</b> (<i>pending</i>), <b>resuelto</b> (<i>resolved</i>) y <b>rechazado</b> (<i>rejected</i>). Empieza pendiente y pasa una sola vez a uno de los otros dos. Los manejadores que se registran después de resolverse se llaman igual, enseguida: no hace falta llegar a tiempo. Y separa dos papeles: quien tiene el <code>Deferred</code> puede resolverlo con <code>resolve()</code> o rechazarlo con <code>reject()</code>; quien recibe <code>deferred.promise()</code> solo puede escuchar. Esa separación es la que conservan las promesas actuales: <code>new Promise((resolve, reject) =&gt; ...)</code> le da <code>resolve</code> y <code>reject</code> solo a quien la crea.</p><p>Los <code>Deferred</code> de jQuery 1.x y 2.x tenían diferencias con lo que después se estandarizó. Una excepción dentro de un <code>.then</code> no se convertía en rechazo: se escapaba. Y si la promesa ya estaba resuelta, los manejadores podían correr en el momento, sin esperar. jQuery 3.0 (2016) los ajustó a la norma Promises/A+, y jQuery 4.0 (2026) quitó los <code>Deferred</code> de su versión reducida, porque las promesas nativas ya están en todos los navegadores que soporta, salvo Internet Explorer 11. Cómo se encadenan las promesas, la norma de 2012 y <code>async</code>/<code>await</code> son el tema del capítulo 8; el lenguaje en sí está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulo 7, «Asincronía: callbacks, promesas y async/await».</p></div></section>
+<section><h2>Prototype, MooTools, Dojo y YUI</h2><div class="prose"><p>jQuery no estaba solo. Entre 2004 y 2007 aparecieron varias bibliotecas con el mismo objetivo, esconder las diferencias entre navegadores, y con filosofías distintas.</p><ul><li><b>Dojo Toolkit</b> (2004), de Alex Russell, Dylan Schiemann y otros, era la más completa: componentes de interfaz (Dijit), un cargador de módulos con <code>dojo.require</code> y su propio <code>Deferred</code>. Su cargador fue uno de los antecedentes de AMD, que verás en el capítulo 9.</li><li><b>Prototype</b> (febrero de 2005), de Sam Stephenson, nació junto con Ruby on Rails, que la traía incluida. Tenía su propio <code>$('id')</code>, que devolvía un elemento, y <code>$$('css')</code>, que devolvía varios. Su sello era <b>extender los prototipos nativos</b>: le agregaba métodos a <code>Array.prototype</code>, a <code>String.prototype</code> y a los elementos del DOM, de modo que cualquier arreglo de la página tuviera <code>.each</code> o <code>.flatten</code>. Script.aculo.us le sumaba efectos visuales.</li><li><b>MooTools</b> (2006), de Valerio Proietti, iba por el mismo camino que Prototype y agregaba un sistema de clases (<code>new Class({...})</code>) para escribir JavaScript con herencia al estilo de Java.</li><li><b>YUI</b> (<i>Yahoo! User Interface Library</i>), publicada por Yahoo en 2006, era una biblioteca de componentes probada en sitios de muchísimo tráfico, con un cargador de módulos y una documentación ejemplar. Yahoo dejó de desarrollarla en 2014.</li></ul><p>Extender los prototipos nativos parecía cómodo y salió caro, y no solo en su época. Como Prototype y MooTools agregaban métodos a <code>Array.prototype</code>, cualquier método nuevo que el estándar quisiera agregar con el mismo nombre rompía los sitios viejos que todavía las usaban. Le pasó dos veces al comité que define JavaScript, TC39: el método que iba a llamarse <code>contains</code> terminó llamándose <code>includes</code> (ES2016), y el que iba a llamarse <code>flatten</code> terminó llamándose <code>flat</code> (ES2019), después de una discusión de 2018 que en internet se recuerda como <i>#SmooshGate</i>. Los dos choques fueron con MooTools.</p></div><figure class="fig fig-comparacion" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 376" style="min-width:680px" role="img" aria-label="Línea de tiempo de 2004 a 2026. Arriba, las bibliotecas: Dojo en 2004, Prototype en 2005, jQuery, YUI y MooTools en 2006, jQuery UI en 2007; y el final de la época: GitHub quita jQuery en 2018, Bootstrap 5 deja jQuery en 2021, se retira Internet Explorer en 2022 y sale jQuery 4.0 en 2026. Abajo, lo que llegó al navegador, a la norma y a jQuery: querySelectorAll en 2008 y 2009, ES5 con map, filter y forEach en 2009, addEventListener en Internet Explorer 9 y $.Deferred en 2011, fetch en 2015 y jQuery 3 con promesas según la norma en 2016. Una franja ámbar marca de 2006 a 2015 los años en que una biblioteca era casi obligatoria">
+
+<rect x="102" y="192" width="271" height="16" rx="3" class="c-fis"/>
+<line x1="30" y1="200" x2="735" y2="200" class="ln" style="stroke-width:1.6"/>
+<g class="ln"><line x1="40" y1="196" x2="40" y2="204"/><line x1="164" y1="196" x2="164" y2="204"/><line x1="288" y1="196" x2="288" y2="204"/><line x1="412" y1="196" x2="412" y2="204"/><line x1="536" y1="196" x2="536" y2="204"/><line x1="660" y1="196" x2="660" y2="204"/></g>
+
+<line x1="590" y1="200" x2="590" y2="188" class="ln"/><text x="594" y="188" class="t t-s">2022 · se retira IE</text>
+<line x1="559" y1="200" x2="559" y2="166" class="ln"/><text x="563" y="166" class="t t-s">2021 · Bootstrap 5 sin jQuery</text>
+<line x1="466" y1="200" x2="466" y2="144" class="ln"/><text x="470" y="144" class="t t-s">2018 · GitHub quita jQuery</text>
+<line x1="133" y1="192" x2="133" y2="122" class="ln"/><text x="137" y="122" class="t t-s">2007 · jQuery UI</text>
+<line x1="102" y1="192" x2="102" y2="100" class="ln s-red" style="stroke-width:2"/><text x="106" y="100" class="t t-s"><tspan class="t-b k-red">2006 · jQuery</tspan> · YUI · MooTools</text>
+<line x1="71" y1="200" x2="71" y2="78" class="ln"/><text x="75" y="78" class="t t-s">2005 · Prototype</text>
+<line x1="40" y1="200" x2="40" y2="56" class="ln"/><text x="44" y="56" class="t t-s">2004 · Dojo</text>
+<line x1="722" y1="200" x2="722" y2="34" class="ln s-red" style="stroke-width:2"/><text x="716" y="34" class="t t-s t-b k-red" text-anchor="end">jQuery 4.0 · 2026</text>
+
+<line x1="404" y1="208" x2="404" y2="230" class="ln s-enl"/><text x="408" y="234" class="t t-s">2016 · jQuery 3: promesas según la norma</text>
+<line x1="373" y1="208" x2="373" y2="252" class="ln s-enl"/><text x="377" y="256" class="t t-s">2015 · fetch</text>
+<line x1="257" y1="208" x2="257" y2="274" class="ln s-enl"/><text x="261" y="278" class="t t-s">2011 · addEventListener en IE 9 · $.Deferred</text>
+<line x1="195" y1="208" x2="195" y2="296" class="ln s-enl"/><text x="199" y="300" class="t t-s">2009 · ES5: map, filter, forEach</text>
+<line x1="164" y1="208" x2="164" y2="318" class="ln s-enl"/><text x="168" y="322" class="t t-s">2008-09 · querySelectorAll</text>
+<text x="20" y="348" class="t t-s t-m">Las líneas verdes: lo que fue llegando al navegador, a la norma y al propio jQuery.</text><text x="20" y="366" class="t t-s k-fis">La franja ámbar: de 2006 a 2015, los años en que una biblioteca era casi obligatoria.</text>
+</svg></div><figcaption><b>La época de jQuery en una línea de tiempo.</b> Arriba, las bibliotecas: Dojo (2004), Prototype (2005), jQuery, YUI y MooTools (2006), jQuery UI (2007). Abajo, lo que fue llegando al propio navegador y a la norma: <code>querySelectorAll</code> en los navegadores (2008 y 2009), ES5 con <code>map</code>, <code>filter</code> y <code>forEach</code> en los arreglos (2009), <code>addEventListener</code> en Internet Explorer 9 (2011), <code>$.Deferred</code> (2011), <code>fetch</code> (2015), jQuery 3 con promesas según la norma (2016). A la derecha, el final de la época: GitHub quita jQuery (2018), Bootstrap 5 deja de depender de jQuery (2021), Internet Explorer se retira (2022) y jQuery 4.0 (2026). La franja ámbar marca los años en que una biblioteca era casi obligatoria.</figcaption></figure><div class="prose"><p>¿Por qué ganó jQuery? Por varias razones a la vez. Era chica. Usaba selectores de CSS, que los diseñadores ya conocían. Tenía una documentación clara, con un ejemplo por método. Su sistema de plugins invitaba a la comunidad. Y no tocaba nada nativo: todo vivía dentro de un solo objeto global, <code>jQuery</code>, con su alias <code>$</code>. Si otra biblioteca necesitaba el <code>$</code>, como Prototype, bastaba con llamar a <code>jQuery.noConflict()</code> para devolvérselo. Esa disciplina de no ensuciar lo que no es tuyo es la misma que el capítulo 9 convierte en un patrón.</p></div></section>
+<section><h2>Por qué hoy se usa poco: <code>querySelector</code>, <code>fetch</code> y navegadores uniformes</h2><div class="prose"><p>jQuery resolvió tan bien su problema que el problema desapareció. Los navegadores tomaron sus mejores ideas y las volvieron estándar:</p><ul><li><code>document.querySelectorAll('#tareas li.hecha')</code> llegó a Safari 3.1 en 2008 y a Firefox 3.5 e Internet Explorer 8 en 2009: la selección con CSS ya es nativa.</li><li><code>elemento.classList.add('hecha')</code>, <code>closest()</code> y <code>addEventListener</code> en todos los navegadores reemplazan los ayudantes de clases y eventos.</li><li><code>fetch('/api/v1/tareas')</code>, desde 2015, devuelve una promesa nativa y reemplaza a <code>$.ajax</code>.</li><li>Las transiciones de CSS y <code>elemento.animate()</code> reemplazan a <code>.animate()</code>.</li><li>Desde que Microsoft retiró Internet Explorer, en junio de 2022, los navegadores que importan siguen las mismas normas y se actualizan solos.</li></ul><p>La misma lista en JavaScript actual no necesita ninguna biblioteca:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const lista = document.querySelector('#tareas');</span>
+<span class="ln"></span>
+<span class="ln">const pintar = (tareas) =&gt; lista.replaceChildren(...tareas.map((t) =&gt; {</span>
+<span class="ln">  const li = document.createElement('li');</span>
+<span class="ln">  li.textContent = t.titulo;</span>
+<span class="ln">  li.dataset.id = t.id;</span>
+<span class="ln">  li.classList.toggle('hecha', t.hecha);</span>
+<span class="ln">  return li;</span>
+<span class="ln">}));</span>
+<span class="ln"></span>
+<span class="ln">fetch('/api/v1/tareas').then((r) =&gt; r.json()).then((r) =&gt; pintar(r.data));</span>
+<span class="ln"></span>
+<span class="ln">lista.addEventListener('click', (e) =&gt; e.target.closest('li')?.classList.toggle('hecha'));</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ya no hay fachada, pero se nota su huella: <code>querySelector</code> es el <code>$()</code> de jQuery; <code>classList.toggle(clase, condición)</code> es su <code>toggleClass</code>. El sitio <i>You Might Not Need jQuery</i> reúne la traducción de cada método de jQuery a JavaScript nativo.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo código en jQuery y en JavaScript moderno, lado a lado</h3></div><p class="hint">Elige una tarea (seleccionar y marcar, delegar un clic, pedir las tareas a la API, hacer aparecer un elemento) y compara las dos versiones. Después cambia el navegador simulado: en «Internet Explorer 6 (simulado)», el laboratorio marca en rosa cada línea moderna que ese navegador no entendía y explica qué habría que escribir a mano para que funcionara. Pulsa «Correr la versión moderna» para ejecutarla de verdad sobre la lista.</p><style>
+[id="07-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="07-lab-2"] .a7l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="07-lab-2"] .a7l2-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="07-lab-2"] .a7l2-cod{margin:0;font:500 .8rem/1.6 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 0;overflow-x:auto;counter-reset:ln}
+[id="07-lab-2"] .a7l2-cod span{display:block;padding:0 10px;white-space:pre;border-left:3px solid transparent}
+[id="07-lab-2"] .a7l2-cod span.mal{background:var(--c-apl-s);border-left-color:var(--c-apl)}
+[id="07-lab-2"] .a7l2-cod span.ok{border-left-color:var(--good)}
+[id="07-lab-2"] .a7l2-cod span i{font-style:normal;color:var(--c-apl);font-family:var(--f-display);font-size:.72rem;margin-left:8px}
+[id="07-lab-2"] .a7l2-bad{display:inline-block;font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-left:6px}
+[id="07-lab-2"] .a7l2-bad.si{background:var(--good-soft);color:var(--good)}
+[id="07-lab-2"] .a7l2-bad.no{background:var(--c-apl-s);color:var(--c-apl)}
+[id="07-lab-2"] .a7l2-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+[id="07-lab-2"] .a7l2-lista li{border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:var(--card);cursor:pointer}
+[id="07-lab-2"] .a7l2-lista li.hecha{color:var(--muted);text-decoration:line-through}
+[id="07-lab-2"] .a7l2-lista li.marcada{background:var(--accent-soft);border-color:var(--accent)}
+</style>
+<div class="opciones">
+  <label>Qué quieres hacer
+    <select id="a7l2-op">
+      <option value="marcar">Seleccionar las hechas y marcarlas</option>
+      <option value="delegar">Delegar el clic de todas las tareas</option>
+      <option value="pedir">Pedir las tareas a la API y pintarlas</option>
+      <option value="aparecer">Agregar «Regar las plantas» y hacerla aparecer</option>
+    </select></label>
+  <label>Navegador
+    <select id="a7l2-nav">
+      <option value="hoy">Chrome, Firefox, Safari o Edge actual</option>
+      <option value="ie11">Internet Explorer 11 (simulado)</option>
+      <option value="ie8">Internet Explorer 8 (simulado)</option>
+      <option value="ie6">Internet Explorer 6 (simulado)</option>
+    </select></label>
+</div>
+<div class="a7l2-dos">
+  <div><span class="a7l2-rot">jQuery 1.12 <span class="a7l2-bad" id="a7l2-bj"></span></span><pre class="a7l2-cod" id="a7l2-jq"></pre></div>
+  <div><span class="a7l2-rot">JavaScript actual, sin bibliotecas <span class="a7l2-bad" id="a7l2-bm"></span></span><pre class="a7l2-cod" id="a7l2-mo"></pre></div>
+</div>
+<div class="readout texto" id="a7l2-out" aria-live="polite"></div>
+<div class="a7l2-dos">
+  <div>
+    <div class="btns"><button type="button" class="primary" id="a7l2-run">Correr la versión moderna</button><button type="button" id="a7l2-reset">Reiniciar la lista</button></div>
+    <p class="hint" id="a7l2-nota" style="margin:8px 0 0"></p>
+  </div>
+  <ul class="a7l2-lista" id="tareas-a7l2" aria-label="Lista de tareas de prueba"></ul>
+</div></div><div class="prose"><p>Que se use poco en proyectos nuevos no quiere decir que haya desaparecido. Según W3Techs, en 2026 jQuery seguía presente en la mayoría de los diez millones de sitios más visitados, porque viene incluido en WordPress y en muchos temas y plugins que nadie va a reescribir. El equipo lo sigue manteniendo: jQuery 4.0 salió en enero de 2026, veinte años después de aquel BarCamp, sin el código para Internet Explorer 10 y anteriores, y pesa unos 79 KB minificado, unos 27 KB comprimido con gzip. Para una página nueva, esos 27 KB hacen lo que el navegador ya hace gratis. Para una página vieja que funciona, quitarlo cuesta trabajo y no siempre vale la pena.</p></div><div class="caso"><b>Un caso real</b><p>En septiembre de 2018, el equipo de GitHub contó en su blog de ingeniería cómo había quitado jQuery del frontend de GitHub.com, que lo usaba desde fines de 2007. No fue una reescritura de un día, sino años de trabajo gradual: midieron cuántas llamadas a jQuery había por línea de código y vigilaron que el número solo bajara; crearon una regla para su analizador de código, <code>eslint-plugin-jquery</code>, que hacía fallar la integración continua si alguien usaba jQuery en código nuevo; y mantuvieron una versión recortada de la biblioteca, de la que iban sacando módulos a medida que dejaban de usarlos (Sizzle cuando desapareció el último selector propio de jQuery, Ajax cuando el último <code>$.ajax</code> pasó a <code>fetch</code>). Entre sus razones dieron dos que este capítulo ya mostró: que un selector que no encuentra nada se salte en silencio les parecía un error, no una ventaja, y que una cadena donde casi todos los métodos devuelven el mismo tipo de objeto se presta mal al análisis de tipos. Al final se ahorraron unos 30 KB en cada página.</p></div><div class="ml"><b>En la práctica</b><p><b>Mantener una página con jQuery.</b> Te toca agregar un botón a una página interna de 2012 que carga jQuery 1.8 y seis plugins. Primero mira el orden de las etiquetas <code>&lt;script&gt;</code>: los plugins tienen que ir después de jQuery. Busca si alguno redefine un método de <code>$.fn</code> que vas a usar. Escribe lo nuevo con métodos nativos (<code>querySelector</code>, <code>addEventListener</code>, <code>fetch</code>), que conviven sin problema con jQuery, en lugar de sumar dependencias. Y si la página tiene formularios o <code>$.ajax</code>, revisa la versión: las 1.x y 2.x tienen fallas de seguridad corregidas en las 3.x, y la guía de migración del proyecto, con el plugin jQuery Migrate, avisa en la consola qué métodos cambiaron.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>jQuery puso una <b>fachada</b> (<code>$()</code>) delante de los DOM distintos de cada navegador, de modo que el programador escribiera una sola vez. El objeto que devuelve trabaja con conjuntos y sus métodos devuelven <code>this</code>: una <b>interfaz fluida</b>, en la que las operaciones se encadenan como una frase, y que hoy se ve en D3, Cypress, los constructores de consultas, <code>_.chain</code> y <code>.then</code>. Su prototipo compartido, <code>$.fn</code>, fue el punto de extensión de miles de <b>plugins</b>, la misma idea que siguen <code>app.use</code> en Vue y Express. Y con <code>$.Deferred</code> llevó a millones de páginas la promesa antes de que la norma existiera. <b>Facade, interfaz fluida (encadenamiento de métodos) y plugins.</b></p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué problema resolvía jQuery en 2006?</summary><p>Las diferencias entre navegadores: cada uno implementaba el DOM, los eventos, Ajax y los estilos a su manera (por ejemplo, <code>attachEvent</code> en Internet Explorer y <code>addEventListener</code> en los demás). jQuery escondía esas ramas detrás de una sola interfaz.</p></details><details><summary>¿Por qué <code>$()</code> es un ejemplo del patrón fachada?</summary><p>Porque ofrece una interfaz simple, una sola función que acepta un selector, un elemento, HTML o una función, delante de un subsistema complicado: el motor de selectores y el código distinto para cada navegador.</p></details><details><summary>¿Qué tiene que devolver un método para que se pueda encadenar, y qué devuelven <code>filter</code> y <code>end</code>?</summary><p>Tiene que devolver un objeto sobre el que se pueda seguir llamando métodos; en jQuery, los métodos que modifican devuelven <code>this</code>, el mismo envoltorio. <code>filter</code> devuelve un envoltorio nuevo que guarda el anterior en <code>prevObject</code>, y <code>end</code> devuelve ese anterior.</p></details><details><summary>¿Qué pasa si escribes <code>$('lu').addClass('x').fadeIn()</code> con un error de tipeo en el selector?</summary><p>Nada, y sin error: <code>$('lu')</code> devuelve un envoltorio vacío (<code>length</code> 0) y cada método recorre cero elementos. Es cómodo, pero esconde el error.</p></details><details><summary>¿Por qué un método agregado a <code>$.fn</code> aparece en todos los envoltorios, y qué riesgo tiene?</summary><p>Porque <code>$.fn</code> es <code>jQuery.prototype</code>, el objeto del que heredan todos los envoltorios. El riesgo es que es compartido: si dos plugins usan el mismo nombre, el último que se carga pisa al primero sin aviso.</p></details><details><summary>¿Por qué el método <code>flatten</code> de los arreglos se terminó llamando <code>flat</code>?</summary><p>Porque MooTools había agregado su propio <code>flatten</code> a <code>Array.prototype</code>, con otro comportamiento, y el método estándar con ese nombre habría roto los sitios que todavía la usaban.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el <i>quirks mode</i> de los navegadores y por qué el <code>&lt;!DOCTYPE html&gt;</code> del principio de una página cambia cómo se dibuja?<small>Pista: busca «quirks mode standards mode doctype».</small></li><li>¿Qué es un CDN y por qué se decía que cargar jQuery desde el CDN de Google ayudaba a que «ya estuviera en la caché» del visitante? ¿Sigue siendo cierto hoy?<small>Pista: busca «HTTP cache partitioning by top-level site».</small></li><li>¿Qué es el atributo <code>integrity</code> de una etiqueta <code>&lt;script&gt;</code> y qué protege?<small>Pista: busca «Subresource Integrity SRI».</small></li><li>¿Qué fallas de seguridad tuvieron versiones viejas de jQuery, como la contaminación de prototipos en <code>$.extend</code>, y en qué versión se corrigieron?<small>Pista: busca «jQuery CVE-2019-11358».</small></li><li>¿Qué es un <i>polyfill</i> y en qué se diferencia de un <i>ponyfill</i>?</li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://blog.jquery.com/2026/01/17/jquery-4-0-0/" target="_blank" rel="noopener">jQuery 4.0.0 <small>el anuncio oficial, con la historia desde BarCamp 2006 y lo que se quitó, en inglés</small></a><a class="vid" href="https://github.blog/engineering/architecture-optimization/removing-jquery-from-github-frontend/" target="_blank" rel="noopener">Removing jQuery from GitHub.com frontend <small>cómo y por qué GitHub dejó jQuery (2018), en inglés</small></a><a class="vid" href="https://martinfowler.com/bliki/FluentInterface.html" target="_blank" rel="noopener">FluentInterface <small>el artículo de Martin Fowler (2005) que le puso nombre a la interfaz fluida, en inglés</small></a><a class="vid" href="https://youmightnotneedjquery.com/" target="_blank" rel="noopener">You Might Not Need jQuery <small>cada operación de jQuery traducida a JavaScript nativo, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  const TAREAS=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+  const lista=$('#a7l1-lista');
+  const reducido=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cadena=[];
+
+  /* ---- mini-jQuery: solo lo que este laboratorio necesita ---- */
+  let ultimoId=0;
+  function Envoltorio(elems,previo){this.length=elems.length;elems.forEach((e,i)=>{this[i]=e;});this.prevObject=previo||null;this.idn=++ultimoId;}
+  const fn=Envoltorio.prototype;
+  fn.toArray=function(){return Array.prototype.slice.call(this,0,this.length);};
+  fn.each=function(f){this.toArray().forEach((e,i)=>f.call(e,i,e));return this;};
+  fn.addClass=function(c){return this.each(function(){this.classList.add(c);});};
+  fn.removeClass=function(c){return this.each(function(){this.classList.remove(c);});};
+  fn.filter=function(sel){return new Envoltorio(this.toArray().filter(e=>e.matches(sel)),this);};
+  fn.first=function(){return new Envoltorio(this.toArray().slice(0,1),this);};
+  fn.end=function(){return this.prevObject||new Envoltorio([],null);};
+  fn.hide=function(){return this.each(function(){this.style.display='none';});};
+  fn.fadeIn=function(){return this.each(function(){const el=this;el.style.display='';if(reducido){el.style.opacity='1';return;}el.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1';}));});};
+  fn.text=function(){return this.toArray().map(e=>e.firstChild?e.firstChild.textContent:'').join('');};
+  function mini(sel){return new Envoltorio(Array.from(lista.querySelectorAll(sel)));}
+
+  function pintarLista(){
+    lista.textContent='';
+    TAREAS.forEach(t=>{const li=document.createElement('li');li.id='tarea-'+t.id;li.appendChild(document.createTextNode(t.titulo));if(t.hecha)li.className='hecha';lista.appendChild(li);});
+    marcarClases();
+  }
+  function marcarClases(){lista.querySelectorAll('li').forEach(li=>{let s=li.querySelector('.a7l1-cls');if(!s){s=document.createElement('span');s.className='a7l1-cls';li.appendChild(s);}s.textContent=li.className?'class="'+li.className+'"':'';});}
+
+  function codigo(act){
+    const q=$('#a7l1-q').value;
+    let h='$(\''+q+'\')';
+    if(act===0)h='<span class="act">'+h+'</span>';
+    cadena.forEach((m,i)=>{const t='.<span class="met">'+m.replace(/</g,'&lt;')+'</span>';h+=act===i+1?'<span class="act">'+t+'</span>':t;});
+    $('#a7l1-cod').innerHTML=h+';';
+  }
+  function tarjeta(paso,titulo,clase,etiqueta,detalle){
+    const d=document.createElement('div');d.className='a7l1-paso '+clase;d.dataset.paso=paso;
+    const b=document.createElement('b');b.textContent=titulo;d.appendChild(b);
+    const e=document.createElement('span');e.className='a7l1-et';e.textContent=etiqueta;d.appendChild(e);
+    detalle.forEach(x=>{const s=document.createElement('span');s.textContent=x;d.appendChild(s);});
+    return d;
+  }
+  function describir(w){
+    const ids=w.toArray().map(e=>e.id.replace('tarea-','li#'));
+    return ['envoltorio #'+w.idn,'length: '+w.length,ids.length?'['+ids.join(', ')+']':'[] (vacío)'].concat(w.prevObject?['prevObject: #'+w.prevObject.idn]:[]);
+  }
+
+  function correr(){
+    pintarLista();ultimoId=0;
+    const cont=$('#a7l1-pasos');cont.textContent='';
+    const q=$('#a7l1-q').value;
+    let actual=mini(q);
+    const tarjetas=[tarjeta(0,"$('"+q+"')",'nuevo','objeto nuevo',describir(actual))];
+    let resumen=[],error=null,valor=null,nuevos=0,mismos=0;
+    for(let i=0;i<cadena.length;i++){
+      const m=cadena[i],nombre=m.split('(')[0],arg=(m.match(/\('([^']*)'\)/)||[])[1];
+      if(typeof actual!=='object'||!(actual instanceof Envoltorio)){
+        error='TypeError: «'+valor+'».'+nombre+' is not a function';
+        tarjetas.push(tarjeta(i+1,'.'+m,'error','error',['el paso anterior devolvió','un texto, no un envoltorio']));
+        break;
+      }
+      const antes=actual;
+      const r=arg!==undefined?antes[nombre](arg):antes[nombre]();
+      if(r instanceof Envoltorio){
+        if(r===antes){mismos++;tarjetas.push(tarjeta(i+1,'.'+m,'mismo','mismo objeto · this',describir(r)));}
+        else{nuevos++;tarjetas.push(tarjeta(i+1,'.'+m,'nuevo',nombre==='end'?'vuelve al anterior':'objeto nuevo',describir(r)));}
+      }else{valor=r;tarjetas.push(tarjeta(i+1,'.'+m,'valor','devuelve un texto',['«'+r+'»','la cadena termina aquí']));}
+      actual=r;
+    }
+    tarjetas.forEach(t=>cont.appendChild(t));
+    marcarClases();
+    const sel=mini(q);
+    if(error){resumen.push('<span class="warn">'+error+'</span>. <code>.text()</code> sin argumentos lee el texto y devuelve una cadena de caracteres, no el envoltorio: después de un método que lee, la cadena ya no puede seguir.');}
+    else if(!cadena.length){resumen.push('<code>$(\''+q+'\')</code> devuelve un envoltorio con '+sel.length+' elemento'+(sel.length===1?'':'s')+'. Agrega métodos con los botones de arriba.');}
+    else{
+      resumen.push('La cadena corrió sin errores: '+mismos+' paso'+(mismos===1?'':'s')+' devolvió el mismo objeto (<code>return this</code>) y '+nuevos+' devolvió uno distinto.');
+      if(sel.length===0)resumen.push('<span class="warn">El selector no encontró nada (<code>length: 0</code>)</span>, y aun así cada método «funcionó»: recorrió cero elementos y no avisó. Así se esconde un error de tipeo.');
+      if(cadena.some(m=>m.startsWith('end'))&&!cadena.some(m=>m.startsWith('filter')||m.startsWith('first')))resumen.push('<code>.end()</code> sin un <code>filter</code> o <code>first</code> antes no tiene a qué volver: devuelve un envoltorio vacío.');
+      if(valor!==null&&!error)resumen.push('El último paso devolvió un texto: <b>«'+valor+'»</b>.');
+    }
+    $('#a7l1-out').innerHTML=resumen.join(' ');
+    if(!reducido&&cadena.length){let k=0;const lit=()=>{cont.querySelectorAll('.a7l1-paso').forEach(t=>t.classList.toggle('vivo',+t.dataset.paso===k));codigo(k);k++;if(k<=cadena.length)setTimeout(lit,420);else setTimeout(()=>{cont.querySelectorAll('.vivo').forEach(t=>t.classList.remove('vivo'));codigo(-1);},600);};lit();}
+    else codigo(-1);
+  }
+
+  raiz.querySelectorAll('#a7l1-mets button').forEach(b=>b.addEventListener('click',()=>{if(cadena.length<8){cadena.push(b.dataset.m);codigo(-1);correr();}}));
+  $('#a7l1-run').addEventListener('click',correr);
+  $('#a7l1-undo').addEventListener('click',()=>{cadena.pop();correr();});
+  $('#a7l1-clear').addEventListener('click',()=>{cadena=[];correr();});
+  $('#a7l1-ej').addEventListener('click',()=>{$('#a7l1-q').value='li';cadena=["addClass('x')",'fadeIn()'];correr();});
+  $('#a7l1-q').addEventListener('change',correr);
+  cadena=["addClass('x')",'fadeIn()'];
+  pintarLista();codigo(-1);correr();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-3"]');
+  const q=s=>raiz.querySelector(s);
+  const PLANTILLAS={
+    tachar:"$.fn.tachar = function () {\n  return this.each(function () {\n    this.style.textDecoration = 'line-through';\n  });\n};",
+    resaltar:"$.fn.resaltar = function (opciones) {\n  var o = $.extend({ color: 'gold', negrita: false }, opciones);\n  return this.each(function () {\n    this.style.background = o.color;\n    this.style.fontWeight = o.negrita ? '700' : '';\n  });\n};",
+    olvida:"$.fn.tachar = function () {\n  this.each(function () {\n    this.style.textDecoration = 'line-through';\n  });\n  // falta: return this;\n};",
+    tachar2:"$.fn.tachar = function () {\n  return this.each(function () {\n    this.style.textDecoration = 'line-through';\n    this.style.color = 'crimson';\n  });\n};"
+  };
+  const PRUEBAS={tachar:"$('li').tachar().addClass('revisada')",resaltar:"$('li.hecha').resaltar({ color: 'lightblue', negrita: true }).addClass('revisada')",olvida:"$('li').tachar().addClass('revisada')",tachar2:"$('li').tachar().addClass('revisada')"};
+  const TAREAS=[['Comprar pan',false],['Pagar la luz',true],['Llamar a la abuela',false]];
+  const lista=q('#a7l3-lista');
+  let fn,Mini,registros,traza;
+
+  function crearMini(){
+    let n=0;
+    function W(elems){this.length=elems.length;elems.forEach((e,i)=>{this[i]=e;});this.idn=++n;}
+    const $=function(sel){return new W(Array.from(lista.querySelectorAll(sel)));};
+    $.fn=W.prototype;
+    $.fn.each=function(f){for(let i=0;i<this.length;i++)f.call(this[i],i,this[i]);return this;};
+    $.fn.addClass=function(c){return this.each(function(){this.classList.add(c);});};
+    $.fn.css=function(p,v){return this.each(function(){this.style[p]=v;});};
+    $.fn.text=function(){let t='';this.each(function(){t+=this.textContent;});return t;};
+    $.extend=function(){return Object.assign.apply(null,arguments);};
+    $.W=W;
+    return $;
+  }
+  function pintar(){lista.textContent='';TAREAS.forEach(([t,h])=>{const li=document.createElement('li');li.textContent=t;if(h)li.className='hecha';lista.appendChild(li);});}
+  const PROPIOS=['each','addClass','css','text'];
+  function instrumentar(){
+    Object.keys(Mini.fn).forEach(k=>{const f=Mini.fn[k];if(typeof f!=='function'||f.__inst)return;
+      const env=function(){const r=f.apply(this,arguments);let d;
+        if(r===this)d='devolvió this (envoltorio #'+this.idn+'): la cadena sigue';
+        else if(r instanceof Mini.W)d='devolvió otro envoltorio (#'+r.idn+')';
+        else if(r===undefined)d='devolvió undefined';
+        else d='devolvió '+JSON.stringify(r);
+        traza.push({m:k,d,mal:r===undefined});return r;};
+      env.__inst=true;env.__orig=f;Mini.fn[k]=env;});
+  }
+  function pintarFn(){const c=q('#a7l3-fn');c.textContent='';
+    PROPIOS.concat(Object.keys(registros).filter(k=>!PROPIOS.includes(k))).forEach(k=>{const s=document.createElement('span');
+      const veces=registros[k]||0;s.textContent=k+(veces>1?' ×'+veces:'');
+      if(veces)s.className=veces>1?'pisado':'tuyo';
+      if(veces>1)s.title='registrado '+veces+' veces: quedó el último';
+      c.appendChild(s);});}
+  function cero(){Mini=crearMini();registros={};pintar();pintarFn();q('#a7l3-traza').textContent='';q('#a7l3-out').innerHTML='Elige una plantilla y pulsa «Registrar y probar».';}
+  function probar(){
+    pintar();traza=[];instrumentar();
+    const out=[];let error=null,res;
+    const cad=q('#a7l3-prueba').value.trim();
+    try{res=new Function('$','return ('+cad+');')(Mini);}catch(e){error=e;}
+    const ul=q('#a7l3-traza');ul.textContent='';
+    traza.forEach(t=>{if(t.m==='each')return;const li=document.createElement('li');li.textContent='.'+t.m+'() '+t.d;if(t.mal)li.className='mal';ul.appendChild(li);});
+    if(error){const li=document.createElement('li');li.className='mal';li.textContent=error.name+': '+error.message;ul.appendChild(li);
+      const ultimo=traza.filter(t=>t.m!=='each').pop();
+      if(ultimo&&ultimo.mal)out.push('<span class="warn">La cadena se rompió después de <code>.'+ultimo.m+'()</code></span>: ese método no devolvió nada (<code>undefined</code>), así que el método siguiente no tiene un objeto sobre el cual llamarse. Agrega <code>return this</code> (o devuelve lo que devuelve <code>this.each</code>, que es <code>this</code>).');
+      else if(/is not a function/.test(error.message))out.push('<span class="warn">Ese método no está en <code>$.fn</code>.</span> Regístralo primero, o revisa el nombre.');
+      else out.push('<span class="warn">El código lanzó un error</span>: '+error.message.replace(/</g,'&lt;')+'.');}
+    else{
+      const n=Object.keys(registros).filter(k=>registros[k]>1);
+      out.push('<span class="ok">La cadena corrió completa.</span> '+(res instanceof Mini.W?'Devolvió el envoltorio #'+res.idn+' con '+res.length+' elemento'+(res.length===1?'':'s')+'.':'Devolvió '+JSON.stringify(res)+'.'));
+      if(n.length)out.push('<span class="warn"><code>'+n.join(', ')+'</code> se registró más de una vez</span>: en un objeto compartido no hay aviso, gana el último que se cargó. Por eso los plugins de verdad eligen nombres largos o con prefijo.');
+    }
+    q('#a7l3-out').innerHTML=out.join(' ');
+  }
+  function registrar(){
+    const code=q('#a7l3-code').value;
+    const antes=new Set(Object.keys(Mini.fn).filter(k=>Mini.fn[k]));
+    const previas={};Object.keys(Mini.fn).forEach(k=>{previas[k]=Mini.fn[k];});
+    try{new Function('$','jQuery',code)(Mini,Mini);}catch(e){q('#a7l3-out').innerHTML='<span class="warn">Tu plugin tiene un error de sintaxis o de ejecución</span>: '+String(e.message).replace(/</g,'&lt;');return;}
+    Object.keys(Mini.fn).forEach(k=>{if(PROPIOS.includes(k)&&previas[k]===Mini.fn[k])return;if(!antes.has(k)||previas[k]!==Mini.fn[k])registros[k]=(registros[k]||0)+1;});
+    pintarFn();probar();
+  }
+  q('#a7l3-pl').addEventListener('change',()=>{const v=q('#a7l3-pl').value;q('#a7l3-code').value=PLANTILLAS[v];q('#a7l3-prueba').value=PRUEBAS[v];});
+  q('#a7l3-reg').addEventListener('click',registrar);
+  q('#a7l3-solo').addEventListener('click',probar);
+  q('#a7l3-cero').addEventListener('click',cero);
+  q('#a7l3-code').value=PLANTILLAS.tachar;
+  cero();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="07-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* Qué entiende cada navegador (simplificado; fuentes: MDN y caniuse). */
+  const NAV={hoy:{n:'un navegador actual'},ie11:{n:'Internet Explorer 11'},ie8:{n:'Internet Explorer 8'},ie6:{n:'Internet Explorer 6'}};
+  const FALTA={
+    qsa:{ie6:'querySelector no existe (llegó en IE 8)'},
+    classList:{ie6:'classList no existe (llegó en IE 10)',ie8:'classList no existe (llegó en IE 10)'},
+    toggle2:{ie6:'classList no existe',ie8:'classList no existe',ie11:'IE 10 y 11 ignoran el segundo argumento de toggle'},
+    ael:{ie6:'addEventListener no existe: hay que usar attachEvent',ie8:'addEventListener no existe: hay que usar attachEvent'},
+    closest:{ie6:'closest no existe',ie8:'closest no existe',ie11:'closest no existe en ningún Internet Explorer'},
+    flecha:{ie6:'las funciones flecha no existen',ie8:'las funciones flecha no existen',ie11:'las funciones flecha no existen en IE'},
+    opcional:{ie6:'el operador ?. no existe',ie8:'el operador ?. no existe',ie11:'el operador ?. no existe en IE'},
+    fetch:{ie6:'fetch no existe',ie8:'fetch no existe',ie11:'fetch no existe en ningún Internet Explorer'},
+    constlet:{ie6:'const no existe',ie8:'const no existe'},
+    dataset:{ie6:'dataset no existe (llegó en IE 11)',ie8:'dataset no existe (llegó en IE 11)'},
+    repl:{ie6:'replaceChildren no existe',ie8:'replaceChildren no existe',ie11:'replaceChildren es de 2020: IE no lo tiene'},
+    textContent:{ie6:'textContent no existe: hay que usar innerText',ie8:'textContent no existe: hay que usar innerText'},
+    animate:{ie6:'element.animate no existe',ie8:'element.animate no existe',ie11:'element.animate no existe en IE'},
+    json:{ie6:'JSON no existe (llegó en IE 8)'}
+  };
+  const OPS={
+    marcar:{
+      jq:[["$('#tareas li.hecha').addClass('marcada');",[]]],
+      mo:[["document.querySelectorAll('#tareas li.hecha')",['qsa']],["  .forEach((li) => li.classList.add('marcada'));",['flecha','classList']]],
+      ramas:'recorrer getElementsByTagName, comparar className con una expresión regular y concatenar la clase a mano',
+      correr(l){l.querySelectorAll('li.hecha').forEach((li)=>li.classList.add('marcada'));return 'Se marcó la tarea hecha («Pagar la luz»).';}
+    },
+    delegar:{
+      jq:[["$('#tareas').on('click', 'li', function () {",[]],["  $(this).toggleClass('hecha');",[]],["});",[]]],
+      mo:[["document.querySelector('#tareas')",['qsa']],["  .addEventListener('click', (e) => {",['ael','flecha']],["    e.target.closest('li')?.classList.toggle('hecha');",['closest','opcional','classList']],["  });",[]]],
+      ramas:'registrar con attachEvent, leer window.event y srcElement, y subir por parentNode hasta encontrar un li',
+      correr(l){if(!l.dataset.del){l.dataset.del='1';l.addEventListener('click',(e)=>{e.target.closest('li')?.classList.toggle('hecha');});}return 'Listo: ahora haz clic en cualquier tarea de la lista. Un solo manejador, en la lista, atiende a todas.';}
+    },
+    pedir:{
+      jq:[["$.getJSON('/api/v1/tareas').done(function (r) {",[]],["  $('#tareas').empty();",[]],["  $.each(r.data, function (i, t) {",[]],["    $('<li>').text(t.titulo).toggleClass('hecha', t.hecha)",[]],["      .appendTo('#tareas');",[]],["  });",[]],["});",[]]],
+      mo:[["fetch('/api/v1/tareas')",['fetch']],["  .then((r) => r.json())",['flecha']],["  .then(({ data }) => {",['flecha']],["    const lis = data.map((t) => {",['constlet','flecha']],["      const li = document.createElement('li');",['constlet']],["      li.textContent = t.titulo;",['textContent']],["      li.classList.toggle('hecha', t.hecha);",['toggle2']],["      return li;",[]],["    });",[]],["    document.querySelector('#tareas').replaceChildren(...lis);",['qsa','repl']],["  });",[]]],
+      ramas:'crear el pedido con ActiveXObject o XMLHttpRequest, seguir readyState a mano y leer el JSON con eval (IE 6 no tenía JSON.parse)',
+      async correr(l){const data=await servidor();l.replaceChildren(...data.map((t)=>{const li=document.createElement('li');li.textContent=t.titulo;li.classList.toggle('hecha',t.hecha);return li;}));return 'El servidor simulado respondió en 300 ms con { "data": [...] } y la lista se volvió a pintar con las tres tareas iniciales.';}
+    },
+    aparecer:{
+      jq:[["$('<li>').text('Regar las plantas')",[]],["  .hide().appendTo('#tareas').fadeIn(400);",[]]],
+      mo:[["const li = document.createElement('li');",['constlet']],["li.textContent = 'Regar las plantas';",['textContent']],["document.querySelector('#tareas').append(li);",['qsa']],["li.animate([{ opacity: 0 }, { opacity: 1 }], 400);",['animate']]],
+      ramas:'subir la opacidad con setInterval, con opacity en unos y filter: alpha(opacity=…) en Internet Explorer',
+      correr(l){const li=document.createElement('li');li.textContent='Regar las plantas';l.append(li);if(li.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))li.animate([{opacity:0},{opacity:1}],400);return 'Se agregó «Regar las plantas» y apareció en 400 ms con la Web Animations API.';}
+    }
+  };
+  const INICIALES=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}];
+  function servidor(){return new Promise((ok)=>setTimeout(()=>ok(INICIALES.map((t)=>Object.assign({},t))),300));}
+  const lista=$('#tareas-a7l2');
+  function reiniciar(){const vieja=listaRef.l,nueva=vieja.cloneNode(false);delete nueva.dataset.del;vieja.replaceWith(nueva);listaRef.l=nueva;INICIALES.forEach((t)=>{const li=document.createElement('li');li.textContent=t.titulo;if(t.hecha)li.className='hecha';nueva.appendChild(li);});$('#a7l2-nota').textContent='';}
+  const listaRef={l:lista};
+  function lineas(pre,ls,nav){pre.textContent='';let malas=0;const motivos=[];
+    ls.forEach(([txt,feats])=>{const s=document.createElement('span');s.textContent=txt;const fallas=feats.map((f)=>FALTA[f]&&FALTA[f][nav]).filter(Boolean);
+      if(fallas.length){s.className='mal';malas++;const i=document.createElement('i');i.textContent='✗';i.setAttribute('aria-label','no funciona: '+fallas.join('; '));s.appendChild(i);fallas.forEach((m)=>{if(!motivos.includes(m))motivos.push(m);});}
+      else if(nav!=='hoy')s.className='ok';pre.appendChild(s);});
+    return {malas,motivos};}
+  function mostrar(){
+    const op=OPS[$('#a7l2-op').value],nav=$('#a7l2-nav').value;
+    lineas($('#a7l2-jq'),op.jq,nav);
+    const r=lineas($('#a7l2-mo'),op.mo,nav);
+    const bj=$('#a7l2-bj'),bm=$('#a7l2-bm');
+    bj.className='a7l2-bad si';bj.textContent='funciona';
+    bm.className='a7l2-bad '+(r.malas?'no':'si');bm.textContent=r.malas?'no funciona':'funciona';
+    let t='jQuery: '+op.jq.length+' línea'+(op.jq.length===1?'':'s')+'. Moderno: '+op.mo.length+' líneas. ';
+    if(nav==='hoy')t+='<span class="ok">En '+NAV[nav].n+' las dos versiones funcionan</span>: lo que jQuery agregaba ya viene en el navegador, y la versión moderna no descarga los unos 30 KB comprimidos de la biblioteca.';
+    else if(r.malas)t+='<span class="warn">En '+NAV[nav].n+', '+r.malas+' de '+op.mo.length+' líneas modernas fallan</span>: '+r.motivos.join('; ')+'. Sin jQuery, habría que '+op.ramas+'. jQuery 1.12 lo hacía por ti, por eso funciona.';
+    else t+='<span class="ok">En '+NAV[nav].n+' la versión moderna también funciona.</span>';
+    $('#a7l2-out').innerHTML=t;
+    $('#a7l2-run').disabled=false;
+  }
+  $('#a7l2-op').addEventListener('change',mostrar);
+  $('#a7l2-nav').addEventListener('change',mostrar);
+  $('#a7l2-reset').addEventListener('click',reiniciar);
+  $('#a7l2-run').addEventListener('click',async()=>{
+    const op=OPS[$('#a7l2-op').value],nav=$('#a7l2-nav').value;
+    if(nav!=='hoy'){const r=lineas(document.createElement('pre'),op.mo,nav);if(r.malas){$('#a7l2-nota').textContent='Simulación: en '+NAV[nav].n+' esta versión se detendría con un error en la primera línea que falla. La corro igual en tu navegador real para que veas el resultado.';}}
+    else $('#a7l2-nota').textContent='';
+    const msg=await op.correr(listaRef.l);
+    $('#a7l2-nota').textContent=($('#a7l2-nota').textContent?$('#a7l2-nota').textContent+' ':'')+msg;
+  });
+  reiniciar();mostrar();
+})();
+</script>
+</body>
+</html>

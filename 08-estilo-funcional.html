@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El estilo funcional · Aplicaciones web: de CGI a las SPA · Aplicaciones web: de CGI a las SPA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La historia de la web como aplicación, de CGI a React y de vuelta al servidor, contada por los patrones que nacieron en cada época y hoy viven dentro de los frameworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="estilo-funcional">
+<header class="topbar"><a class="brand" href="index.html">Aplicaciones <b>web</b></a><span class="eyebrow">Curso visual e interactivo · Desarrollo de software</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 16</span><h1>El estilo funcional llega al navegador</h1><p class="lede">jQuery enseñó a encadenar operaciones sobre elementos. La generación siguiente encadenó resultados: listas que pasan por una tubería de pasos, pedidos al servidor que se encadenan con `.then`, teclas que se filtran como si fueran una lista y estados que no se modifican sino que se reemplazan. Este capítulo cuenta cómo una idea de los años setenta, la función como valor, terminó en el corazón de los frameworks.</p></header>
+<section><h2>Funciones como valores: lo que JavaScript heredó de Scheme</h2><div class="prose"><p>En el capítulo anterior pasaste funciones de un lado a otro casi sin notarlo: <code>$(function () {...})</code>, <code>.on('click', function () {...})</code>, <code>.done(function (r) {...})</code>. En cada caso, una función se entrega como si fuera un dato, para que otro código la llame cuando le toque. Esa costumbre, que hoy parece obvia, es la puerta de entrada de todo este capítulo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Cuando dejas el auto en un taller, no te quedas esperando: dejas tu número de teléfono y te vas. El número es una instrucción que el taller guarda y usa cuando el auto esté listo: «llama aquí». Pasar una función como argumento es eso: no das un resultado, das una forma de avisarte. Y como el número es un dato, lo puedes anotar, copiar o darle a otra persona.</p></div><div class="prose"><p>Que una función sea un valor como cualquier otro, que se pueda guardar en una variable, pasar como argumento y devolver desde otra función, se llama tener <b>funciones de primera clase</b> (<i>first-class functions</i>). Una función que recibe o devuelve otras funciones es una <b>función de orden superior</b> (<i>higher-order function</i>). Las dos ideas vienen del cálculo lambda de Alonzo Church, de los años treinta, y entraron en la programación con Lisp (1958) y, sobre todo, con <b>Scheme</b>, el dialecto de Lisp que Gerald Sussman y Guy Steele crearon en el MIT en 1975.</p><p>JavaScript las tiene por una razón histórica concreta. Brendan Eich contó en 2008 que Netscape lo contrató en 1995 con la promesa de «hacer Scheme en el navegador». La gerencia pidió después que el lenguaje «se pareciera a Java», y así quedó la sintaxis con llaves. Pero Eich conservó dos ingredientes de otros lenguajes: las funciones de primera clase de Scheme y los prototipos de Self. Durante diez años, la mayoría de los programadores usó JavaScript como si fuera un Java pequeño. El estilo funcional estuvo ahí desde el principio, esperando.</p><p>La otra pieza que hace falta es la <b>clausura</b> (<i>closure</i>): una función que recuerda las variables del lugar donde se creó, aunque se ejecute mucho después. Es lo que permite que el manejador de un clic use una variable de la función que lo registró. Cómo funcionan el alcance y las clausuras está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulo 3, «Funciones, alcance, closures y <code>this</code>». Aquí importa qué hizo la web con ellas.</p></div></section>
+<section><h2><code>map</code>, <code>filter</code> y <code>reduce</code> a fondo están en JavaScript, cap. 5 «JavaScript funcional»</h2><div class="prose"><p>Los tres métodos básicos del estilo funcional sobre listas son <code>map</code>, que transforma cada elemento; <code>filter</code>, que se queda con los que cumplen una condición; y <code>reduce</code>, que los combina en un solo valor. Llegaron a los arreglos de JavaScript con ES5, en diciembre de 2009. Cómo funcionan, sus casos difíciles y la composición de funciones están en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulo 5, «JavaScript funcional».</p><p>Para este curso basta una observación: los tres devuelven un <b>arreglo nuevo</b> (o un valor nuevo, en el caso de <code>reduce</code>) y no tocan el original. Por eso se pueden encadenar, igual que los métodos de jQuery, pero con una diferencia de fondo. En jQuery, cada paso devolvía el mismo objeto, ya modificado. Aquí, cada paso devuelve <b>un resultado nuevo</b>, que es la entrada del paso siguiente:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">const pendientes = tareas</span>
+<span class="ln">  .filter((t) =&gt; !t.hecha)        // [Comprar pan, Llamar a la abuela]</span>
+<span class="ln">  .map((t) =&gt; t.titulo);          // ['Comprar pan', 'Llamar a la abuela']</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ese cambio, de modificar algo a producir algo, es el hilo de todo lo que sigue.</p></div></section>
+<section><h2>Underscore y Lodash: <code>_.chain</code></h2><div class="prose"><p>Antes de ES5, y durante años después, porque Internet Explorer 8 no tenía <code>map</code> ni <code>filter</code>, hacía falta una biblioteca para trabajar así. En octubre de 2009, Jeremy Ashkenas publicó <b>Underscore.js</b>, un único objeto global, <code>_</code>, con más de cien funciones para listas, objetos y funciones: <code>_.map</code>, <code>_.filter</code>, <code>_.reduce</code>, <code>_.sortBy</code>, <code>_.groupBy</code>, <code>_.pluck</code>, <code>_.debounce</code>… Su documentación se presentaba como «la corbata que va con el esmoquin de jQuery». En 2012, John-David Dalton empezó <b>Lodash</b> como una variante de Underscore más rápida y más coherente entre navegadores, y con el tiempo la superó en uso.</p><p>Underscore tenía una forma de escribir la tubería completa como una cadena: <code>_.chain</code>. Envuelve el valor, cada método devuelve otro envoltorio con el resultado nuevo, y <code>.value()</code> lo desenvuelve al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">_.chain(tareas)</span>
+<span class="ln">  .reject('hecha')                 // quita las hechas</span>
+<span class="ln">  .sortBy('titulo')                // ordena por título</span>
+<span class="ln">  .pluck('titulo')                 // se queda con los títulos</span>
+<span class="ln">  .first(2)                        // los dos primeros</span>
+<span class="ln">  .value();                        // ['Comprar pan', 'Llamar a la abuela']</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una línea de lavado de autos. El auto entra sucio, pasa por el enjabonado, después por los rodillos, después por el enjuague y sale seco. Cada estación recibe lo que dejó la anterior y entrega algo un poco distinto. Nadie vuelve atrás a cambiar lo que hizo otra estación. Si quieres saber qué pasa en un punto, te paras ahí y miras el auto.</p></div><div class="prose"><p>A esa forma de escribir se le llama <b>tubería</b> (<i>pipeline</i>): una serie de pasos donde la salida de uno es la entrada del siguiente. La idea no es de JavaScript: es la de las tuberías de Unix de 1973 (<code>cat tareas.txt | grep -v hecha | sort | head -2</code>), con funciones en lugar de programas.</p></div><figure class="fig fig-flujo" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 840 300" style="min-width:740px" role="img" aria-label="Tubería con _.chain. A la izquierda, la lista original con las cuatro tareas: Comprar pan, Pagar la luz hecha, Llamar a la abuela y Regar las plantas. Cinco estaciones: reject hecha deja tres tareas; sortBy titulo las ordena: Comprar pan, Llamar a la abuela, Regar las plantas; pluck titulo las cambia por sus títulos; first 2 se queda con Comprar pan y Llamar a la abuela; value desenvuelve el arreglo. Debajo de cada estación, el valor intermedio. La lista original no cambia">
+<defs><marker id="b8d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker></defs>
+<text x="10" y="20" class="t t-xs t-b t-m">CADA ESTACIÓN RECIBE EL RESULTADO DE LA ANTERIOR Y ENTREGA UNO NUEVO</text>
+<rect x="10" y="40" width="146" height="150" rx="8" class="caja"/>
+<text x="83" y="60" class="t t-s t-b" text-anchor="middle">tareas</text>
+<text x="18" y="84" class="t t-s">1 Comprar pan</text>
+<text x="18" y="104" class="t t-s t-m">2 Pagar la luz ✓</text>
+<text x="18" y="124" class="t t-s">3 Llamar a la abuela</text>
+<text x="18" y="144" class="t t-s">4 Regar las plantas</text>
+<text x="83" y="178" class="t t-xs t-m" text-anchor="middle">NO CAMBIA NUNCA</text>
+<rect x="166" y="40" width="126" height="34" rx="7" class="caja"/><text x="229" y="62" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> reject('hecha')</text>
+<path d="M156 57L164 57" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#b8d1-m)"/>
+<rect x="166" y="88" width="126" height="102" rx="7" class="c-tra"/>
+<text x="174" y="108" class="t t-xs t-b k-tra">3 OBJETOS</text>
+<text x="174" y="128" class="t t-s" style="font-size:11px">Comprar pan</text>
+<text x="174" y="146" class="t t-s" style="font-size:11px">Llamar a la abuela</text>
+<text x="174" y="164" class="t t-s" style="font-size:11px">Regar las plantas</text>
+<rect x="300" y="40" width="126" height="34" rx="7" class="caja"/><text x="363" y="62" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> sortBy('titulo')</text>
+<path d="M292 57L298 57" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#b8d1-m)"/>
+<rect x="300" y="88" width="126" height="102" rx="7" class="c-tra"/>
+<text x="308" y="108" class="t t-xs t-b k-tra">3 OBJETOS</text>
+<text x="308" y="128" class="t t-s" style="font-size:11px">Comprar pan</text>
+<text x="308" y="146" class="t t-s" style="font-size:11px">Llamar a la abuela</text>
+<text x="308" y="164" class="t t-s" style="font-size:11px">Regar las plantas</text>
+<text x="308" y="182" class="t t-xs t-m">orden: C, L, R</text>
+<rect x="434" y="40" width="126" height="34" rx="7" class="caja"/><text x="497" y="62" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> pluck('titulo')</text>
+<path d="M426 57L432 57" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#b8d1-m)"/>
+<rect x="434" y="88" width="126" height="102" rx="7" class="c-tra"/>
+<text x="442" y="108" class="t t-xs t-b k-tra">3 TEXTOS</text>
+<text x="442" y="128" class="t t-s t-mono" style="font-size:10px">'Comprar pan'</text>
+<text x="442" y="146" class="t t-s t-mono" style="font-size:10px">'Llamar a la abuela'</text>
+<text x="442" y="164" class="t t-s t-mono" style="font-size:10px">'Regar las plantas'</text>
+<rect x="568" y="40" width="126" height="34" rx="7" class="caja"/><text x="631" y="62" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">④</tspan> first(2)</text>
+<path d="M560 57L566 57" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#b8d1-m)"/>
+<rect x="568" y="88" width="126" height="102" rx="7" class="c-tra"/>
+<text x="576" y="108" class="t t-xs t-b k-tra">2 TEXTOS</text>
+<text x="576" y="128" class="t t-s t-mono" style="font-size:10px">'Comprar pan'</text>
+<text x="576" y="146" class="t t-s t-mono" style="font-size:10px">'Llamar a la abuela'</text>
+<rect x="702" y="40" width="126" height="34" rx="7" class="caja"/><text x="765" y="62" class="t t-s t-mono" text-anchor="middle"><tspan style="font-family:var(--f-display)">⑤</tspan> value()</text>
+<path d="M694 57L700 57" class="ln s-tra" style="stroke-width:1.6" marker-end="url(#b8d1-m)"/>
+<rect x="702" y="88" width="126" height="102" rx="7" class="c-enl" style="stroke-width:2"/>
+<text x="710" y="108" class="t t-xs t-b k-enl">UN ARREGLO COMÚN</text>
+<text x="710" y="128" class="t t-s t-mono" style="font-size:10px">['Comprar pan',</text>
+<text x="710" y="146" class="t t-s t-mono" style="font-size:10px"> 'Llamar a la</text><text x="710" y="164" class="t t-s t-mono" style="font-size:10px">  abuela']</text>
+<text x="10" y="226" class="t t-s">Debajo de cada estación, en morado, lo que pasa a la siguiente: un envoltorio nuevo cada vez.</text>
+<text x="10" y="248" class="t t-s">value() quita el envoltorio y devuelve el resultado como un arreglo común (en verde).</text>
+<text x="10" y="276" class="t t-s t-m t-mono">_.chain(tareas).reject('hecha').sortBy('titulo').pluck('titulo').first(2).value()</text>
+</svg></div><figcaption><b>Una tubería con <code>_.chain</code>.</b> De izquierda a derecha, las cuatro tareas del curso entran a la cadena. ① <code>reject('hecha')</code> quita «Pagar la luz», que está hecha: salen tres. ② <code>sortBy('titulo')</code> las ordena por título: «Comprar pan», «Llamar a la abuela», «Regar las plantas». ③ <code>pluck('titulo')</code> cambia cada objeto por su título: salen tres textos. ④ <code>first(2)</code> se queda con los dos primeros. ⑤ <code>value()</code> desenvuelve el resultado. Debajo de cada estación, en morado, el valor intermedio que pasa a la siguiente; arriba, la lista original, que no cambió en ningún momento.</figcaption></figure><div class="prose"><p>Lodash le agregó a la cadena algo que Underscore no tenía: la <b>evaluación perezosa</b> (<i>lazy evaluation</i>). En una cadena como <code>filter(...).map(...).take(2)</code>, la forma directa recorre toda la lista en <code>filter</code>, después toda en <code>map</code> y recién al final corta en dos. Desde su versión 3, de 2015, Lodash espera a <code>.value()</code>, mira la cadena completa y, si termina en <code>take(2)</code>, deja de pedir elementos en cuanto tiene dos. Con cuatro tareas no se nota; con diez mil, sí.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tubería de datos con <code>_.chain</code>: conecta pasos y mira cada resultado intermedio</h3></div><p class="hint">Activa y desactiva pasos y cámbialos de orden con las flechas. Debajo de cada paso ves lo que sale de él, y arriba, el código de la cadena. Prueba poner <code>pluck('titulo')</code> antes de <code>sortBy('titulo')</code>: ¿qué pasa con el orden y por qué? Después cambia a «1.000 tareas (generadas)» y compara cuántas veces se llamó a cada función con la evaluación directa y con la perezosa.</p><style>
+[id="08-lab-1"] .readout.texto{display:block;line-height:1.55}
+[id="08-lab-1"] .b8l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="08-lab-1"] .b8l1-cod{font:500 .84rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:9px 12px;overflow-wrap:anywhere}
+[id="08-lab-1"] .b8l1-cod .off{color:var(--muted);text-decoration:line-through}
+[id="08-lab-1"] .b8l1-pasos{display:grid;gap:8px}
+[id="08-lab-1"] .b8l1-paso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;border:1.5px solid var(--c-tra);border-radius:9px;padding:8px 10px;background:var(--card)}
+[id="08-lab-1"] .b8l1-paso.off{border-color:var(--line);opacity:.6}
+[id="08-lab-1"] .b8l1-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1}
+[id="08-lab-1"] .b8l1-cab code{font:600 .84rem var(--f-mono);color:var(--c-tra)}
+[id="08-lab-1"] .b8l1-cab button{padding:3px 9px;font-size:.78rem}
+[id="08-lab-1"] .b8l1-cab label{font:500 .8rem var(--f-display);display:flex;gap:4px;align-items:center}
+[id="08-lab-1"] .b8l1-sal{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+[id="08-lab-1"] .b8l1-sal span{font:500 .76rem var(--f-mono);background:var(--c-tra-s);border-radius:5px;padding:2px 7px}
+[id="08-lab-1"] .b8l1-sal span.hecha{color:var(--muted);text-decoration:line-through}
+[id="08-lab-1"] .b8l1-sal em{font:500 .76rem var(--f-display);color:var(--muted);font-style:normal}
+[id="08-lab-1"] .b8l1-cnt{grid-column:1/-1;font:500 .74rem var(--f-display);color:var(--muted)}
+[id="08-lab-1"] .b8l1-ent{display:flex;flex-wrap:wrap;gap:4px}
+[id="08-lab-1"] .b8l1-ent span{font:500 .76rem var(--f-mono);border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+</style>
+<div class="opciones">
+  <label>Datos de entrada
+    <select id="b8l1-datos"><option value="4">Las 4 tareas del curso</option><option value="1000">1.000 tareas (generadas)</option></select></label>
+  <label>Evaluación
+    <select id="b8l1-modo"><option value="directa">Directa (Underscore): cada paso recorre todo</option><option value="perezosa">Perezosa (Lodash 3+): pide solo lo necesario</option></select></label>
+</div>
+<div>
+  <span class="b8l1-rot">La cadena</span>
+  <div class="b8l1-cod" id="b8l1-cod" aria-live="polite"></div>
+</div>
+<div>
+  <span class="b8l1-rot">Entrada: <span id="b8l1-nent"></span></span>
+  <div class="b8l1-ent" id="b8l1-ent"></div>
+</div>
+<div class="b8l1-pasos" id="b8l1-pasos"></div>
+<div class="readout texto" id="b8l1-out" aria-live="polite"></div>
+<div class="btns"><button type="button" id="b8l1-rst">Volver a la cadena del capítulo</button></div>
+<p class="hint">El laboratorio trae una versión mínima propia de <code>_.chain</code> con seis métodos; no es Underscore ni Lodash. Las 1.000 tareas son generadas para el laboratorio: cada décima está hecha.</p></div><div class="prose"><p>Hoy, buena parte de Underscore y Lodash está en el lenguaje: <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, <code>some</code>, <code>every</code>, <code>flat</code>, <code>Object.entries</code>, <code>Object.groupBy</code> (ES2024) y los métodos que copian en lugar de modificar, como <code>toSorted</code> (ES2023). Lodash sigue siendo una de las bibliotecas más descargadas de npm, pero en proyectos nuevos se suele importar solo la función que hace falta, como <code>lodash/debounce</code>, en lugar del objeto <code>_</code> completo.</p></div></section>
+<section><h2>Promesas que se encadenan con <code>.then</code> (Promises/A+, 2012) y <code>async</code>/<code>await</code></h2><div class="prose"><p>Una lista se puede pasar por una tubería porque todos sus elementos ya están. ¿Y si el valor todavía no llegó? Es el caso de cada pedido al servidor. Con funciones que avisan al terminar, los <i>callbacks</i> del capítulo 6, encadenar tres pedidos que dependen uno del otro quedaba así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">pedir('/api/v1/tareas', function (err, r) {</span>
+<span class="ln">  if (err) return avisar(err);</span>
+<span class="ln">  pedir('/api/v1/tareas/' + r.data[0].id, function (err, t) {</span>
+<span class="ln">    if (err) return avisar(err);</span>
+<span class="ln">    guardar(t.data, function (err) {</span>
+<span class="ln">      if (err) return avisar(err);</span>
+<span class="ln">      pintar();</span>
+<span class="ln">    });</span>
+<span class="ln">  });</span>
+<span class="ln">});</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada paso queda dentro del anterior, el código se corre hacia la derecha y el manejo de errores se repite en cada nivel. Se lo llamó <b>el infierno de los callbacks</b> (<i>callback hell</i>) o la <b>pirámide de la perdición</b> (<i>pyramid of doom</i>).</p><p>Una <b>promesa</b> (<i>promise</i>) le da forma de valor a algo que todavía no está. La palabra la usaron Daniel Friedman y David Wise en 1976; el capítulo 7 mostró cómo jQuery la llevó a millones de páginas con <code>$.Deferred</code>. Lo que la hizo encadenable es una regla: <b><code>.then</code> siempre devuelve una promesa nueva</b>, que se resuelve con lo que devuelva la función que le pasaste. Si esa función devuelve otra promesa, la cadena espera a que se resuelva. Y si algo falla en cualquier paso, la cadena salta directo al primer <code>.catch</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fetch('/api/v1/tareas')</span>
+<span class="ln">  .then((r) =&gt; r.json())                         // una promesa con el JSON</span>
+<span class="ln">  .then((r) =&gt; fetch('/api/v1/tareas/' + r.data[0].id))</span>
+<span class="ln">  .then((r) =&gt; r.json())</span>
+<span class="ln">  .then((t) =&gt; pintar(t.data))</span>
+<span class="ln">  .catch(avisar);                                // un solo lugar para los errores</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><figure class="fig fig-comparacion" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 830 320" style="min-width:740px" role="img" aria-label="Comparación de tres formas de escribir tres pasos asíncronos. Con callbacks, cada paso va dentro del anterior y el código forma una pirámide hacia la derecha, con un if err repetido en cada nivel. Con promesas, los pasos quedan uno debajo del otro con then y un solo catch. Con async y await, el mismo encadenamiento escrito de arriba abajo dentro de un try catch">
+<text x="10" y="20" class="t t-xs t-b t-m">LOS MISMOS TRES PASOS: PEDIR LA LISTA, PEDIR UNA TAREA, GUARDARLA</text>
+
+<rect x="10" y="34" width="262" height="250" rx="8" class="caja"/>
+<text x="22" y="56" class="t t-s t-b">Callbacks</text>
+<path d="M22 70L22 250L250 160Z" class="c-apl" style="opacity:.35;stroke:none"/>
+<g class="t t-s t-mono" xml:space="preserve" style="white-space:pre">
+<text x="22" y="82">pedir(url1, function (e, r) {</text>
+<text x="22" y="100" class="k-apl">  if (e) return avisar(e);</text>
+<text x="22" y="118">  pedir(url2, function (e, t) {</text>
+<text x="22" y="136" class="k-apl">    if (e) return avisar(e);</text>
+<text x="22" y="154">    guardar(t, function (e) {</text>
+<text x="22" y="172" class="k-apl">      if (e) return avisar(e);</text>
+<text x="22" y="190">      pintar();</text>
+<text x="22" y="208">    });</text>
+<text x="22" y="226">  });</text>
+<text x="22" y="244">});</text>
+</g>
+<text x="22" y="272" class="t t-xs t-m">LA PIRÁMIDE: CADA PASO, MÁS ADENTRO</text>
+
+<rect x="284" y="34" width="262" height="250" rx="8" class="caja"/>
+<text x="296" y="56" class="t t-s t-b">Promesas</text>
+<g class="t t-s t-mono" xml:space="preserve" style="white-space:pre">
+<text x="296" y="82">pedir(url1)</text>
+<text x="296" y="100" class="k-tra">  .then((r) => pedir(url2))</text>
+<text x="296" y="118" class="k-tra">  .then((t) => guardar(t))</text>
+<text x="296" y="136" class="k-tra">  .then(() => pintar())</text>
+<text x="296" y="154" class="k-enl">  .catch(avisar);</text>
+</g>
+<text x="296" y="190" class="t t-s">cada .then recibe lo que</text>
+<text x="296" y="208" class="t t-s">devolvió el anterior</text>
+<text x="296" y="234" class="t t-s">un solo .catch para todos</text>
+<text x="296" y="272" class="t t-xs t-m">UNA COLUMNA: UN PASO POR LÍNEA</text>
+
+<rect x="558" y="34" width="262" height="250" rx="8" class="caja"/>
+<text x="570" y="56" class="t t-s t-b">async / await</text>
+<g class="t t-s t-mono" xml:space="preserve" style="white-space:pre">
+<text x="570" y="82">try {</text>
+<text x="570" y="100">  const r = <tspan class="k-tra">await</tspan> pedir(url1);</text>
+<text x="570" y="118">  const t = <tspan class="k-tra">await</tspan> pedir(url2);</text>
+<text x="570" y="136">  <tspan class="k-tra">await</tspan> guardar(t);</text>
+<text x="570" y="154">  pintar();</text>
+<text x="570" y="172" class="k-enl">} catch (e) {</text>
+<text x="570" y="190" class="k-enl">  avisar(e);</text>
+<text x="570" y="208" class="k-enl">}</text>
+</g>
+<text x="570" y="234" class="t t-s">promesas por debajo</text>
+<text x="570" y="272" class="t t-xs t-m">SE LEE DE ARRIBA ABAJO</text>
+<text x="10" y="310" class="t t-s t-m">En rosa, el manejo de errores repetido; en verde, el lugar único donde se atrapan.</text>
+</svg></div><figcaption><b>Tres formas de escribir los mismos tres pasos.</b> A la izquierda, con <i>callbacks</i>: cada paso va dentro del anterior y el código forma una pirámide hacia la derecha, con un <code>if (err)</code> en cada nivel (en rosa). En el medio, con promesas: los pasos quedan uno debajo del otro, cada <code>.then</code> recibe lo que devolvió el anterior y un solo <code>.catch</code> atrapa los errores de todos. A la derecha, con <code>async</code>/<code>await</code>: el mismo encadenamiento, escrito como si fuera código de arriba abajo, con un <code>try</code>/<code>catch</code> común.</figcaption></figure><div class="prose"><p>Durante años hubo decenas de bibliotecas de promesas (Q, when.js, RSVP, Bluebird, los <code>Deferred</code> de jQuery y de Dojo) que no se comportaban igual. Promises/A (2009), un borrador del grupo CommonJS, propuso una interfaz común, pero dejaba demasiado sin definir. En diciembre de 2012, un grupo de programadores publicó <b>Promises/A+</b>, una norma corta y precisa, con un conjunto de pruebas automáticas para verificar cualquier implementación. Definió, entre otras cosas, que los manejadores de <code>.then</code> se llaman siempre después, nunca en el momento, y que una excepción dentro de un manejador se convierte en rechazo. ES2015 adoptó esa norma como el <code>Promise</code> del lenguaje, y <code>fetch</code>, que llegó ese mismo año, devuelve promesas.</p></div><figure class="fig fig-flujo" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 800 380" style="min-width:700px" role="img" aria-label="Cómo viaja un valor por una cadena de promesas. fetch devuelve la promesa A, pendiente, que se cumple con la respuesta. then r.json crea la promesa B, que se cumple con el JSON. El segundo then crea la promesa C con las tareas pendientes. Si algo falla en cualquier paso, las promesas siguientes se rechazan sin correr sus funciones y el error llega al catch. Abajo, la misma cadena escrita con await">
+<defs>
+<marker id="b8d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-enl"/></marker>
+<marker id="b8d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-apl"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-b t-m">CADA .THEN DEVUELVE UNA PROMESA NUEVA</text>
+
+<g class="t t-s t-mono">
+<text x="20" y="50">fetch('/api/v1/tareas')</text>
+<text x="210" y="50">.then((r) =&gt; r.json())</text>
+<text x="400" y="50">.then((r) =&gt; r.data.filter(…))</text>
+<text x="630" y="50">.catch(avisar)</text>
+</g>
+
+<g>
+<rect x="20" y="70" width="150" height="80" rx="9" class="caja"/>
+<text x="95" y="92" class="t t-s t-b" text-anchor="middle"><tspan style="font-family:var(--f-display)">①</tspan> promesa A</text>
+<rect x="38" y="102" width="114" height="20" rx="4" class="c-fis"/><text x="95" y="116" class="t t-xs k-fis" text-anchor="middle">PENDIENTE</text>
+<text x="95" y="140" class="t t-xs t-m" text-anchor="middle">→ cumplida: Response</text>
+</g>
+<g>
+<rect x="210" y="70" width="150" height="80" rx="9" class="caja"/>
+<text x="285" y="92" class="t t-s t-b" text-anchor="middle"><tspan style="font-family:var(--f-display)">②</tspan> promesa B</text>
+<rect x="228" y="102" width="114" height="20" rx="4" class="c-enl"/><text x="285" y="116" class="t t-xs k-enl" text-anchor="middle">CUMPLIDA</text>
+<text x="285" y="140" class="t t-xs t-m" text-anchor="middle">{ data: [3 tareas] }</text>
+</g>
+<g>
+<rect x="400" y="70" width="190" height="80" rx="9" class="caja"/>
+<text x="495" y="92" class="t t-s t-b" text-anchor="middle"><tspan style="font-family:var(--f-display)">③</tspan> promesa C</text>
+<rect x="438" y="102" width="114" height="20" rx="4" class="c-enl"/><text x="495" y="116" class="t t-xs k-enl" text-anchor="middle">CUMPLIDA</text>
+<text x="495" y="140" class="t t-xs t-m" text-anchor="middle">[Comprar pan, Llamar a…]</text>
+</g>
+<g>
+<rect x="630" y="70" width="150" height="80" rx="9" class="c-apl"/>
+<text x="705" y="92" class="t t-s t-b k-apl" text-anchor="middle"><tspan style="font-family:var(--f-display)">④</tspan> .catch</text>
+<text x="705" y="114" class="t t-xs" text-anchor="middle">solo corre si algo</text>
+<text x="705" y="130" class="t t-xs" text-anchor="middle">antes se rechazó</text>
+</g>
+<path d="M172 110L206 110" class="ln s-enl" style="stroke-width:2" marker-end="url(#b8d3-m)"/>
+<path d="M362 110L396 110" class="ln s-enl" style="stroke-width:2" marker-end="url(#b8d3-m)"/>
+<path d="M592 110L626 110" class="ln s-enl" style="stroke-width:2" marker-end="url(#b8d3-m)"/>
+<text x="189" y="168" class="t t-xs t-m" text-anchor="middle">valor</text>
+<text x="379" y="168" class="t t-xs t-m" text-anchor="middle">valor</text>
+
+<path d="M95 152C95 200 300 210 680 200L700 156" class="ln s-apl ln-d" style="stroke-width:1.8" marker-end="url(#b8d3-a)"/>
+<text x="250" y="222" class="t t-s k-apl">si la red falla en A, B y C se rechazan sin correr sus funciones</text>
+<text x="250" y="240" class="t t-s k-apl">y el error cae directo en el .catch</text>
+
+<line x1="10" y1="262" x2="790" y2="262" class="ln ln-d"/>
+<text x="20" y="286" class="t t-xs t-b t-m">LA MISMA CADENA CON AWAIT</text>
+<g class="t t-s t-mono" xml:space="preserve" style="white-space:pre">
+<text x="20" y="310">try {</text>
+<text x="20" y="328">  const r = await fetch('/api/v1/tareas');   <tspan class="t-m">// espera A</tspan></text>
+<text x="20" y="346">  const { data } = await r.json();           <tspan class="t-m">// espera B</tspan></text>
+<text x="20" y="364">  pintar(data.filter((t) =&gt; !t.hecha));      <tspan class="t-m">// el valor de C</tspan></text>
+<text x="560" y="310" class="k-apl">} catch (e) { avisar(e); }</text>
+</g>
+</svg></div><figcaption><b>Cómo viaja un valor por una cadena de promesas.</b> Cada caja es una promesa, con su estado: pendiente (ámbar), cumplida (verde) o rechazada (rosa). ① <code>fetch</code> devuelve la promesa A, pendiente; cuando llega la respuesta, se cumple. ② <code>.then(r =&gt; r.json())</code> crea la promesa B, que espera a que se lea el cuerpo. ③ El segundo <code>.then</code> crea C con las tareas pendientes. ④ Si en cualquier paso algo falla (la línea punteada rosa), las promesas siguientes se rechazan sin correr sus funciones y el error cae en el <code>.catch</code>. Abajo, la misma cadena escrita con <code>await</code>, línea por línea.</figcaption></figure><div class="prose"><p>ES2017 agregó <code>async</code> y <code>await</code>, que no reemplazan a las promesas sino que las esconden. Una función marcada con <code>async</code> siempre devuelve una promesa, y <code>await</code> detiene esa función, sin bloquear el resto de la página, hasta que la promesa se resuelve:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">async function primeraTarea() {</span>
+<span class="ln">  try {</span>
+<span class="ln">    const r = await fetch('/api/v1/tareas');</span>
+<span class="ln">    const { data } = await r.json();</span>
+<span class="ln">    const t = await (await fetch('/api/v1/tareas/' + data[0].id)).json();</span>
+<span class="ln">    pintar(t.data);</span>
+<span class="ln">  } catch (e) {</span>
+<span class="ln">    avisar(e);</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Para combinar varias promesas a la vez, el lenguaje trae <code>Promise.all</code> (esperar todas), <code>Promise.race</code> (la primera que termine), <code>Promise.allSettled</code> (todas, salgan bien o mal) y <code>Promise.any</code> (la primera que salga bien). Cómo se ordenan estas esperas dentro del <i>event loop</i> está en <a href="https://aaramirez.github.io/javascript/temario.html" target="_blank" rel="noopener">JavaScript</a>, capítulos 6 y 7.</p><p>Las promesas tienen un límite que importa en una interfaz: representan <b>un solo valor</b> y no se pueden cancelar. Si el lector escribe «r», «re», «reg» en un buscador, cada tecla dispara un pedido, y la promesa de «r» va a cumplirse aunque ya no le interese a nadie. Para el valor que llega una vez, la promesa es perfecta. Para una serie de valores en el tiempo, hace falta otra cosa.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Encadenar pedidos a la API con <code>.then</code> y con <code>await</code></h3></div><p>Vas a usar la consola del navegador contra la API del código de ejemplo, que corre en tu computadora. Abre una terminal en la carpeta <code>cap08-funcional</code> de <code>tareas-ejemplo</code> (descárgala como en la práctica del capítulo 7) y arranca el servidor:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd tareas-ejemplo\cap08-funcional</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python servidor.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd tareas-ejemplo/cap08-funcional</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 servidor.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Abre http://localhost:8000 y la Consola de las DevTools.</span></li><li><span>Pega esta cadena y pulsa Enter: <code>fetch('/api/v1/tareas').then((r) =&gt; r.json()).then((r) =&gt; r.data.filter((t) =&gt; !t.hecha)).then(console.table)</code></span></li><li><span>Ahora la misma idea con <code>await</code> (la consola acepta <code>await</code> suelto): <code>const { data } = await (await fetch('/api/v1/tareas')).json(); data.map((t) =&gt; t.titulo)</code></span></li><li><span>Pide una tarea que no existe: <code>fetch('/api/v1/tareas/99').then((r) =&gt; console.log(r.ok, r.status)).catch((e) =&gt; console.log('rechazada', e))</code></span></li><li><span>Lee su cuerpo: <code>await (await fetch('/api/v1/tareas/99')).json()</code></span></li></ol><p><b>Qué observar:</b> en el paso 2, la tabla muestra las dos tareas pendientes: cada <code>.then</code> recibió lo que devolvió el anterior. En el paso 4, la promesa <b>no se rechaza</b>: imprime <code>false 404</code>. <code>fetch</code> solo se rechaza cuando la red falla; un 404 es una respuesta válida, y revisar <code>r.ok</code> es trabajo tuyo. En el paso 5 ves el error de la API, con su <code>codigo</code> y su <code>traceId</code>, que también aparece en la terminal del servidor.</p></div></section>
+<section><h2>Observables y RxJS: flujos de eventos que se transforman como listas</h2><div class="prose"><p>Mira las teclas que alguien escribe en el buscador de tareas. No son un valor que llega una vez: son una <b>secuencia de valores en el tiempo</b>, «r», «re», «reg», con pausas entre ellas. ¿Y si se pudieran tratar como una lista y pasarlas por una tubería, con <code>filter</code> y <code>map</code>, igual que las tareas?</p></div><div class="analogia"><b>Imagínalo así</b><p>Una lista es una caja de fotos: todas están ahí y puedes recorrerlas cuando quieras. Un flujo de eventos es una película: los cuadros llegan de a uno, a su ritmo, y no sabes cuántos van a ser. Lo que propone un observable es usar las mismas tijeras con las dos cosas: quedarse con algunos cuadros, transformarlos, saltarse los repetidos. Solo que en la película hay que esperar a que cada cuadro pase.</p></div><div class="prose"><p>Esa es la idea de las <b>Extensiones Reactivas</b> (<i>Reactive Extensions</i>, Rx), que el equipo de Erik Meijer creó en Microsoft hacia 2009 para .NET y que pronto se llevaron a JavaScript como <b>RxJS</b>. Meijer lo resumió en el título de un artículo de 2012: «Tu mouse es una base de datos». La pieza central es el <b>observable</b> (<i>observable</i>): un objeto que entrega cero, uno o muchos valores a lo largo del tiempo a quien se <b>suscriba</b> (<i>subscribe</i>), y que avisa cuando termina o cuando falla. Si una promesa es un valor futuro, un observable es una lista futura.</p><p>Con un observable, el buscador con autocompletado de la lista de tareas se escribe como una tubería de <b>operadores</b> (<i>operators</i>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">fromEvent(entrada, 'input').pipe(</span>
+<span class="ln">  map((e) =&gt; e.target.value.trim()),     // el texto escrito</span>
+<span class="ln">  filter((q) =&gt; q.length &gt;= 2),          // al menos dos letras</span>
+<span class="ln">  debounceTime(250),                     // espera 250 ms sin teclas</span>
+<span class="ln">  distinctUntilChanged(),                // si no cambió, no pidas otra vez</span>
+<span class="ln">  switchMap((q) =&gt; pedir('/api/v1/tareas?q=' + q))   // cancela el pedido anterior</span>
+<span class="ln">).subscribe(pintar);</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres operadores hacen el trabajo que con <i>callbacks</i> o con promesas había que escribir a mano. <code>debounceTime(250)</code> deja pasar un valor solo cuando hubo 250 milisegundos sin otro: si escribes «reg» de corrido, sale un solo pedido, no tres. <code>distinctUntilChanged()</code> descarta un valor igual al anterior: si escribes «reg», borras la «g» y la vuelves a escribir, no se repite el pedido. Y <code>switchMap</code> se suscribe al pedido nuevo y <b>se desuscribe del anterior</b>: si la respuesta de «re» llega tarde, después de la de «reg», ya nadie la escucha. Ese es el problema de la <b>condición de carrera</b> (<i>race condition</i>) que resuelve: que el último pedido en salir no es necesariamente el último en llegar.</p></div><figure class="fig fig-esquema" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 800 370" style="min-width:700px" role="img" aria-label="Diagrama de canicas del autocompletado. Primera línea, las teclas: r, re, reg, una pausa y rega. Después de debounceTime 250 solo quedan reg y rega. distinctUntilChanged deja pasar los dos. En switchMap cada valor abre un pedido; cuando llega rega, el pedido de reg se cancela antes de responder. Última línea: la única respuesta que llega a la pantalla es la de rega, Regar las plantas">
+<defs>
+<marker id="b8d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-b t-m">EL TIEMPO CORRE HACIA LA DERECHA · CADA CÍRCULO ES UN VALOR</text>
+
+<g class="t t-s t-mono">
+<text x="10" y="64">teclas</text>
+<text x="10" y="124">debounceTime(250)</text>
+<text x="10" y="184">distinctUntil…</text>
+<text x="10" y="244">switchMap(pedir)</text>
+<text x="10" y="320">pantalla</text>
+</g>
+<g class="ln" style="stroke-width:1.4">
+<path d="M130 60L780 60" marker-end="url(#b8d4-m)"/>
+<path d="M130 120L780 120" marker-end="url(#b8d4-m)"/>
+<path d="M130 180L780 180" marker-end="url(#b8d4-m)"/>
+<path d="M130 240L780 240" marker-end="url(#b8d4-m)"/>
+<path d="M130 316L780 316" marker-end="url(#b8d4-m)"/>
+</g>
+
+<g class="t t-xs" text-anchor="middle">
+<circle cx="130" cy="60" r="14" class="c-red"/><text x="130" y="64">r</text>
+<circle cx="196" cy="60" r="14" class="c-red"/><text x="196" y="64">re</text>
+<circle cx="251" cy="60" r="16" class="c-red"/><text x="251" y="64">reg</text>
+<circle cx="515" cy="60" r="17" class="c-red"/><text x="515" y="64">rega</text>
+</g>
+<text x="383" y="36" class="t t-xs t-m" text-anchor="middle">pausa</text>
+<path d="M280 41L488 41" class="ln ln-d"/>
+
+<path d="M251 76L384 104" class="ln ln-d"/><path d="M515 77L648 104" class="ln ln-d"/>
+<g class="t t-xs" text-anchor="middle">
+<circle cx="389" cy="120" r="16" class="c-red"/><text x="389" y="124">reg</text>
+<circle cx="653" cy="120" r="17" class="c-red"/><text x="653" y="124">rega</text>
+</g>
+<text x="196" y="146" class="t t-xs t-m" text-anchor="middle">r y re no pasan: hubo otra tecla antes de 250 ms</text>
+
+<g class="t t-xs" text-anchor="middle">
+<circle cx="389" cy="180" r="16" class="c-red"/><text x="389" y="184">reg</text>
+<circle cx="653" cy="180" r="17" class="c-red"/><text x="653" y="184">rega</text>
+</g>
+<text x="521" y="206" class="t t-xs t-m" text-anchor="middle">distintos del anterior: pasan los dos</text>
+
+<rect x="389" y="230" width="264" height="20" rx="5" class="c-tra"/>
+<text x="400" y="244" class="t t-xs k-tra">pedido ?q=reg (tarda 600 ms)</text>
+<path d="M645 232L661 248M661 232L645 248" class="ln s-apl" style="stroke-width:3"/>
+<text x="638" y="268" class="t t-xs k-apl" text-anchor="end">cancelado</text>
+<rect x="653" y="252" width="110" height="20" rx="5" class="c-tra" style="stroke-width:2"/>
+<text x="660" y="266" class="t t-xs k-tra">?q=rega · 200 ms</text>
+
+<path d="M763 274L763 300" class="ln s-enl" style="stroke-width:1.6"/>
+<rect x="590" y="300" width="186" height="32" rx="6" class="c-enl"/>
+<text x="683" y="321" class="t t-s k-enl" text-anchor="middle">Regar las plantas</text>
+<text x="130" y="352" class="t t-s t-m">Cuatro teclas, dos pedidos, una sola respuesta en pantalla: la que corresponde a lo escrito.</text>
+</svg></div><figcaption><b>Un diagrama de canicas del autocompletado.</b> Cada línea horizontal es un flujo en el tiempo, que corre hacia la derecha, y cada círculo es un valor. Arriba, las teclas: «r», «re», «reg», una pausa y «rega». Debajo de <code>debounceTime(250)</code> solo quedan «reg» y «rega», los valores después de los cuales hubo una pausa. <code>distinctUntilChanged</code> deja pasar los dos porque son distintos. En <code>switchMap</code>, cada valor abre un pedido (las barras moradas); cuando llega «rega», el pedido de «reg» se cancela (la cruz rosa) aunque todavía no haya respondido. Abajo, la única respuesta que llega a la pantalla: la de «rega», «Regar las plantas».</figcaption></figure><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una búsqueda con autocompletado escrita con callbacks, con promesas y con un observable</h3></div><p class="hint">Escribe en el buscador, o pulsa «Simular tecleo rápido», y mira las tres líneas de tiempo a la vez. Cada barra es un pedido al servidor simulado, desde que sale hasta que responde, con una demora al azar. En verde, la respuesta que quedó en pantalla y coincide con lo escrito; en rosa, una respuesta vieja que quedó en pantalla por llegar tarde; en gris, las descartadas o canceladas. ¿Cuál de las tres versiones hace menos pedidos? ¿Cuál puede terminar mostrando el resultado equivocado?</p><style>
+[id="08-lab-2"] .readout.texto{display:block;line-height:1.55}
+[id="08-lab-2"] .b8l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="08-lab-2"] .b8l2-in{width:100%;box-sizing:border-box;font:500 1rem var(--f-body);padding:8px 10px;border:1.5px solid var(--accent);border-radius:8px;background:var(--card);color:var(--ink)}
+[id="08-lab-2"] .b8l2-carril{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;background:var(--card)}
+[id="08-lab-2"] .b8l2-cab{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+[id="08-lab-2"] .b8l2-cab b{font:700 .92rem var(--f-display)}
+[id="08-lab-2"] .b8l2-cab code{font:500 .74rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="08-lab-2"] .b8l2-tl{position:relative;display:grid;gap:3px;min-height:22px}
+[id="08-lab-2"] .b8l2-fila{position:relative;height:18px}
+[id="08-lab-2"] .b8l2-barra{position:absolute;top:1px;height:16px;border-radius:4px;min-width:3px;font:600 .68rem/16px var(--f-mono);padding:0 4px;box-sizing:border-box;white-space:nowrap;overflow:visible;color:var(--ink)}
+[id="08-lab-2"] .b8l2-barra.pendiente{background:var(--c-fis-s);border:1px dashed var(--c-fis)}
+[id="08-lab-2"] .b8l2-barra.gris{background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+[id="08-lab-2"] .b8l2-barra.cancelada{background:var(--paper);border:1px solid var(--line);color:var(--muted);text-decoration:line-through}
+[id="08-lab-2"] .b8l2-barra.ok{background:var(--good-soft);border:1.5px solid var(--good)}
+[id="08-lab-2"] .b8l2-barra.mal{background:var(--c-apl-s);border:1.5px solid var(--c-apl)}
+[id="08-lab-2"] .b8l2-pant{font:500 .86rem var(--f-body);background:var(--paper);border-radius:7px;padding:6px 9px}
+[id="08-lab-2"] .b8l2-pant.ok{box-shadow:inset 4px 0 0 var(--good)}
+[id="08-lab-2"] .b8l2-pant.mal{box-shadow:inset 4px 0 0 var(--c-apl)}
+[id="08-lab-2"] .b8l2-cnt{font:500 .76rem var(--f-display);color:var(--muted)}
+</style>
+<div>
+  <label class="b8l2-rot" for="b8l2-in">Busca una tarea (las tres versiones reciben las mismas teclas)</label>
+  <input class="b8l2-in" id="b8l2-in" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe, por ejemplo, rega">
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="b8l2-rap">Simular tecleo rápido: «rega»</button>
+  <button type="button" id="b8l2-len">Simular tecleo lento: «rega»</button>
+  <button type="button" id="b8l2-cero">Limpiar y cambiar las demoras</button>
+</div>
+<div class="opciones">
+  <label>Demora del servidor simulado
+    <select id="b8l2-dem"><option value="var">Variable: de 100 a 900 ms según la consulta</option><option value="fija">Fija: 300 ms siempre</option></select></label>
+</div>
+<div id="b8l2-carriles" style="display:grid;gap:10px"></div>
+<div class="legend"><span><i style="background:var(--good)"></i>en pantalla y correcta</span><span><i style="background:var(--c-apl)"></i>en pantalla pero vieja</span><span><i style="background:var(--muted)"></i>descartada, pisada o cancelada</span><span><i style="background:var(--c-fis)"></i>esperando</span></div>
+<div class="readout texto" id="b8l2-out" aria-live="polite"></div>
+<p class="hint">El servidor, sus demoras y el observable son simulados: el observable es una versión mínima propia de RxJS (map, filter, debounceTime, distinctUntilChanged y switchMap), no RxJS.</p></div><div class="prose"><p>Los observables tienen tres propiedades que los distinguen de las promesas. Son <b>perezosos</b> (<i>lazy</i>): no hacen nada hasta que alguien se suscribe. Entregan <b>muchos valores</b>. Y se pueden <b>cancelar</b>: desuscribirse detiene el trabajo. Esas tres cosas los volvieron la base de Angular desde su versión 2, de 2016, donde los pedidos HTTP, los formularios y el enrutador devuelven observables; lo verás en el capítulo 10. El costo es la curva de aprendizaje: RxJS tiene más de cien operadores, y elegir entre <code>switchMap</code>, <code>mergeMap</code>, <code>concatMap</code> y <code>exhaustMap</code> exige entender qué hace cada uno con los valores que se cruzan.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>El autocompletado del código de ejemplo, en la pestaña Red</h3></div><p>La carpeta <code>cap08-funcional</code> trae la búsqueda de tareas escrita con <code>observable.js</code>, una versión mínima propia de RxJS (no es RxJS), y un panel que muestra cada paso de la tubería de <code>_.chain</code>. Arranca el servidor como en la práctica anterior y abre http://localhost:8000.</p><ol class="steps"><li><span>Abre las DevTools en la pestaña <b>Red</b> (<i>Network</i>) y filtra por <b>Fetch/XHR</b>.</span></li><li><span>Escribe «la» en el buscador muy despacio, una letra por segundo.</span></li><li><span>Borra y escribe «la» de corrido, rápido.</span></li><li><span>Mira el panel de la tubería mientras escribes.</span></li><li><span>En la Consola, escribe <code>Object.isFrozen(estado)</code>.</span></li></ol><p><b>Qué observar:</b> escribiendo despacio, sale un pedido por cada texto después del cual hubo una pausa, pero nunca <code>?q=l</code>: la tubería de <code>app.js</code> pide al menos dos letras (<code>filter((q) =&gt; q.length &gt;= 2)</code>) y espera 300 ms sin teclas (<code>debounceTime(300)</code>). Escribiendo rápido sale <b>un solo pedido</b>, <code>?q=la</code>: es <code>debounceTime</code> en acción. La respuesta trae «Pagar la luz» y «Llamar a la abuela», las dos tareas que contienen «la». El panel muestra cómo cambia el arreglo en cada paso. <code>Object.isFrozen(estado)</code> da <code>true</code>: el estado de la aplicación no se modifica, se reemplaza, que es el tema de la sección siguiente.</p></div></section>
+<section><h2>Inmutabilidad y funciones puras: la base de los reductores de Redux</h2><div class="prose"><p>Hasta aquí, la tubería producía resultados nuevos sin tocar los datos de entrada. Llevada al estado completo de una aplicación, esa idea tiene dos nombres.</p><p>Una <b>función pura</b> (<i>pure function</i>) es la que, con los mismos argumentos, devuelve siempre el mismo resultado, y no cambia nada fuera de ella: no modifica sus argumentos, no escribe variables globales, no hace pedidos. <code>(a, b) =&gt; a + b</code> es pura; una función que agrega un elemento al arreglo que recibe, no. Un dato <b>inmutable</b> (<i>immutable</i>) es el que no se modifica después de creado: para «cambiarlo», se crea uno nuevo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un contador que lleva el libro de cuentas en lápiz borra y corrige; al final del mes no puede decir qué decía el libro el día 10, y para saber si algo cambió tiene que releer todas las páginas. Uno que trabaja en tinta nunca borra: agrega una página nueva con los saldos del día. Para saber si algo cambió le basta mirar si hay una página nueva, y puede volver a cualquier día del mes.</p></div><div class="prose"><p>¿Por qué le importa esto a una interfaz? Por el problema que el capítulo 5 dejó abierto: mantener la pantalla igual a los datos. Para redibujar solo lo que cambió, el código tiene que saber <b>qué cambió</b>. Si los datos se modifican en el lugar, la única forma de saberlo es comparar todo, campo por campo, con una copia vieja. Si los datos son inmutables, basta una comparación de referencias: si <code>estadoNuevo === estadoViejo</code>, no cambió nada; si son distintos, algo cambió, y se puede bajar por el árbol comparando referencias solo en las ramas nuevas. Cuesta una operación por nodo, no un recorrido completo.</p><p>Copiar todo en cada cambio sería caro, pero no hace falta. Para marcar como hecha «Comprar pan», se crea un objeto nuevo para esa tarea, un arreglo nuevo de tareas y un estado nuevo; las otras dos tareas son <b>las mismas</b> de antes. A eso se le llama <b>compartir estructura</b> (<i>structural sharing</i>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function reducir(estado, accion) {</span>
+<span class="ln">  switch (accion.tipo) {</span>
+<span class="ln">    case 'marcar':</span>
+<span class="ln">      return {</span>
+<span class="ln">        ...estado,</span>
+<span class="ln">        tareas: estado.tareas.map((t) =&gt;</span>
+<span class="ln">          t.id === accion.id ? { ...t, hecha: !t.hecha } : t   // solo esta es nueva</span>
+<span class="ln">        ),</span>
+<span class="ln">      };</span>
+<span class="ln">    case 'agregar':</span>
+<span class="ln">      return { ...estado, tareas: [...estado.tareas, accion.tarea] };</span>
+<span class="ln">    default:</span>
+<span class="ln">      return estado;                                           // nada cambió: el mismo objeto</span>
+<span class="ln">  }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa función es un <b>reductor</b> (<i>reducer</i>): recibe el estado actual y una <b>acción</b> (<i>action</i>), un objeto que describe lo que pasó, y devuelve el estado siguiente. Se llama así porque tiene la misma forma que la función que se le pasa a <code>reduce</code>: si tienes la lista de todas las acciones, el estado actual es <code>acciones.reduce(reducir, estadoInicial)</code>.</p></div><figure class="fig fig-esquema" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 780 380" style="min-width:680px" role="img" aria-label="Un reductor y la estructura compartida. Arriba, el estado 1 y la acción marcar id 1 entran al reductor, una función pura, y sale el estado 2. Abajo, los dos árboles. El estado 2 es un objeto nuevo con un arreglo tareas nuevo y una tarea 1 nueva con hecha true. Las tareas 2 y 3 no se copiaron: los dos árboles apuntan a los mismos objetos. Comparar referencias dice que solo cambió la fila de Comprar pan">
+<defs>
+<marker id="b8d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+<marker id="b8d5-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="k-tra"/></marker>
+</defs>
+<text x="10" y="20" class="t t-xs t-b t-m">(ESTADO, ACCIÓN) → ESTADO NUEVO · LO QUE NO CAMBIA SE COMPARTE</text>
+
+<rect x="40" y="36" width="130" height="40" rx="8" class="caja"/><text x="105" y="61" class="t t-s t-b" text-anchor="middle">estado 1</text>
+<rect x="40" y="86" width="190" height="34" rx="8" class="caja"/><text x="135" y="108" class="t t-s t-mono" text-anchor="middle">{ tipo: 'marcar', id: 1 }</text>
+<path d="M172 56L300 72" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#b8d5-t)"/>
+<path d="M232 103L300 86" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#b8d5-t)"/>
+<rect x="304" y="54" width="170" height="50" rx="25" class="c-tra" style="stroke-width:2"/>
+<text x="389" y="76" class="t t-s t-b k-tra" text-anchor="middle">reducir(estado, accion)</text>
+<text x="389" y="93" class="t t-xs" text-anchor="middle">función pura</text>
+<path d="M476 79L586 79" class="ln s-tra" style="stroke-width:1.8" marker-end="url(#b8d5-t)"/>
+<rect x="590" y="59" width="130" height="40" rx="8" class="caja" style="stroke-width:2"/><text x="655" y="84" class="t t-s t-b" text-anchor="middle">estado 2</text>
+<line x1="10" y1="136" x2="770" y2="136" class="ln ln-d"/>
+
+<text x="40" y="160" class="t t-xs t-b t-m">ANTES</text>
+<text x="740" y="160" class="t t-xs t-b t-m" text-anchor="end">DESPUÉS</text>
+<rect x="40" y="170" width="130" height="34" rx="7" class="caja"/><text x="105" y="192" class="t t-s" text-anchor="middle">#1 estado</text>
+<rect x="40" y="226" width="130" height="34" rx="7" class="caja"/><text x="105" y="248" class="t t-s" text-anchor="middle">#2 tareas</text>
+<rect x="610" y="170" width="130" height="34" rx="7" class="c-fis" style="stroke-width:2"/><text x="675" y="192" class="t t-s k-fis" text-anchor="middle">#6 estado (nuevo)</text>
+<rect x="610" y="226" width="130" height="34" rx="7" class="c-fis" style="stroke-width:2"/><text x="675" y="248" class="t t-s k-fis" text-anchor="middle">#7 tareas (nuevo)</text>
+<path d="M105 204L105 222" class="ln" marker-end="url(#b8d5-m)"/>
+<path d="M675 204L675 222" class="ln s-fis" marker-end="url(#b8d5-m)"/>
+
+<rect x="20" y="300" width="150" height="46" rx="7" class="caja"/>
+<text x="95" y="320" class="t t-s" text-anchor="middle">#3 Comprar pan</text>
+<text x="95" y="336" class="t t-xs t-m" text-anchor="middle">hecha: false</text>
+<rect x="250" y="300" width="130" height="46" rx="7" class="caja"/>
+<text x="315" y="320" class="t t-s" text-anchor="middle">#4 Pagar la luz</text>
+<text x="315" y="336" class="t t-xs t-m" text-anchor="middle">compartida</text>
+<rect x="400" y="300" width="150" height="46" rx="7" class="caja"/>
+<text x="475" y="320" class="t t-s" text-anchor="middle">#5 Llamar a la abuela</text>
+<text x="475" y="336" class="t t-xs t-m" text-anchor="middle">compartida</text>
+<rect x="610" y="300" width="150" height="46" rx="7" class="c-fis" style="stroke-width:2"/>
+<text x="685" y="320" class="t t-s k-fis" text-anchor="middle">#8 Comprar pan</text>
+<text x="685" y="336" class="t t-xs" text-anchor="middle">hecha: true (nueva)</text>
+<path d="M90 262L90 296" class="ln" marker-end="url(#b8d5-m)"/>
+<path d="M140 262L300 296" class="ln" marker-end="url(#b8d5-m)"/>
+<path d="M160 258L450 296" class="ln" marker-end="url(#b8d5-m)"/>
+<path d="M685 262L685 296" class="ln s-fis" marker-end="url(#b8d5-m)"/>
+<path d="M630 262L340 296" class="ln" marker-end="url(#b8d5-m)"/>
+<path d="M640 258L500 296" class="ln" marker-end="url(#b8d5-m)"/>
+<text x="390" y="372" class="t t-s t-m" text-anchor="middle">#1 ≠ #6 · #2 ≠ #7 · #3 ≠ #8 · #4 = #4 · #5 = #5: solo hay que redibujar «Comprar pan»</text>
+</svg></div><figcaption><b>Un reductor y la estructura compartida.</b> Arriba, el flujo: el estado 1 y la acción <code>{ tipo: 'marcar', id: 1 }</code> entran al reductor (una función pura, en morado), y sale el estado 2. Abajo, los dos árboles lado a lado. El estado 2 es un objeto nuevo, con un arreglo <code>tareas</code> nuevo y una tarea 1 nueva (borde ámbar, «hecha: true»). Las tareas 2 y 3 no se copiaron: las flechas grises muestran que el estado 2 apunta a los mismos objetos que el estado 1. Para saber qué redibujar, basta comparar referencias: tres comparaciones dicen que solo cambió la fila de «Comprar pan».</figcaption></figure><div class="prose"><p><b>Redux</b>, que Dan Abramov y Andrew Clark publicaron en 2015, convirtió esta idea en una arquitectura para el estado de las aplicaciones de React, inspirada en Flux y en la arquitectura del lenguaje Elm. Tiene tres principios: todo el estado vive en un solo objeto, el estado solo se cambia enviando acciones, y los cambios se escriben como reductores puros. Como cada estado es un objeto nuevo y el anterior no se tocó, guardar la historia es gratis, y eso permitió herramientas para «viajar en el tiempo»: deshacer y rehacer acciones mientras se depura. Redux en detalle, con sus alternativas, está en <a href="https://aaramirez.github.io/frontend/temario.html" target="_blank" rel="noopener">Frontend</a>, capítulo 4, «Estado: local, global y del servidor», y la forma en que React compara árboles es el capítulo 12 de este curso.</p><p>Escribir copias a mano con <code>...</code> es incómodo y es fácil equivocarse. Por eso aparecieron ayudas: <b>Immutable.js</b> (Facebook, 2014), con estructuras de datos persistentes; <code>Object.freeze</code>, que hace que un objeto rechace cambios, aunque solo en su primer nivel; e <b>Immer</b> (2018), que deja escribir como si se modificara un borrador y produce por debajo el objeto nuevo con la estructura compartida. Redux Toolkit, la forma recomendada de usar Redux hoy, usa Immer por dentro.</p></div><div class="lab" id="08-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Mutar frente a copiar: por qué la inmutabilidad hace fácil detectar cambios</h3></div><p class="hint">Elige el modo, «Mutar» o «Copiar», y aplica acciones a la lista. A la izquierda ves los dos árboles de objetos, el de antes y el de después, con un número de identidad en cada nodo; a la derecha, lo que muestra la pantalla, que solo se redibuja donde la comparación de referencias (<code>===</code>) detecta un cambio. En «Mutar», marca «Comprar pan» como hecha: ¿la pantalla se enteró? En «Copiar», ¿cuántas filas se redibujan y cuántos nodos se crearon?</p><style>
+[id="08-lab-3"] .readout.texto{display:block;line-height:1.55}
+[id="08-lab-3"] .b8l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="08-lab-3"] .b8l3-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start}
+[id="08-lab-3"] .b8l3-arboles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+[id="08-lab-3"] .b8l3-arbol{display:grid;gap:4px;font:500 .76rem var(--f-mono)}
+[id="08-lab-3"] .b8l3-n{border:1.5px solid var(--line);border-radius:6px;padding:3px 7px;background:var(--card);overflow-wrap:anywhere}
+[id="08-lab-3"] .b8l3-n.h1{margin-left:12px} [id="08-lab-3"] .b8l3-n.h2{margin-left:24px}
+[id="08-lab-3"] .b8l3-n.nuevo{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="08-lab-3"] .b8l3-n.mutado{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="08-lab-3"] .b8l3-n b{font-family:var(--f-display)}
+[id="08-lab-3"] .b8l3-pant{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="08-lab-3"] .b8l3-pant li{border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:var(--card);font:500 .9rem var(--f-body);transition:box-shadow .3s}
+[id="08-lab-3"] .b8l3-pant li.hecha{color:var(--muted);text-decoration:line-through}
+[id="08-lab-3"] .b8l3-pant li.repintada{box-shadow:0 0 0 3px var(--good-soft),inset 4px 0 0 var(--good)}
+[id="08-lab-3"] .b8l3-datos{font:500 .78rem var(--f-mono);background:var(--paper);border-radius:7px;padding:6px 9px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){[id="08-lab-3"] .b8l3-pant li{transition:none}}
+</style>
+<div class="opciones">
+  <label>Cómo cambia el reductor el estado
+    <select id="b8l3-modo"><option value="copiar">Copiar: devuelve objetos nuevos (inmutable)</option><option value="mutar">Mutar: modifica el objeto que recibe</option></select></label>
+</div>
+<div class="btns" id="b8l3-acc">
+  <button type="button" data-a="marcar1">Marcar «Comprar pan»</button>
+  <button type="button" data-a="agregar">Agregar «Regar las plantas»</button>
+  <button type="button" data-a="filtro">Cambiar el filtro</button>
+  <button type="button" data-a="marcar2">Marcar «Pagar la luz» (ya está hecha)</button>
+  <button type="button" id="b8l3-cero">Reiniciar</button>
+</div>
+<div class="b8l3-dos">
+  <div>
+    <span class="b8l3-rot">Los objetos en memoria (#número = identidad)</span>
+    <div class="b8l3-arboles">
+      <div><span class="b8l3-rot">Antes</span><div class="b8l3-arbol" id="b8l3-antes"></div></div>
+      <div><span class="b8l3-rot">Después</span><div class="b8l3-arbol" id="b8l3-desp"></div></div>
+    </div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--c-fis)"></i>objeto nuevo</span><span><i style="background:var(--c-apl)"></i>modificado en el lugar</span><span><i style="background:var(--line)"></i>el mismo de antes</span></div>
+  </div>
+  <div>
+    <span class="b8l3-rot">La pantalla (solo se redibuja lo que === dice que cambió)</span>
+    <ul class="b8l3-pant" id="b8l3-pant" aria-live="polite"></ul>
+    <span class="b8l3-rot" style="margin-top:10px">Lo que dicen los datos</span>
+    <div class="b8l3-datos" id="b8l3-datos"></div>
+  </div>
+</div>
+<div class="readout texto" id="b8l3-out" aria-live="polite"></div></div><div class="caso"><b>Un caso real</b><p>En diciembre de 2013, David Nolen presentó Om, una interfaz de ClojureScript sobre React, y la comparó con otras implementaciones de TodoMVC, el proyecto que reúne la misma lista de tareas escrita en decenas de frameworks. Como en ClojureScript todos los datos son inmutables por defecto, Om podía decidir qué componentes redibujar comparando referencias, sin revisar el contenido, y aprovechaba que cada estado anterior quedaba intacto para deshacer cambios casi sin costo. Su artículo, «The Future of JavaScript MVC Frameworks», mostró que la inmutabilidad, que muchos veían como un lujo académico, era una técnica de rendimiento. Dos años después, Redux llevó esa misma idea al mundo de JavaScript.</p></div><div class="ml"><b>En la práctica</b><p><b>Elegir la herramienta según la forma del dato.</b> Al revisar una pantalla con un buscador, mira primero la forma de cada dato. ¿Es una lista que ya tienes? Usa <code>map</code>, <code>filter</code> y <code>toSorted</code>, sin bibliotecas. ¿Es un valor que llegará una vez, como la respuesta a guardar una tarea? Una promesa con <code>async</code>/<code>await</code>. ¿Es una serie de valores en el tiempo, como las teclas del buscador? Ahí hace falta descartar pedidos viejos: con RxJS si el proyecto ya lo usa (en Angular, casi siempre), o con un <code>debounce</code> y un <code>AbortController</code> que cancele el <code>fetch</code> anterior. Y si la pantalla redibuja de más o de menos, busca dónde se modifica un objeto en lugar de reemplazarlo: es el error más común en React y en Redux.</p></div></section>
+<section><h2>El patrón que nace aquí</h2><div class="prose"><p>La función como valor, que JavaScript heredó de Scheme, permitió escribir el trabajo como una <b>tubería</b>: una serie de pasos donde cada uno recibe el resultado del anterior y entrega uno nuevo, sin tocar la entrada. Underscore y Lodash lo hicieron con listas (<code>_.chain</code>), las promesas con valores que todavía no llegaron (<code>.then</code>, normalizado por Promises/A+ en 2012 y escrito con <code>async</code>/<code>await</code> desde 2017), y los observables de RxJS con flujos de eventos, que se filtran, se esperan y se cancelan como si fueran listas. Llevada al estado de la aplicación, la misma idea dio los reductores puros y los datos inmutables de Redux, que dejan saber qué cambió con una comparación de referencias. <b>Composición de funciones y encadenamiento de resultados: tuberías, promesas y observables.</b></p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la cadena de jQuery y la de <code>_.chain</code> o <code>.then</code>?</summary><p>En jQuery, los métodos que modifican devuelven el mismo objeto ya cambiado. En <code>_.chain</code>, en <code>map</code> y en <code>.then</code>, cada paso produce un resultado nuevo, que es la entrada del siguiente, y la entrada original no cambia.</p></details><details><summary>¿Qué devuelve <code>.then</code>, y por qué eso permite encadenar pedidos que dependen uno del otro?</summary><p>Siempre devuelve una promesa nueva, que se resuelve con lo que devuelva la función que se le pasó. Si esa función devuelve otra promesa, la cadena espera a que se resuelva antes de seguir.</p></details><details><summary>¿Por qué <code>fetch('/api/v1/tareas/99')</code> no cae en el <code>.catch</code> si la tarea no existe?</summary><p>Porque <code>fetch</code> solo rechaza su promesa cuando falla la red. Un 404 es una respuesta HTTP válida: la promesa se cumple con <code>r.ok</code> en <code>false</code> y <code>r.status</code> en 404, y revisarlo es trabajo del código.</p></details><details><summary>¿Qué hacen <code>debounceTime(250)</code> y <code>switchMap</code> en un buscador?</summary><p><code>debounceTime</code> deja pasar un valor solo cuando pasaron 250 ms sin otro, así que una palabra escrita de corrido produce un solo pedido. <code>switchMap</code> se suscribe al pedido nuevo y cancela el anterior, de modo que una respuesta vieja que llega tarde no pisa a la nueva.</p></details><details><summary>¿Por qué con datos inmutables basta <code>===</code> para saber si algo cambió?</summary><p>Porque un dato inmutable nunca se modifica: todo cambio crea un objeto nuevo. Si la referencia es la misma, el contenido es el mismo; si es distinta, algo cambió. Con objetos que se modifican en el lugar, la misma referencia puede tener otro contenido.</p></details><details><summary>En el reductor del capítulo, ¿qué objetos se crean al marcar «Comprar pan» y cuáles se reutilizan?</summary><p>Se crean el estado, el arreglo <code>tareas</code> y la tarea 1. Las tareas 2 y 3 son los mismos objetos del estado anterior (estructura compartida).</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la recursión de cola (<i>tail call</i>) y por qué los navegadores casi no implementaron la optimización que ES2015 pedía?<small>Pista: busca «proper tail calls ES2015 Safari».</small></li><li>¿Qué diferencia hay entre <code>switchMap</code>, <code>mergeMap</code>, <code>concatMap</code> y <code>exhaustMap</code> en RxJS, y qué caso de uso tiene cada uno?<small>Pista: busca «RxJS higher-order mapping operators».</small></li><li>¿Qué es un <code>AbortController</code> y cómo se cancela con él un <code>fetch</code> en curso?<small>Pista: busca «AbortController AbortSignal fetch MDN».</small></li><li>¿Qué son las estructuras de datos persistentes, como los <i>hash array mapped tries</i> que usa Immutable.js?<small>Pista: busca «hash array mapped trie Bagwell».</small></li><li>¿Qué es el operador de tubería <code>|&gt;</code> que se discute en TC39 y en qué estado está la propuesta?<small>Pista: busca «tc39 proposal pipeline operator».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://promisesaplus.com/" target="_blank" rel="noopener">Promises/A+ <small>la norma de 2012 que adoptó el lenguaje, con su historial de versiones, en inglés</small></a><a class="vid" href="https://underscorejs.org/#chain" target="_blank" rel="noopener">Underscore.js <small>la documentación de <code>_.chain</code> y del resto de las funciones, en inglés</small></a><a class="vid" href="https://rxjs.dev/" target="_blank" rel="noopener">RxJS <small>la documentación oficial, con los operadores y sus diagramas de canicas, en inglés</small></a><a class="vid" href="https://redux.js.org/understanding/thinking-in-redux/three-principles" target="_blank" rel="noopener">Redux: los tres principios <small>el estado único, las acciones y los reductores puros, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const BASE=[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false},{id:4,titulo:'Regar las plantas',hecha:false}];
+  function datos(){const n=+q('#b8l1-datos').value;if(n===4)return BASE.slice();const a=BASE.slice();for(let i=5;i<=n;i++)a.push({id:i,titulo:'Tarea '+String(i).padStart(4,'0'),hecha:i%10===0});return a;}
+  /* Cada paso: tipo 'fila' (trabaja elemento por elemento: se puede hacer perezoso) o 'barrera' (necesita todo). */
+  const DEF={
+    reject:{cod:"reject('hecha')",tipo:'fila',f:(x,c)=>{c.n++;return x&&typeof x==='object'?!x.hecha:true;},clase:'filtro'},
+    sortBy:{cod:"sortBy('titulo')",tipo:'barrera',f:(a,c)=>{c.n+=a.length;return a.slice().sort((x,y)=>{const kx=x&&x.titulo,ky=y&&y.titulo;if(kx===undefined||ky===undefined)return 0;return kx<ky?-1:kx>ky?1:0;});}},
+    pluck:{cod:"pluck('titulo')",tipo:'fila',f:(x,c)=>{c.n++;return x&&typeof x==='object'?x.titulo:undefined;},clase:'mapa'},
+    upper:{cod:'map(_.toUpper)',tipo:'fila',f:(x,c)=>{c.n++;return typeof x==='string'?x.toUpperCase():(x&&x.titulo?Object.assign({},x,{titulo:x.titulo.toUpperCase()}):x);},clase:'mapa'},
+    first:{cod:'first(2)',tipo:'corte',k:2}
+  };
+  const INICIAL=[['reject',true],['sortBy',true],['pluck',true],['first',true],['upper',false]];
+  let pasos=INICIAL.map(p=>p.slice());
+  function muestra(v,max){
+    if(v===undefined)return '<em>undefined</em>';
+    if(Array.isArray(v)){if(!v.length)return '<em>[] vacío</em>';const s=v.slice(0,max).map(x=>{if(x===undefined)return '<span>undefined</span>';if(typeof x==='string')return '<span>\''+x+'\'</span>';return '<span class="'+(x.hecha?'hecha':'')+'">'+x.id+' '+x.titulo+'</span>';}).join('');return s+(v.length>max?'<em>… y '+(v.length-max).toLocaleString('es')+' más</em>':'');}
+    return '<span>'+v+'</span>';}
+  function directa(entrada,activos){
+    let v=entrada;const res=[],cont=activos.map(()=>({n:0}));
+    activos.forEach((p,i)=>{const d=DEF[p];
+      if(d.tipo==='fila')v=d.clase==='filtro'?v.filter(x=>d.f(x,cont[i])):v.map(x=>d.f(x,cont[i]));
+      else if(d.tipo==='barrera')v=d.f(v,cont[i]);
+      else{cont[i].n=Math.min(v.length,d.k);v=v.slice(0,d.k);}
+      res.push(v);});
+    return {res,cont,final:v};
+  }
+  function perezosa(entrada,activos){
+    /* Segmentos separados por barreras: dentro de un segmento, cada elemento recorre todos los pasos antes que el siguiente,
+       y un first(k) al final del segmento corta la lectura en cuanto tiene k. */
+    const cont=activos.map(()=>({n:0}));const res=new Array(activos.length);
+    let v=entrada,i=0;
+    while(i<activos.length){
+      const d=DEF[activos[i]];
+      if(d.tipo==='barrera'){v=d.f(v,cont[i]);res[i]=v;i++;continue;}
+      let j=i;while(j<activos.length&&DEF[activos[j]].tipo!=='barrera')j++;
+      const seg=[];for(let k=i;k<j;k++)seg.push(k);
+      const salidas=seg.map(()=>[]);
+      let limite=Infinity;
+      for(const x of v){
+        let y=x,vivo=true;
+        for(let s=0;s<seg.length&&vivo;s++){const k=seg[s],dk=DEF[activos[k]];
+          if(dk.tipo==='corte'){if(salidas[s].length>=dk.k){vivo=false;limite=0;break;}cont[k].n++;salidas[s].push(y);continue;}
+          if(dk.clase==='filtro'){if(!dk.f(y,cont[k])){vivo=false;break;}}else y=dk.f(y,cont[k]);
+          salidas[s].push(y);}
+        const ult=seg.findIndex(k=>DEF[activos[k]].tipo==='corte');
+        if(ult>=0&&salidas[ult].length>=DEF[activos[seg[ult]]].k){limite=0;}
+        if(limite===0)break;
+      }
+      seg.forEach((k,s)=>{res[k]=salidas[s];});
+      v=salidas[seg.length-1];i=j;
+    }
+    return {res,cont,final:v};
+  }
+  function render(){
+    const entrada=datos();const activos=pasos.filter(p=>p[1]).map(p=>p[0]);
+    const r=q('#b8l1-modo').value==='perezosa'?perezosa(entrada,activos):directa(entrada,activos);
+    q('#b8l1-cod').innerHTML='_.chain(tareas)'+pasos.map(p=>'<span class="'+(p[1]?'':'off')+'">.'+DEF[p[0]].cod+'</span>').join('')+'.value()';
+    q('#b8l1-nent').textContent=entrada.length.toLocaleString('es')+' objetos';
+    q('#b8l1-ent').innerHTML=muestra(entrada,6);
+    const cont=q('#b8l1-pasos');cont.textContent='';let idx=0,total=0;
+    pasos.forEach((p,pi)=>{const d=DEF[p[0]];const el=document.createElement('div');el.className='b8l1-paso'+(p[1]?'':' off');
+      const cab=document.createElement('div');cab.className='b8l1-cab';
+      cab.innerHTML='<label><input type="checkbox" '+(p[1]?'checked':'')+' aria-label="Activar '+d.cod+'"> <code>.'+d.cod+'</code></label>';
+      const sube=document.createElement('button');sube.type='button';sube.textContent='↑';sube.setAttribute('aria-label','Subir '+d.cod);sube.disabled=pi===0;
+      const baja=document.createElement('button');baja.type='button';baja.textContent='↓';baja.setAttribute('aria-label','Bajar '+d.cod);baja.disabled=pi===pasos.length-1;
+      cab.appendChild(sube);cab.appendChild(baja);el.appendChild(cab);
+      cab.querySelector('input').addEventListener('change',e=>{p[1]=e.target.checked;render();});
+      sube.addEventListener('click',()=>{[pasos[pi-1],pasos[pi]]=[pasos[pi],pasos[pi-1]];render();});
+      baja.addEventListener('click',()=>{[pasos[pi+1],pasos[pi]]=[pasos[pi],pasos[pi+1]];render();});
+      if(p[1]){const sal=document.createElement('div');sal.className='b8l1-sal';const v=r.res[idx];sal.innerHTML=(v?muestra(v,6):'<em>(no se calculó)</em>');el.appendChild(sal);
+        const n=r.cont[idx].n;total+=n;const c=document.createElement('div');c.className='b8l1-cnt';c.textContent=(d.tipo==='corte'?'tomó ':'llamó a su función ')+n.toLocaleString('es')+' '+(d.tipo==='corte'?'elemento'+(n===1?'':'s'):'ve'+(n===1?'z':'ces'))+' · salen '+(v?v.length:0).toLocaleString('es');el.appendChild(c);idx++;}
+      cont.appendChild(el);});
+    const msgs=[];
+    const iPl=activos.indexOf('pluck'),iSo=activos.indexOf('sortBy'),iRe=activos.indexOf('reject');
+    if(iPl>=0&&iSo>iPl)msgs.push('<span class="warn">sortBy(\'titulo\') está después de pluck(\'titulo\')</span>: para entonces cada elemento ya es un texto, que no tiene la propiedad <code>titulo</code>, así que no hay por qué ordenar y el orden queda igual. El orden de los pasos importa.');
+    if(iPl>=0&&iRe>iPl)msgs.push('<span class="warn">reject(\'hecha\') está después de pluck</span>: los textos no tienen <code>hecha</code>, así que no se quita nada y «Pagar la luz» sigue ahí.');
+    msgs.push('En total se llamó a las funciones de los pasos <b>'+total.toLocaleString('es')+'</b> veces con la evaluación '+q('#b8l1-modo').value+'. Resultado: '+(Array.isArray(r.final)?r.final.length.toLocaleString('es')+' elemento'+(r.final.length===1?'':'s'):'—')+'.');
+    if(q('#b8l1-modo').value==='perezosa'&&activos.includes('sortBy')&&activos.includes('first'))msgs.push('sortBy necesita ver todos los elementos para ordenar: es una barrera que la evaluación perezosa no puede saltarse. Desactívalo y mira cuánto baja la cuenta.');
+    q('#b8l1-out').innerHTML=msgs.join(' ');
+  }
+  q('#b8l1-datos').addEventListener('change',render);
+  q('#b8l1-modo').addEventListener('change',render);
+  q('#b8l1-rst').addEventListener('click',()=>{pasos=INICIAL.map(p=>p.slice());render();});
+  render();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const DICC=['Comprar pan','Pagar la luz','Llamar a la abuela','Regar las plantas','Recoger la ropa','Reparar la bicicleta','Revisar el correo','Renovar el pasaporte','Reservar el turno del dentista','Preparar la cena'];
+  let semilla=5,t0=null,timer=null;
+  const ahora=()=>{const t=performance.now();if(t0===null)t0=t;return t-t0;};
+  function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+  function demora(c){return q('#b8l2-dem').value==='fija'?300:100+(hash(semilla+'|'+c)%801);}
+  function buscar(c){const n=c.toLowerCase();return DICC.filter(t=>t.toLowerCase().includes(n));}
+  /* ---- servidor simulado: devuelve un registro y llama a fin(resultado) cuando «responde» ---- */
+  function pedido(carril,c,fin){const r={c,t0:ahora(),t1:null,estado:'pendiente',mostrada:false};carril.reqs.push(r);
+    r.tid=setTimeout(()=>{r.t1=ahora();r.estado='llego';fin(r,buscar(c));pintarPronto();},demora(c));pintarPronto();return r;}
+  /* ---- mini observable ---- */
+  function Obs(s){this._s=s;}
+  Obs.prototype.subscribe=function(o){const ob=typeof o==='function'?{next:o}:o;const u=this._s(ob);return {unsubscribe(){if(u)u();}};};
+  Obs.prototype.pipe=function(){return Array.from(arguments).reduce((src,op)=>op(src),this);};
+  const map=f=>src=>new Obs(o=>{const s=src.subscribe(v=>o.next(f(v)));return ()=>s.unsubscribe();});
+  const filter=f=>src=>new Obs(o=>{const s=src.subscribe(v=>{if(f(v))o.next(v);});return ()=>s.unsubscribe();});
+  const debounceTime=ms=>src=>new Obs(o=>{let t;const s=src.subscribe(v=>{clearTimeout(t);t=setTimeout(()=>o.next(v),ms);});return ()=>{clearTimeout(t);s.unsubscribe();};});
+  const distinctUntilChanged=()=>src=>new Obs(o=>{let hay=false,ult;const s=src.subscribe(v=>{if(!hay||v!==ult){hay=true;ult=v;o.next(v);}});return ()=>s.unsubscribe();});
+  const switchMap=f=>src=>new Obs(o=>{let dentro=null;const s=src.subscribe(v=>{if(dentro)dentro.unsubscribe();dentro=f(v).subscribe(x=>o.next(x));});return ()=>{if(dentro)dentro.unsubscribe();s.unsubscribe();};});
+  function Sujeto(){const ls=new Set();const o=new Obs(ob=>{ls.add(ob);return ()=>ls.delete(ob);});o.emitir=v=>ls.forEach(l=>l.next(v));return o;}
+
+  const entrada=q('#b8l2-in');
+  const CARRILES=[
+    {id:'cb',nombre:'Callbacks',cod:"entrada.oninput = () => pedir(q, (r) => pintar(r));"},
+    {id:'pr',nombre:'Promesas',cod:"pedir(q).then((r) => { if (q === entrada.value) pintar(r); });"},
+    {id:'ob',nombre:'Observable',cod:"teclas.pipe(map(trim), filter(largo ≥ 2), debounceTime(250), distinctUntilChanged(), switchMap(pedir)).subscribe(pintar)"}
+  ];
+  let sujeto,susc;
+  function mostrar(carril,r,res){carril.reqs.forEach(x=>{x.mostrada=false;});r.mostrada=true;carril.pant={c:r.c,res};}
+  function reiniciar(){
+    clearTimeout(timer);
+    CARRILES.forEach(c=>{(c.reqs||[]).forEach(r=>clearTimeout(r.tid));c.reqs=[];c.pant=null;});
+    if(susc)susc.unsubscribe();
+    sujeto=Sujeto();
+    const ob=CARRILES[2];
+    susc=sujeto.pipe(map(v=>v.trim()),filter(v=>v.length>=2),debounceTime(250),distinctUntilChanged(),
+      switchMap(c=>new Obs(o=>{const r=pedido(ob,c,(r,res)=>o.next({r,res}));return ()=>{if(r.estado==='pendiente'){clearTimeout(r.tid);r.t1=ahora();r.estado='cancelada';pintarPronto();}};}))
+    ).subscribe(({r,res})=>{mostrar(ob,r,res);});
+    t0=null;entrada.value='';construir();pintar();
+  }
+  function alEscribir(){
+    const c=entrada.value.trim();
+    if(c){pedido(CARRILES[0],c,(r,res)=>mostrar(CARRILES[0],r,res));
+      pedido(CARRILES[1],c,(r,res)=>{if(c===entrada.value.trim())mostrar(CARRILES[1],r,res);else r.estado='descartada';});}
+    sujeto.emitir(entrada.value);ahora();pintarPronto();
+  }
+  entrada.addEventListener('input',alEscribir);
+  function teclear(texto,ms){reiniciar();let i=0;const paso=()=>{if(i>=texto.length)return;entrada.value+=texto[i++];alEscribir();setTimeout(paso,ms);};paso();}
+  q('#b8l2-rap').addEventListener('click',()=>teclear('rega',90));
+  q('#b8l2-len').addEventListener('click',()=>teclear('rega',700));
+  q('#b8l2-cero').addEventListener('click',()=>{semilla=(semilla*7+3)%97;reiniciar();});
+  q('#b8l2-dem').addEventListener('change',reiniciar);
+
+  function construir(){const cont=q('#b8l2-carriles');cont.textContent='';
+    CARRILES.forEach(c=>{const d=document.createElement('div');d.className='b8l2-carril';
+      d.innerHTML='<div class="b8l2-cab"><b>'+c.nombre+'</b><code></code></div><div class="b8l2-tl" role="img"></div><div class="b8l2-pant" aria-live="polite"></div><div class="b8l2-cnt"></div>';
+      d.querySelector('code').textContent=c.cod;cont.appendChild(d);c.el=d;});}
+  function pintarPronto(){if(!timer)timer=setTimeout(()=>{timer=null;pintar();if(CARRILES.some(c=>c.reqs.some(r=>r.estado==='pendiente')))pintarPronto();},50);}
+  function pintar(){
+    const actual=entrada.value.trim();const tnow=t0===null?0:ahora();
+    let fin=1500;CARRILES.forEach(c=>c.reqs.forEach(r=>{fin=Math.max(fin,(r.t1||tnow)+120);}));
+    const resumen=[];
+    CARRILES.forEach(c=>{const tl=c.el.querySelector('.b8l2-tl');tl.textContent='';
+      c.reqs.forEach(r=>{const f=document.createElement('div');f.className='b8l2-fila';const b=document.createElement('div');
+        const fin_r=r.t1===null?tnow:r.t1;let cl='gris';
+        if(r.estado==='pendiente')cl='pendiente';else if(r.estado==='cancelada')cl='cancelada';else if(r.mostrada)cl=(r.c===actual?'ok':'mal');
+        b.className='b8l2-barra '+cl;b.style.left=(r.t0/fin*100)+'%';b.style.width=Math.max(.6,(fin_r-r.t0)/fin*100)+'%';
+        b.textContent='«'+r.c+'» '+Math.round(fin_r-r.t0)+' ms'+(r.estado==='cancelada'?' ✗':'');
+        if(r.t0/fin>.55){b.style.left='auto';b.style.right=(100-fin_r/fin*100)+'%';}
+        f.appendChild(b);tl.appendChild(f);});
+      tl.setAttribute('aria-label',c.nombre+': '+c.reqs.length+' pedidos');
+      const p=c.el.querySelector('.b8l2-pant');
+      if(c.pant){const ok=c.pant.c===actual;p.className='b8l2-pant '+(ok?'ok':'mal');p.textContent='En pantalla: '+(c.pant.res.length?c.pant.res.join(' · '):'(sin resultados)')+' — respuesta a «'+c.pant.c+'»'+(ok?'':', pero dice «'+actual+'»');}
+      else{p.className='b8l2-pant';p.textContent='En pantalla: (nada todavía)';}
+      const n=c.reqs.length,canc=c.reqs.filter(r=>r.estado==='cancelada').length,desc=c.reqs.filter(r=>r.estado==='descartada'||(r.estado==='llego'&&!r.mostrada)).length;
+      c.el.querySelector('.b8l2-cnt').textContent=n+' pedido'+(n===1?'':'s')+(canc?' · '+canc+' cancelado'+(canc===1?'':'s'):'')+(desc?' · '+desc+' respuesta'+(desc===1?'':'s')+' que no quedó en pantalla':'');
+      resumen.push({c,n,mal:!!(c.pant&&c.pant.c!==actual)&&!c.reqs.some(r=>r.estado==='pendiente')});
+    });
+    const pend=CARRILES.some(c=>c.reqs.some(r=>r.estado==='pendiente'));
+    let t='';
+    if(!CARRILES[0].reqs.length)t='Escribe en el buscador o pulsa un botón de tecleo simulado.';
+    else if(pend)t='Esperando respuestas del servidor simulado…';
+    else{t='Pedidos: callbacks '+resumen[0].n+', promesas '+resumen[1].n+', observable '+resumen[2].n+'. ';
+      const malos=resumen.filter(x=>x.mal).map(x=>x.c.nombre);
+      if(malos.length)t+='<span class="warn">'+malos.join(' y ')+' quedó mostrando una respuesta vieja</span>: el último pedido en salir no fue el último en llegar. ';
+      else t+='<span class="ok">Las tres versiones terminaron mostrando la respuesta correcta.</span> ';
+      if(resumen[0].mal)t+='Con callbacks gana la respuesta que llega al final, sea cual sea. ';
+      t+='Las promesas descartan a mano lo viejo, pero igual hacen un pedido por tecla; el observable espera a que dejes de escribir y cancela lo que ya no sirve.';
+      if(q('#b8l2-dem').value==='fija')t+=' Con una demora fija, las respuestas llegan en orden y la carrera desaparece: vuelve a «Variable» para verla.';}
+    q('#b8l2-out').innerHTML=t;
+  }
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="08-lab-3"]');
+  const q=s=>raiz.querySelector(s);
+  let ids,sig;
+  const id=o=>{if(!ids.has(o))ids.set(o,sig++);return ids.get(o);};
+  let estado,previo,mutados,vista,ultimaAccion=null;
+  function crear(){return {filtro:'todas',tareas:[{id:1,titulo:'Comprar pan',hecha:false},{id:2,titulo:'Pagar la luz',hecha:true},{id:3,titulo:'Llamar a la abuela',hecha:false}]};}
+  function accion(a){if(a==='marcar1')return {tipo:'marcar',id:1,hecha:null};if(a==='marcar2')return {tipo:'marcar',id:2,hecha:true};if(a==='agregar')return {tipo:'agregar',titulo:'Regar las plantas'};return {tipo:'filtro'};}
+  /* El reductor inmutable: devuelve el mismo objeto si nada cambió. */
+  function copiar(e,ac){
+    switch(ac.tipo){
+      case 'marcar':{let cambio=false;const ts=e.tareas.map(t=>{if(t.id!==ac.id)return t;const h=ac.hecha===null?!t.hecha:ac.hecha;if(h===t.hecha)return t;cambio=true;return Object.assign({},t,{hecha:h});});return cambio?Object.assign({},e,{tareas:ts}):e;}
+      case 'agregar':{if(e.tareas.some(t=>t.titulo===ac.titulo))return e;return Object.assign({},e,{tareas:e.tareas.concat([{id:e.tareas.length+1,titulo:ac.titulo,hecha:false}])});}
+      case 'filtro':return Object.assign({},e,{filtro:e.filtro==='todas'?'pendientes':'todas'});
+      default:return e;}
+  }
+  /* El reductor que muta: cambia lo que recibe y devuelve el mismo objeto. */
+  function mutar(e,ac){
+    mutados=new Set();
+    if(ac.tipo==='marcar'){const t=e.tareas.find(x=>x.id===ac.id);const h=ac.hecha===null?!t.hecha:ac.hecha;if(h!==t.hecha){t.hecha=h;mutados.add(t);}}
+    else if(ac.tipo==='agregar'){if(!e.tareas.some(t=>t.titulo===ac.titulo)){e.tareas.push({id:e.tareas.length+1,titulo:ac.titulo,hecha:false});mutados.add(e.tareas);}}
+    else if(ac.tipo==='filtro'){e.filtro=e.filtro==='todas'?'pendientes':'todas';mutados.add(e);}
+    return e;
+  }
+  function nodos(e){const s=new Set([e,e.tareas]);e.tareas.forEach(t=>s.add(t));return s;}
+  function arbol(el,e,antes){
+    el.textContent='';const viejos=antes||null;
+    const caja=(o,txt,nivel)=>{const d=document.createElement('div');d.className='b8l3-n h'+nivel;
+      if(viejos&&!viejos.has(id(o)))d.classList.add('nuevo');if(mutados&&mutados.has(o)&&viejos)d.classList.add('mutado');
+      d.innerHTML='<b>#'+id(o)+'</b> '+txt;el.appendChild(d);};
+    caja(e,'estado · filtro: '+e.filtro,0);
+    caja(e.tareas,'tareas ['+e.tareas.length+']',1);
+    e.tareas.forEach(t=>caja(t,t.titulo+(t.hecha?' ✓':''),2));
+  }
+  /* La vista: recuerda lo último que dibujó y compara referencias. */
+  function dibujar(e){
+    const ul=q('#b8l3-pant');let comps=1,filas=0;
+    if(vista&&e===vista.e){return {comps,filas,nada:true};}
+    const todo=!vista||vista.filtro!==e.filtro;comps++;
+    if(todo){ul.textContent='';vista={e,filtro:e.filtro,tareas:null,filas:new Map()};}
+    else{vista.e=e;}
+    if(!todo&&e.tareas===vista.tareas){comps++;return {comps,filas,nada:false};}
+    const vistos=new Set();
+    e.tareas.forEach(t=>{comps++;vistos.add(t.id);const f=vista.filas.get(t.id);
+      const visible=e.filtro==='todas'||!t.hecha;
+      if(f&&f.ref===t)return;
+      filas++;
+      let li=f&&f.li;if(!li){li=document.createElement('li');ul.appendChild(li);}
+      li.textContent=t.titulo;li.className=(t.hecha?'hecha ':'')+'repintada';li.hidden=!visible;
+      vista.filas.set(t.id,{ref:t,li});});
+    vista.filas.forEach((f,k)=>{if(!vistos.has(k)){f.li.remove();vista.filas.delete(k);}});
+    vista.tareas=e.tareas;
+    return {comps,filas,nada:false};
+  }
+  function datos(e){q('#b8l3-datos').textContent=e.tareas.filter(t=>e.filtro==='todas'||!t.hecha).map(t=>(t.hecha?'✓ ':'· ')+t.titulo).join('   ')+'   (filtro: '+e.filtro+')';}
+  function desacuerdo(e){const lis=Array.from(q('#b8l3-pant').children).filter(li=>!li.hidden);const ver=lis.map(li=>li.textContent+(li.classList.contains('hecha')?'✓':'')).join('|');
+    const deb=e.tareas.filter(t=>e.filtro==='todas'||!t.hecha).map(t=>t.titulo+(t.hecha?'✓':'')).join('|');return ver!==deb;}
+  function reiniciar(){ids=new WeakMap();sig=1;estado=crear();previo=null;mutados=null;vista=null;ultimaAccion=null;
+    arbol(q('#b8l3-antes'),estado,null);q('#b8l3-desp').textContent='(aplica una acción)';
+    dibujar(estado);setTimeout(()=>q('#b8l3-pant').querySelectorAll('.repintada').forEach(li=>li.classList.remove('repintada')),50);
+    datos(estado);q('#b8l3-out').innerHTML='Estado inicial: tres tareas, un arreglo y el objeto del estado, cinco objetos en total. Aplica una acción.';}
+  function aplicar(a){
+    const modo=q('#b8l3-modo').value;const ac=accion(a);
+    previo=estado;const antesIds=new Set(Array.from(nodos(previo)).map(id));
+    /* foto del árbol anterior antes de reducir, para mostrar «antes» tal como era en modo copiar */
+    q('#b8l3-pant').querySelectorAll('.repintada').forEach(li=>li.classList.remove('repintada'));
+    mutados=null;
+    const nuevo=modo==='copiar'?copiar(previo,ac):mutar(previo,ac);
+    estado=nuevo;
+    arbol(q('#b8l3-antes'),previo,null);arbol(q('#b8l3-desp'),estado,antesIds);
+    const creados=Array.from(nodos(estado)).filter(o=>!antesIds.has(id(o))).length;
+    const r=dibujar(estado);datos(estado);
+    const mal=desacuerdo(estado);
+    let t='';
+    if(modo==='mutar'){
+      const cambios=mutados?mutados.size:0;
+      t+='El reductor modificó '+cambios+' objeto'+(cambios===1?'':'s')+' en el lugar y devolvió <b>el mismo estado (#'+id(estado)+')</b>. La vista comparó <code>nuevo === anterior</code>: dio <code>true</code>, así que no redibujó nada. ';
+      if(mal)t+='<span class="warn">La pantalla quedó distinta de los datos.</span> Fíjate además en «Antes»: muestra los valores nuevos, porque es el mismo objeto; el estado anterior se perdió, y con él la posibilidad de deshacer.';
+      else t+=cambios?'':'Esta vez no había nada que cambiar.';
+    }else{
+      if(r.nada)t+='<span class="ok">El reductor devolvió el mismo objeto (#'+id(estado)+')</span>: no había nada que cambiar. Una sola comparación (<code>===</code>) bastó para saberlo, y no se redibujó ninguna fila.';
+      else t+='El reductor creó <b>'+creados+' objeto'+(creados===1?'':'s')+' nuevo'+(creados===1?'':'s')+'</b> y reutilizó '+(nodos(estado).size-creados)+'. La vista hizo '+r.comps+' comparaciones de referencias y redibujó <b>'+r.filas+' fila'+(r.filas===1?'':'s')+'</b>'+(ac.tipo==='filtro'?' (al cambiar el filtro, la lista se arma de nuevo)':'')+'. '+(mal?'':'<span class="ok">La pantalla coincide con los datos.</span>');
+    }
+    q('#b8l3-out').innerHTML=t;
+  }
+  raiz.querySelectorAll('#b8l3-acc button[data-a]').forEach(b=>b.addEventListener('click',()=>aplicar(b.dataset.a)));
+  q('#b8l3-cero').addEventListener('click',reiniciar);
+  q('#b8l3-modo').addEventListener('change',reiniciar);
+  reiniciar();
+})();
+</script>
+</body>
+</html>
